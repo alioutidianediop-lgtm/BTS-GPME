@@ -149,6 +149,15 @@ pre.texte.long { max-height: 220px; overflow-y: auto; }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--texte); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: .92rem; opacity: 0; pointer-events: none; transition: .2s; z-index: 50; max-width: calc(100vw - 32px); }
 #toast.vu { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- Vidéo, textes et rappels ---------- */
+#lecteur { position: fixed; right: 20px; bottom: 20px; width: min(440px, calc(100vw - 32px)); background: var(--fond); border: 1px solid var(--verrou); border-radius: var(--rayon); z-index: 30; padding: 12px; display: grid; gap: 10px; }
+#lecteur[hidden] { display: none; }
+#lecteur.grand { width: min(1040px, calc(100vw - 40px), calc((100vh - 170px) * 16 / 9)); }
+#ecran { aspect-ratio: 16 / 9; background: var(--carte); border-radius: 6px; overflow: hidden; display: grid; align-items: center; }
+#ecran iframe { width: 100%; height: 100%; border: 0; display: block; } #ecran p { padding: 20px; font-size: .92rem; }
+.vers { margin-left: 1rem; line-height: 1.75; }
+.rappel { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--bord); } .rappel:last-child { border-bottom: 0; } .rappel > a { flex: 1 1 240px; }
+
 /* ---------- Mobile ---------- */
 @media (max-width: 900px) {
   .topbar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; background: var(--fond); border-bottom: 1px solid var(--bord); padding: 8px 16px; font-weight: 600; font-size: .95rem; }
@@ -162,7 +171,7 @@ pre.texte.long { max-height: 220px; overflow-y: auto; }
   table.mini { display: block; overflow-x: auto; }
   .mot { grid-template-columns: 1fr auto; } .mot > :nth-child(2), .mot > :nth-child(3) { grid-column: 1; } .mot > :nth-child(4) { grid-column: 2; grid-row: 1 / span 3; }
 }
-@media (max-width: 520px) { .saisie { flex-wrap: wrap; } .saisie > input { flex-basis: 100%; } summary .pastille { display: none; } summary .pastille.ok { display: inline-flex; } }
+@media (max-width: 520px) { #lecteur { right: 8px; bottom: 8px; width: calc(100vw - 16px); } #lecteur [data-act=video-taille] { display: none; } .btn { max-width: 100%; } .saisie { flex-wrap: wrap; } .saisie > input { flex-basis: 100%; } summary .pastille { display: none; } summary .pastille.ok { display: inline-flex; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -174,6 +183,11 @@ pre.texte.long { max-height: 220px; overflow-y: auto; }
 <div class="voile" data-act="menu"></div>
 <aside class="cote" id="cote"></aside>
 <main id="main" tabindex="-1" style="outline:0"><div class="page" id="vue"></div></main>
+<section id="lecteur" aria-label="Lecteur vidéo" hidden>
+  <div class="ligne entre" style="flex-wrap:nowrap"><b class="petit" id="lecteur-titre"></b><div class="ligne" style="flex-wrap:nowrap"><button class="btn" data-act="video-taille">Agrandir</button><button class="btn" data-act="video-fermer">Fermer</button></div></div>
+  <div id="ecran"></div>
+  <a class="petit" id="lecteur-lien" target="_blank" rel="noopener">La vidéo ne se lance pas ? Ouvre-la sur YouTube</a>
+</section>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="fichier" accept=".json,application/json" hidden>
 <noscript>Cette application a besoin de JavaScript pour fonctionner.</noscript>
@@ -846,6 +860,378 @@ Commence par me demander mon niveau et ce que je veux travailler aujourd'hui.` }
 ];
 
 /* =====================================================================
+   1 bis. CONTRÔLE DE GESTION, ENTRAÎNEMENTS ET VIDÉOS
+   Type d'exercice en plus : t:'n' = réponse chiffrée (a valeur attendue, u unité).
+   ===================================================================== */
+const GESTION = [
+  {
+    id: 'cg1', titre: 'Notion 1 : coûts fixes et coûts variables', niveau: 'Comprendre comment un coût réagit', yt: 'charges+fixes+charges+variables+compte+de+resultat+differentiel+francais',
+    lecon: `
+      <p>Un coût <b>variable</b> suit l'activité : matières, emballages, commissions sur ventes. Un coût <b>fixe</b> ne bouge pas à court terme : loyer, assurance, salaires administratifs. Fixe ne veut pas dire éternel. Si l'atelier devient trop petit, le loyer change d'un coup.</p>
+      <h4>La marge sur coût variable</h4>
+      <p><code>MCV = chiffre d'affaires - coûts variables</code>. C'est ce qui reste pour payer les coûts fixes, puis faire du bénéfice. Le <b>taux de MCV</b> divise cette marge par le CA.</p>
+      <h4>Exemple : un atelier de lampes</h4>
+      <p>2 000 lampes vendues à 50 €. Coût variable : 30 € par lampe. Coûts fixes : 24 000 € par an.</p>
+      <table class="mini"><tr><th>Ligne</th><th>Calcul</th><th>Montant</th></tr>
+        <tr><td>Chiffre d'affaires</td><td>2 000 × 50</td><td>100 000 €</td></tr>
+        <tr><td>Coûts variables</td><td>2 000 × 30</td><td>60 000 €</td></tr>
+        <tr><td><b>MCV</b></td><td>100 000 - 60 000</td><td><b>40 000 €, soit 40 %</b></td></tr>
+        <tr><td>Coûts fixes</td><td></td><td>24 000 €</td></tr>
+        <tr><td><b>Résultat</b></td><td>40 000 - 24 000</td><td><b>16 000 €</b></td></tr></table>
+      <p><b>Le piège.</b> Par unité, tout s'inverse : le coût variable unitaire reste stable, le coût fixe unitaire baisse quand on produit plus.</p>
+      <p><b>En entretien.</b> « Je sépare d'abord les coûts qui suivent l'activité des autres. Ça me dit ce que rapporte vraiment une vente de plus. »</p>`,
+    exos: [
+      { t: 'n', u: '€', q: `Une PME vend 1 500 sacs à 80 €. Coût variable : 52 € par sac. Coûts fixes : 30 000 €. Quel est son résultat ?`, a: 12000, h: `Calcule la marge d'un sac, multiplie par la quantité, puis retire les coûts fixes.`, e: `Marge par sac : 80 - 52 = 28 €. MCV : 1 500 × 28 = 42 000 €. Résultat : 42 000 - 30 000 = 12 000 €.` },
+      { t: 'q', q: `La production double sans changer d'atelier. Que devient le coût fixe par unité ?`, o: ['Il double', 'Il est divisé par deux', 'Il ne change pas', 'Il devient variable'], a: 1, e: `Le total reste le même, mais il se répartit sur deux fois plus d'unités.` }
+    ],
+    excel: { consigne: `Calcule le coût total et le coût unitaire pour chaque niveau de production. Les trois paramètres sont en ligne 2. Écris une seule formule par colonne, puis recopie-la.`, lignes: [['Prix de vente', 'Coût variable unitaire', 'Coûts fixes'], [50, 30, 24000], ['', '', ''], ['Quantité', 'Coût total', 'Coût unitaire'], [1000, '', ''], [2000, '', ''], [3000, '', '']], corrige: `En B5 : <code>=A5*$B$2+$C$2</code>. En C5 : <code>=B5/A5</code>. Résultats unitaires : 54 €, 42 € puis 38 €. Les $ gardent les paramètres fixes pendant la recopie.` }
+  },
+  {
+    id: 'cg2', titre: 'Notion 2 : seuil de rentabilité', niveau: 'Savoir à partir de quand on gagne de l\'argent', yt: 'seuil+de+rentabilite+point+mort+exercice+corrige+bts',
+    lecon: `
+      <p>Le seuil de rentabilité est le CA pour lequel le résultat est nul. En dessous, tu perds de l'argent. Au-dessus, tu en gagnes.</p>
+      <table class="mini"><tr><th>Indicateur</th><th>Formule</th><th>Exemple des lampes</th></tr>
+        <tr><td>Seuil en valeur</td><td>Coûts fixes / taux de MCV</td><td>24 000 / 0,40 = 60 000 €</td></tr>
+        <tr><td>Seuil en quantité</td><td>Coûts fixes / MCV unitaire</td><td>24 000 / 20 = 1 200 lampes</td></tr>
+        <tr><td>Point mort</td><td>(Seuil / CA) × 360</td><td>(60 000 / 100 000) × 360 = 216 jours</td></tr>
+        <tr><td>Marge de sécurité</td><td>CA - seuil</td><td>40 000 €</td></tr>
+        <tr><td>Indice de sécurité</td><td>Marge de sécurité / CA</td><td>40 %</td></tr></table>
+      <p>216 jours, c'est 7 mois et 6 jours : si les ventes sont régulières, l'atelier devient rentable vers le 6 août. L'indice dit que le CA peut baisser de 40 % avant la première perte.</p>
+      <p><b>La limite.</b> Le calcul suppose un prix stable et des ventes régulières. Pour une activité saisonnière, il faut cumuler les marges mois par mois.</p>
+      <p><b>En entretien.</b> « Le seuil me sert à tester une décision : si on embauche, combien de ventes en plus faut-il pour couvrir ce salaire ? »</p>`,
+    exos: [
+      { t: 'n', u: '€', q: `Coûts fixes : 45 000 €. Taux de marge sur coût variable : 30 %. Quel est le seuil de rentabilité en valeur ?`, a: 150000, h: `Divise les coûts fixes par le taux, écrit 0,30.`, e: `45 000 / 0,30 = 150 000 €.` },
+      { t: 'n', u: 'jours', q: `Avec ce seuil de 150 000 €, l'entreprise réalise 200 000 € de CA régulier. Quel est son point mort, sur une année de 360 jours ?`, a: 270, h: `Seuil divisé par CA, multiplié par 360.`, e: `(150 000 / 200 000) × 360 = 270 jours, soit la fin septembre.` }
+    ],
+    excel: { consigne: `Calcule la MCV, le taux de MCV, le seuil, le point mort et l'indice de sécurité. Change ensuite les coûts fixes à 30 000 et regarde l'effet.`, lignes: [['Chiffre d\'affaires', 100000], ['Coûts variables', 60000], ['Coûts fixes', 24000], ['MCV', ''], ['Taux de MCV', ''], ['Seuil de rentabilité', ''], ['Point mort (jours)', ''], ['Indice de sécurité', '']], corrige: `B4 : <code>=B1-B2</code>. B5 : <code>=B4/B1</code>. B6 : <code>=B3/B5</code>. B7 : <code>=B6/B1*360</code>. B8 : <code>=(B1-B6)/B1</code>. Avec 30 000 € de coûts fixes, le seuil passe à 75 000 € et l'indice tombe à 25 %.` }
+  },
+  {
+    id: 'cg3', titre: 'Notion 3 : écarts entre budget et réel', niveau: 'Expliquer, pas seulement constater', yt: 'controle+de+gestion+analyse+des+ecarts+prix+quantite+exercice+corrige',
+    lecon: `
+      <p>Un écart compare ce qui s'est passé à ce qui était prévu : <code>écart = réel - budget</code>. Le total ne suffit pas. Il faut savoir s'il vient de la <b>quantité</b> ou du <b>prix</b>.</p>
+      <table class="mini"><tr><th>Écart</th><th>Formule</th></tr>
+        <tr><td>Sur quantité</td><td>(quantité réelle - quantité prévue) × prix prévu</td></tr>
+        <tr><td>Sur prix</td><td>(prix réel - prix prévu) × quantité réelle</td></tr></table>
+      <h4>Exemple sur les ventes</h4>
+      <p>Budget : 1 000 unités à 20 €. Réel : 1 100 unités à 19 €.</p>
+      <table class="mini"><tr><th>Étape</th><th>Calcul</th><th>Résultat</th></tr>
+        <tr><td>Écart total</td><td>20 900 - 20 000</td><td>+900 €</td></tr>
+        <tr><td>Dont quantité</td><td>(1 100 - 1 000) × 20</td><td>+2 000 €</td></tr>
+        <tr><td>Dont prix</td><td>(19 - 20) × 1 100</td><td>-1 100 €</td></tr></table>
+      <p>On vend plus, mais moins cher. Le +900 € cachait une baisse de prix qui coûte 1 100 €. Voilà ce qu'on attend d'un contrôleur de gestion.</p>
+      <p><b>Favorable ou défavorable ?</b> Un écart positif est favorable sur les ventes, défavorable sur un coût. Écris-le toujours.</p>
+      <p><b>En entretien.</b> « Je vérifie toujours que mes deux sous-écarts redonnent l'écart total, puis je cherche la cause avec les équipes. »</p>`,
+    exos: [
+      { t: 'n', u: '€', q: `Matière première. Budget : 500 kg à 8 €. Réel : 540 kg à 7,50 €. Calcule l'écart sur quantité.`, a: 320, h: `Différence de quantité, valorisée au prix prévu.`, e: `(540 - 500) × 8 = +320 €. C'est un coût, donc l'écart est défavorable.` },
+      { t: 'n', u: '€', q: `Mêmes données. Calcule l'écart sur prix, avec son signe.`, a: -270, h: `Prix réel moins prix prévu, multiplié par la quantité réelle. Le résultat est négatif.`, e: `(7,50 - 8) × 540 = -270 €, favorable. Vérification : 320 - 270 = 50 €, et 4 050 - 4 000 = 50 €.` }
+    ],
+    excel: { consigne: `Calcule pour chaque produit l'écart total, l'écart sur quantité et l'écart sur prix. Ajoute une colonne de contrôle, puis une phrase de commentaire par produit.`, lignes: [['Produit', 'Qté prévue', 'Prix prévu', 'Qté réelle', 'Prix réel', 'Écart total', 'Écart quantité', 'Écart prix'], ['Lampe', 1000, 20, 1100, 19, '', '', ''], ['Table', 200, 150, 180, 155, '', '', ''], ['Chaise', 600, 45, 640, 45, '', '', '']], corrige: `F2 : <code>=D2*E2-B2*C2</code>. G2 : <code>=(D2-B2)*C2</code>. H2 : <code>=(E2-C2)*D2</code>. Lampe : +900, +2 000, -1 100. Table : -2 100, -3 000, +900. Chaise : +1 800, +1 800, 0. Contrôle : <code>=F2-G2-H2</code> doit donner 0.` }
+  },
+  {
+    id: 'cg4', titre: 'Notion 4 : budget de trésorerie', niveau: 'Prévoir ce qu\'il y aura en banque', yt: 'budget+de+tresorerie+exercice+corrige+bts+encaissements+decaissements',
+    lecon: `
+      <p>Une entreprise rentable peut manquer d'argent si ses clients paient tard. Le budget de trésorerie prévoit les <b>encaissements</b> et les <b>décaissements</b>, mois par mois.</p>
+      <h4>Trois règles</h4>
+      <p>On raisonne en <b>TTC</b>. On place chaque montant au moment du <b>paiement</b>, pas de la facture. On oublie ce qui ne sort pas de la banque, comme les <b>dotations aux amortissements</b>.</p>
+      <h4>Exemple</h4>
+      <p>Ventes HT : 10 000 € en janvier, 12 000 € en février, 15 000 € en mars. TVA à 20 %. Les clients paient la moitié tout de suite, la moitié le mois suivant. Créances de décembre : 4 000 €. Banque au départ : 1 500 €.</p>
+      <table class="mini"><tr><th>En euros</th><th>Janvier</th><th>Février</th><th>Mars</th></tr>
+        <tr><td>Ventes du mois (50 % TTC)</td><td>6 000</td><td>7 200</td><td>9 000</td></tr>
+        <tr><td>Ventes du mois précédent</td><td>4 000</td><td>6 000</td><td>7 200</td></tr>
+        <tr><td><b>Encaissements</b></td><td><b>10 000</b></td><td><b>13 200</b></td><td><b>16 200</b></td></tr>
+        <tr><td>Fournisseurs</td><td>5 000</td><td>7 200</td><td>8 400</td></tr>
+        <tr><td>Salaires et charges</td><td>4 000</td><td>4 000</td><td>4 000</td></tr>
+        <tr><td>Loyer</td><td>1 000</td><td>1 000</td><td>1 000</td></tr>
+        <tr><td>TVA à payer</td><td>800</td><td>600</td><td>700</td></tr>
+        <tr><td><b>Décaissements</b></td><td><b>10 800</b></td><td><b>12 800</b></td><td><b>14 100</b></td></tr>
+        <tr><td>Solde de départ</td><td>1 500</td><td>700</td><td>1 100</td></tr>
+        <tr><td><b>Solde final</b></td><td><b>700</b></td><td><b>1 100</b></td><td><b>3 200</b></td></tr></table>
+      <p>Janvier est tendu : un seul client en retard et la banque passe dans le rouge. Solutions : demander un acompte, relancer plus tôt, négocier un délai fournisseur ou une autorisation de découvert.</p>
+      <p><b>En entretien.</b> « Je regarde le mois le plus bas, pas la moyenne. C'est lui qui met l'entreprise en danger. »</p>`,
+    exos: [
+      { t: 'n', u: '€', q: `Ventes HT : 15 000 € en mars, 20 000 € en avril. TVA à 20 %. Les clients paient 40 % au comptant et 60 % le mois suivant. Combien encaisse-t-on en avril ?`, a: 20400, h: `Passe en TTC, puis prends 40 % d'avril et 60 % de mars.`, e: `Avril : 24 000 × 40 % = 9 600 €. Mars : 18 000 × 60 % = 10 800 €. Total : 20 400 €.` },
+      { t: 'q', q: `Quel élément n'a pas sa place dans un budget de trésorerie ?`, o: ['Le remboursement d\'un emprunt', 'La TVA à payer', 'La dotation aux amortissements', 'L\'acompte d\'un client'], a: 2, e: `La dotation est une charge calculée. Aucun euro ne sort de la banque.` }
+    ],
+    excel: { consigne: `Complète les encaissements, les décaissements et les soldes. Le solde de départ d'un mois est le solde final du mois d'avant.`, lignes: [['', 'Janvier', 'Février', 'Mars'], ['Ventes HT', 10000, 12000, 15000], ['Encaissement mois en cours', '', '', ''], ['Encaissement mois précédent', 4000, '', ''], ['Total encaissements', '', '', ''], ['Total décaissements', 10800, 12800, 14100], ['Solde de départ', 1500, '', ''], ['Solde final', '', '', '']], corrige: `B3 : <code>=B2*1,2*50%</code>. C4 : <code>=B2*1,2*50%</code>. B5 : <code>=B3+B4</code>. B8 : <code>=B7+B5-B6</code>. C7 : <code>=B8</code>. Tu dois trouver 700, 1 100 et 3 200.` }
+  },
+  {
+    id: 'cg5', titre: 'Notion 5 : besoin en fonds de roulement', niveau: 'Relier l\'activité et la trésorerie', yt: 'besoin+en+fonds+de+roulement+bfr+exercice+corrige+francais',
+    lecon: `
+      <p>Tu paies tes fournisseurs avant d'être payé par tes clients. Entre les deux, il faut avancer l'argent. Cette avance, c'est le <b>BFR</b>.</p>
+      <table class="mini"><tr><th>Indicateur</th><th>Formule</th><th>Exemple</th></tr>
+        <tr><td>BFR</td><td>Stocks + créances - dettes d'exploitation</td><td>18 000 + 30 000 - 28 000 = 20 000 €</td></tr>
+        <tr><td>Fonds de roulement (FRNG)</td><td>Ressources stables - emplois stables</td><td>90 000 - 62 000 = 28 000 €</td></tr>
+        <tr><td>Trésorerie nette</td><td>FRNG - BFR</td><td>28 000 - 20 000 = 8 000 €</td></tr></table>
+      <p>Les ressources stables sont les capitaux propres et les emprunts longs. Les emplois stables sont les immobilisations.</p>
+      <h4>Les délais qui font le BFR</h4>
+      <table class="mini"><tr><th>Délai</th><th>Formule</th></tr>
+        <tr><td>Paiement clients</td><td>(Créances clients / CA TTC) × 360</td></tr>
+        <tr><td>Paiement fournisseurs</td><td>(Dettes fournisseurs / achats TTC) × 360</td></tr>
+        <tr><td>Stockage</td><td>(Stock moyen / coût d'achat des marchandises vendues) × 360</td></tr></table>
+      <p><b>Le réduire :</b> facturer vite, relancer tôt, demander un acompte, baisser les stocks dormants, négocier les délais fournisseurs.</p>
+      <p><b>Le piège de la croissance.</b> Quand le CA monte, créances et stocks montent aussi. Une PME qui grandit trop vite peut manquer de trésorerie.</p>
+      <p><b>En entretien.</b> « Un BFR qui augmente plus vite que le CA, c'est un signal. Je regarde d'abord le délai clients. »</p>`,
+    exos: [
+      { t: 'n', u: '€', q: `Stocks : 12 000 €. Créances clients : 25 000 €. Dettes d'exploitation : 22 000 €. Quel est le BFR ?`, a: 15000, h: `Ce que l'entreprise avance, moins ce que les autres lui avancent.`, e: `12 000 + 25 000 - 22 000 = 15 000 €.` },
+      { t: 'n', u: 'jours', q: `Créances clients : 30 000 €. CA TTC : 240 000 €. Quel est le délai moyen de paiement des clients ?`, a: 45, h: `Créances divisées par CA TTC, multipliées par 360.`, e: `(30 000 / 240 000) × 360 = 45 jours.` }
+    ],
+    excel: { consigne: `Calcule le BFR, le FRNG et la trésorerie nette des deux années, puis explique en deux phrases ce qui s'est dégradé.`, lignes: [['', 'N-1', 'N'], ['Stocks', 18000, 26000], ['Créances clients', 30000, 41000], ['Dettes d\'exploitation', 28000, 31000], ['Ressources stables', 90000, 94000], ['Emplois stables', 62000, 64000], ['BFR', '', ''], ['FRNG', '', ''], ['Trésorerie nette', '', '']], corrige: `B7 : <code>=B2+B3-B4</code>. B8 : <code>=B5-B6</code>. B9 : <code>=B8-B7</code>. N-1 : 20 000, 28 000 et 8 000. N : 36 000, 30 000 et -6 000. Le BFR bondit de 16 000 € à cause des stocks et des créances, alors que le FRNG gagne seulement 2 000 €. La trésorerie devient négative.` }
+  },
+  {
+    id: 'cg6', titre: 'Notion 6 : soldes intermédiaires de gestion', niveau: 'Lire un compte de résultat par étages', yt: 'soldes+intermediaires+de+gestion+sig+bts+exercice+corrige',
+    lecon: `
+      <p>Le résultat final ne dit pas où l'argent a été gagné ou perdu. Les SIG découpent le compte de résultat en étages.</p>
+      <h4>Exemple d'une PME commerciale</h4>
+      <table class="mini"><tr><th>Solde</th><th>Calcul</th><th>Montant</th></tr>
+        <tr><td>Marge commerciale</td><td>Ventes 300 000 - coût d'achat des marchandises vendues 180 000</td><td>120 000 €</td></tr>
+        <tr><td>Valeur ajoutée (VA)</td><td>120 000 - consommations externes 35 000</td><td>85 000 €</td></tr>
+        <tr><td>Excédent brut d'exploitation (EBE)</td><td>85 000 - impôts et taxes 5 000 - personnel 50 000</td><td>30 000 €</td></tr>
+        <tr><td>Résultat d'exploitation</td><td>30 000 - dotations 10 000</td><td>20 000 €</td></tr>
+        <tr><td>Résultat courant avant impôts</td><td>20 000 - charges financières 2 000</td><td>18 000 €</td></tr>
+        <tr><td>Résultat net</td><td>18 000 - impôt 4 500</td><td>13 500 €</td></tr></table>
+      <p>Une entreprise industrielle ajoute la production de l'exercice avant la valeur ajoutée. S'il y a des subventions d'exploitation, elles s'ajoutent à l'EBE.</p>
+      <h4>Les faire parler</h4>
+      <p>La <b>VA</b> mesure la richesse créée. L'<b>EBE</b> montre ce que rapporte l'activité avant les choix d'investissement et de financement. Compare toujours en pourcentage du CA : ici, le taux d'EBE est de 10 %.</p>
+      <p><b>En entretien.</b> « Je commence par l'EBE. S'il baisse, le problème est dans l'activité. S'il tient et que le résultat baisse, je regarde les investissements et la dette. »</p>`,
+    exos: [
+      { t: 'n', u: '€', q: `Valeur ajoutée : 140 000 €. Impôts et taxes : 8 000 €. Charges de personnel : 97 000 €. Pas de subvention. Calcule l'EBE.`, a: 35000, h: `Retire de la valeur ajoutée les impôts et taxes, puis le personnel.`, e: `140 000 - 8 000 - 97 000 = 35 000 €.` },
+      { t: 'q', q: `La valeur ajoutée est stable, mais l'EBE recule fortement. Où cherches-tu en premier ?`, o: ['Dans les charges de personnel', 'Dans les charges financières', 'Dans les amortissements', 'Dans l\'impôt sur les bénéfices'], a: 0, e: `Entre la VA et l'EBE, il y a surtout le personnel et les impôts et taxes. Les trois autres arrivent après l'EBE.` }
+    ],
+    excel: { consigne: `Calcule les soldes des deux années, puis chaque solde en % du CA. Où la rentabilité se dégrade-t-elle ?`, lignes: [['', 'N-1', 'N'], ['Ventes', 300000, 320000], ['Coût d\'achat des marchandises vendues', 180000, 200000], ['Consommations externes', 35000, 36000], ['Impôts et taxes', 5000, 5000], ['Charges de personnel', 50000, 54000], ['Dotations', 10000, 10000], ['Marge commerciale', '', ''], ['Valeur ajoutée', '', ''], ['EBE', '', ''], ['Résultat d\'exploitation', '', '']], corrige: `B8 : <code>=B2-B3</code>. B9 : <code>=B8-B4</code>. B10 : <code>=B9-B5-B6</code>. B11 : <code>=B10-B7</code>. N : 120 000, 84 000, 25 000 et 15 000. Le CA monte de 6,7 %, mais la marge commerciale reste à 120 000 €. Son taux passe de 40 % à 37,5 % : les achats coûtent plus cher ou les prix de vente ont été bradés.` }
+  }
+];
+
+/* ---------------------------- Cinquième matière ---------------------------- */
+MATIERES.rcf = {
+  nom: 'Clients et fournisseurs', titre: 'Gérer la relation avec les clients et les fournisseurs', long: 'Gérer la relation avec les clients et les fournisseurs de la PME',
+  intro: `Un bloc complet du BTS GPME. Tu dois savoir suivre une vente du devis au paiement, et un achat du besoin à la livraison.`,
+  fiches: [
+    { id: 'rcf1', t: 'Fiche 1 : du devis à la facture', s: 'Documents commerciaux et calculs', c: `
+      <p><b>La chaîne :</b> demande du client, devis, bon de commande, bon de livraison, facture, paiement. Un devis signé engage les deux parties.</p>
+      <p><b>Un devis clair</b> indique les parties, la date et la durée de validité, le détail des produits, les prix HT et TTC, les délais et les conditions de paiement.</p>
+      <table class="mini"><tr><th>Calcul d'une facture</th><th>Montant</th></tr>
+      <tr><td>Montant brut HT</td><td>2 000 €</td></tr><tr><td>Remise de 10 %</td><td>-200 €</td></tr><tr><td><b>Net commercial</b></td><td><b>1 800 €</b></td></tr>
+      <tr><td>Escompte de 2 % pour paiement rapide</td><td>-36 €</td></tr><tr><td><b>Net financier</b></td><td><b>1 764 €</b></td></tr><tr><td>Port</td><td>36 €</td></tr>
+      <tr><td>Total HT</td><td>1 800 €</td></tr><tr><td>TVA à 20 %</td><td>360 €</td></tr><tr><td><b>Net à payer TTC</b></td><td><b>2 160 €</b></td></tr></table>
+      <p>Les réductions commerciales passent toujours avant l'escompte, et chacune se calcule sur le net précédent.</p>
+      <p><b>Mentions à vérifier sur une facture entre professionnels :</b> numéro unique, dates, identité et SIREN, numéro de TVA, détail HT et TVA, date d'échéance, taux des pénalités de retard, indemnité forfaitaire de 40 €.</p>
+      <p><b>Facture électronique.</b> Depuis le 1er septembre 2026, les entreprises concernées doivent pouvoir en recevoir. Les PME devront en émettre à partir du 1er septembre 2027. Vérifie le calendrier avant l'examen, il a déjà bougé.</p>` },
+    { id: 'rcf2', t: 'Fiche 2 : relances et impayés', s: 'Être payé sans perdre le client', c: `
+      <p><b>Prévenir.</b> Vérifie la solvabilité, fixe un plafond d'encours, demande un acompte, écris les conditions de paiement.</p>
+      <p><b>Les délais entre professionnels.</b> Sans accord, 30 jours après la réception des marchandises. Par contrat, 60 jours maximum après la date de facture, ou 45 jours fin de mois.</p>
+      <table class="mini"><tr><th>Moment</th><th>Action</th><th>Ton</th></tr>
+      <tr><td>5 jours avant l'échéance</td><td>Rappel par e-mail</td><td>Service</td></tr>
+      <tr><td>5 jours après</td><td>Appel, puis e-mail de confirmation</td><td>Cordial</td></tr>
+      <tr><td>15 jours après</td><td>Lettre de relance</td><td>Ferme</td></tr>
+      <tr><td>30 jours après</td><td>Mise en demeure recommandée</td><td>Juridique</td></tr>
+      <tr><td>Ensuite</td><td>Injonction de payer ou société de recouvrement</td><td>Contentieux</td></tr></table>
+      <p><b>Calculer les pénalités.</b> <code>montant TTC × taux annuel × jours de retard / 365</code>. Pour 2 160 €, 12 % et 20 jours : 14,20 €. Entre professionnels, on ajoute 40 € d'indemnité forfaitaire.</p>
+      <p><b>Au téléphone :</b> rappelle le numéro et le montant, demande la cause, obtiens une date précise, confirme par écrit. Un litige sur la livraison ne se traite pas comme un oubli.</p>` },
+    { id: 'rcf3', t: 'Fiche 3 : choisir un fournisseur', s: 'Appel d\'offres et grille multicritère', c: `
+      <p><b>Cinq étapes :</b> définir le besoin (cahier des charges), chercher des fournisseurs, demander des devis, comparer, puis évaluer après livraison.</p>
+      <p><b>La grille multicritère.</b> Donne un poids à chaque critère, note chaque offre sur 10, multiplie et additionne.</p>
+      <table class="mini"><tr><th>Critère</th><th>Poids</th><th>Fournisseur A</th><th>Fournisseur B</th></tr>
+      <tr><td>Prix</td><td>40 %</td><td>8</td><td>6</td></tr><tr><td>Délai</td><td>30 %</td><td>6</td><td>9</td></tr><tr><td>Qualité</td><td>30 %</td><td>7</td><td>8</td></tr>
+      <tr><td><b>Note pondérée</b></td><td></td><td><b>7,1</b></td><td><b>7,5</b></td></tr></table>
+      <p>A est moins cher, B est plus fiable. B l'emporte, parce que les poids disent ce qui compte pour l'entreprise. Fixe-les avant d'ouvrir les devis.</p>
+      <p><b>Compare le coût complet :</b> prix net, transport, délai de paiement, quantité minimale, service après-vente.</p>
+      <p><b>Limite le risque.</b> Garde un deuxième fournisseur pour les produits essentiels, et pense à l'empreinte environnementale et sociale.</p>` },
+    { id: 'rcf4', t: 'Fiche 4 : négocier et fidéliser', s: 'Préparer, échanger, suivre', c: `
+      <p><b>Avant.</b> Écris trois chiffres : ton objectif, ton point de rupture, ta première offre. Prépare aussi une solution de repli si la négociation échoue.</p>
+      <p><b>Pendant.</b> Pose des questions ouvertes, reformule, argumente avec des faits. N'accorde jamais une baisse sans contrepartie : « Je peux faire 5 % si vous commandez 200 pièces. »</p>
+      <p><b>La méthode CAP :</b> une caractéristique, l'avantage qu'elle apporte, la preuve. « Ce tissu est traité, il ne tache pas, voici le test du laboratoire. »</p>
+      <p><b>Traiter une objection.</b> Écoute, creuse (« Trop cher par rapport à quoi ? »), réponds, vérifie que c'est réglé.</p>
+      <p><b>Après.</b> Confirme par écrit et tiens les délais. Suis le taux de transformation, le panier moyen et le taux de réclamation.</p>
+      <p><b>Une réclamation bien traitée fidélise.</b> Accuse réception, excuse-toi pour la gêne, donne une solution et une date, puis vérifie que le client est satisfait.</p>` }
+  ]
+};
+DISCUSSIONS.push({ id: 'rcf', n: 'Clients et fournisseurs' });
+
+/* ---------------------------- Nouveaux quiz ---------------------------- */
+const QUIZ_CGE = [
+  { t: 'q', q: `Une question du corpus demande de comparer les documents 1 et 3. Que fais-tu ?`, o: ['Je résume le 1, puis le 3', 'Je donne mon avis sur les deux', 'J\'organise ma réponse par idées et je confronte les documents', 'Je recopie les phrases importantes'], a: 2, e: `On compare idée par idée. Deux résumés côte à côte ne font pas une comparaison.` },
+  { t: 'q', q: `Quelle différence y a-t-il entre une erreur et un mensonge ?`, o: ['L\'erreur est toujours moins grave', 'Le mensonge suppose l\'intention de tromper', 'Le mensonge est toujours faux', 'Il n\'y en a pas'], a: 1, e: `Celui qui se trompe croit dire vrai. Le menteur veut tromper, même s'il dit parfois vrai sans le savoir.` },
+  { t: 'q', q: `Que désigne la « suspension volontaire de l'incrédulité » ?`, o: ['Le refus de croire aux médias', 'L\'accord du lecteur pour croire à une fiction', 'La méthode du doute', 'La crédulité face aux rumeurs'], a: 1, e: `L'idée vient de Coleridge. Le lecteur sait que l'histoire est inventée et accepte d'y croire.` },
+  { t: 'q', q: `Le sujet est : « Pourquoi aimons-nous les histoires inventées ? » Quel plan choisis-tu ?`, o: ['Un plan dialectique : oui, puis non', 'Un plan thématique, une raison par partie', 'Un plan chronologique', 'Un plan par document'], a: 1, e: `« Pourquoi » demande des raisons. Le plan dialectique convient mieux à « Faut-il » ou « Peut-on ».` },
+  { t: 'q', q: `Quelle phrase est une bonne transition ?`, o: ['Passons à la deuxième partie.', 'Maintenant, parlons d\'autre chose.', 'Le faux trompe donc celui qui l\'ignore, mais il peut plaire à celui qui le reconnaît.', 'Comme dit plus haut, le faux est faux.'], a: 2, e: `Elle résume ce qui est acquis et ouvre sur l'idée suivante.` },
+  { t: 'q', q: `Quelle œuvre montre des prisonniers qui prennent des ombres pour la réalité ?`, o: ['Le Tartuffe', '1984', 'L\'allégorie de la caverne de Platon', 'La Parure'], a: 2, e: `C'est le livre VII de La République.` },
+  { t: 'q', q: `Dans l'essai, comment utilises-tu un exemple ?`, o: ['Je le cite et je passe au suivant', 'Je raconte toute l\'histoire', 'Je le mets seulement en introduction', 'Je le présente, puis j\'explique ce qu\'il prouve'], a: 3, e: `C'est l'explication qui rapporte des points, pas le nom de l'œuvre.` },
+  { t: 'q', q: `Combien de temps garder pour la relecture, sur une épreuve de 3 heures ?`, o: ['Environ dix minutes', 'Aucun, on relit en écrivant', 'Une heure', 'Trente secondes'], a: 0, e: `Dix minutes suffisent pour corriger les accords, la ponctuation et les titres d'œuvres.` }
+];
+const QUIZ_CEJM = [
+  { t: 'q', q: `Dans un raisonnement juridique, que vient-on chercher après avoir qualifié les faits ?`, o: ['La solution', 'Le problème de droit', 'L\'avis du dirigeant', 'Le montant du préjudice'], a: 1, e: `Faits, problème de droit, règle, application et solution.` },
+  { t: 'q', q: `Quelles conditions faut-il réunir pour qu'un contrat soit valable ?`, o: ['Un écrit et un notaire', 'Un prix et un délai', 'Consentement, capacité, contenu licite et certain', 'Deux témoins'], a: 2, e: `C'est l'article 1128 du Code civil. L'écrit n'est pas toujours obligatoire, mais il sert de preuve.` },
+  { t: 'q', q: `La demande baisse et l'offre ne change pas. Que devient le prix sur un marché concurrentiel ?`, o: ['Il a tendance à baisser', 'Il a tendance à monter', 'Il reste fixe', 'Il double'], a: 0, e: `Les vendeurs se disputent moins de clients, ce qui pousse les prix vers le bas.` },
+  { t: 'q', q: `Le CA d'une PME progresse de 2 % quand son marché progresse de 8 %. Que conclus-tu ?`, o: ['Elle gagne des parts de marché', 'Elle perd des parts de marché', 'Elle est en faillite', 'Elle domine le marché'], a: 1, e: `Elle grandit moins vite que son marché. En comparaison, elle recule.` },
+  { t: 'q', q: `Dans une analyse SWOT, où places-tu l'arrivée d'un nouveau concurrent ?`, o: ['Forces', 'Faiblesses', 'Opportunités', 'Menaces'], a: 3, e: `C'est un élément externe et défavorable. Les forces et les faiblesses sont internes.` },
+  { t: 'q', q: `Une PME vend moins cher que ses concurrents grâce à des coûts plus bas. Quelle est sa stratégie ?`, o: ['La différenciation', 'La domination par les coûts', 'La diversification', 'L\'externalisation'], a: 1, e: `La différenciation repose sur une offre unique. La diversification consiste à entrer dans une nouvelle activité.` },
+  { t: 'q', q: `Une dirigeante consulte ses équipes, puis décide seule. Comment appelle-t-on ce style, selon Likert ?`, o: ['Autoritaire', 'Paternaliste', 'Consultatif', 'Participatif'], a: 2, e: `Dans le style participatif, le groupe prend part à la décision elle-même.` },
+  { t: 'q', q: `Qui sont les parties prenantes d'une entreprise ?`, o: ['Ses actionnaires seulement', 'Tous ceux qui ont un intérêt dans son activité', 'Ses concurrents seulement', 'Ses salariés seulement'], a: 1, e: `Salariés, clients, fournisseurs, banques, État, riverains : leurs intérêts peuvent s'opposer.` }
+];
+const QUIZ_SFDP = [
+  { t: 'q', q: `Dans le PDCA, à quelle étape mesures-tu les résultats du test ?`, o: ['Plan', 'Do', 'Check', 'Act'], a: 2, e: `Check compare le résultat à l'objectif. Act corrige, puis généralise.` },
+  { t: 'q', q: `À partir de combien de salariés le DUERP est-il obligatoire ?`, o: ['Dès le premier', '11', '20', '50'], a: 0, e: `Le seuil de 11 salariés concerne la mise à jour annuelle, pas l'existence du document.` },
+  { t: 'q', q: `Une fuite de données clients présente un risque pour les personnes. Quel est le délai pour prévenir la CNIL ?`, o: ['24 heures', '72 heures', '15 jours', '1 mois'], a: 1, e: `72 heures après en avoir pris connaissance. Si le risque est élevé, les personnes doivent aussi être informées.` },
+  { t: 'q', q: `Lequel de ces objectifs est SMART ?`, o: ['Mieux accueillir les clients', 'Vendre beaucoup plus', 'Réduire le délai de réponse de 48 à 24 heures d\'ici le 31 mars', 'Devenir le meilleur'], a: 2, e: `Il est précis, mesurable et daté.` },
+  { t: 'q', q: `Dans un planning, une tâche du chemin critique prend trois jours de retard. Que se passe-t-il ?`, o: ['Rien', 'La fin du projet recule de trois jours', 'Le projet s\'arrête', 'Une autre tâche avance'], a: 1, e: `Le chemin critique n'a aucune marge, sauf si on rattrape le retard plus loin.` },
+  { t: 'q', q: `80 % des réclamations viennent de 20 % des causes. Quel outil le montre ?`, o: ['Le Gantt', 'Le Pareto', 'Le SWOT', 'L\'organigramme'], a: 1, e: `Il classe les causes de la plus fréquente à la moins fréquente. On traite les premières d'abord.` },
+  { t: 'n', u: '%', q: `80 devis envoyés, 28 commandes signées. Quel est le taux de transformation ?`, a: 35, e: `28 / 80 = 0,35, soit 35 %.` },
+  { t: 'q', q: `Un risque est peu probable mais très grave : un incendie. Quelle réponse complète le mieux la prévention ?`, o: ['L\'accepter', 'L\'ignorer', 'Le transférer à un assureur', 'Attendre qu\'il arrive'], a: 2, e: `On réduit la probabilité avec la prévention, et on transfère les conséquences financières.` }
+];
+const QUIZ_RCF = [
+  { t: 'n', u: '€', q: `Montant brut HT : 5 000 €. Remise de 10 %, puis escompte de 2 %. Quel est le net financier HT ?`, a: 4410, e: `5 000 - 500 = 4 500 €. Escompte : 4 500 × 2 % = 90 €. Net financier : 4 410 €.` },
+  { t: 'q', q: `Quelle réduction récompense un paiement rapide ?`, o: ['La remise', 'Le rabais', 'La ristourne', 'L\'escompte'], a: 3, e: `L'escompte est une réduction financière. Les trois autres sont commerciales.` },
+  { t: 'n', u: '€', q: `Facture de 3 650 € TTC, payée 30 jours en retard, taux annuel de 10 %. Calcule les pénalités, sans l'indemnité forfaitaire.`, a: 30, e: `3 650 × 10 % × 30 / 365 = 30 €. Entre professionnels, on ajoute 40 € d'indemnité forfaitaire.` },
+  { t: 'q', q: `Un bon client a cinq jours de retard. Quelle est la meilleure première action ?`, o: ['Une mise en demeure', 'Un appel cordial, puis un e-mail de confirmation', 'Une injonction de payer', 'Bloquer son compte'], a: 1, e: `C'est souvent un oubli. On garde la fermeté pour la suite.` },
+  { t: 'n', u: 'sur 10', q: `Poids : prix 50 %, délai 30 %, qualité 20 %. Notes du fournisseur : 7, 8 et 9. Quelle est sa note pondérée ?`, a: 7.7, e: `(7 × 0,5) + (8 × 0,3) + (9 × 0,2) = 3,5 + 2,4 + 1,8 = 7,7.` },
+  { t: 'q', q: `Un client demande 8 % de remise. Quelle réponse protège le mieux ta marge ?`, o: ['« D\'accord. »', '« Non, impossible. »', '« Je peux faire 5 % si vous passez à 200 pièces. »', '« Demandez à mon chef. »'], a: 2, e: `Une concession s'échange toujours contre une contrepartie.` }
+];
+
+/* ---------------------------- Entraînements rédigés ----------------------------
+   m = matière, enonce = documents et consignes, etapes = questions avec corrigé. */
+const poeme = v => `<p class="vers">${v}</p>`;
+const FICTIF = '<p class="petit doux">Document écrit pour l\'entraînement. Les personnes et les chiffres sont fictifs.</p>';
+const CAS = [
+  { id: 'cas', m: 'cejm', titre: 'Cas de droit : la livraison en retard', duree: '45 min', ...CAS_CEJM },
+  {
+    id: 'cas-eco', m: 'cejm', titre: 'Cas d\'économie : un marché qui se retourne', duree: '45 min',
+    enonce: `<p>Vélo Ouest vend des vélos électriques dans trois magasins. Son dirigeant ne comprend pas pourquoi son chiffre d'affaires recule après des années de hausse.</p>${FICTIF}
+      <table class="mini"><tr><th>Annexe</th><th>N-2</th><th>N-1</th><th>N</th></tr><tr><td>Marché régional, en millions d'euros</td><td>500</td><td>525</td><td>504</td></tr><tr><td>CA de Vélo Ouest, en milliers d'euros</td><td>820</td><td>860</td><td>790</td></tr><tr><td>Prix moyen d'un vélo, en euros</td><td>2 100</td><td>2 250</td><td>1 980</td></tr><tr><td>Nombre de vendeurs dans la région</td><td>34</td><td>47</td><td>52</td></tr></table>
+      <p>Extrait de la presse locale : « L'aide régionale à l'achat a été supprimée. Les ménages surveillent leurs dépenses, et les grandes enseignes écoulent leurs stocks à prix cassés. En revanche, les ateliers de réparation affichent trois semaines d'attente. »</p>`,
+    etapes: [
+      { t: '1. Compare l\'évolution de l\'entreprise et celle du marché', g: 'Calcule les variations de N-1 à N, puis interprète.', c: `Marché : (504 - 525) / 525 = -4 %. Vélo Ouest : (790 - 860) / 860 = -8,1 %.<br><br>L'entreprise recule deux fois plus vite que son marché. Elle perd donc des parts de marché. La conjoncture n'explique qu'une partie du problème.` },
+      { t: '2. Explique la baisse des prix', g: 'Raisonne sur l\'offre et la demande, avec les annexes.', c: `La demande diminue : l'aide régionale a disparu et les ménages sont prudents. L'offre augmente : 34 vendeurs en N-2, 52 en N, et les grandes enseignes vident leurs stocks. Avec plus d'offre et moins de demande, le prix moyen baisse de 2 250 à 1 980 €, soit -12 %.` },
+      { t: '3. Dresse un diagnostic externe', g: 'Une opportunité, deux menaces au moins.', c: `Menaces : concurrence plus forte, guerre des prix, fin de l'aide publique, pouvoir d'achat sous tension.<br><br>Opportunité : les ateliers sont débordés, donc la demande de réparation dépasse l'offre. Elle vient des vélos vendus les années précédentes.` },
+      { t: '4. Propose une stratégie et justifie-la', g: 'Une décision, un argument économique, une limite.', c: `Une petite structure de trois magasins peut difficilement gagner une guerre des prix contre des grandes enseignes qui achètent en volume. La domination par les coûts est donc risquée.<br><br>Je propose une différenciation par le service : atelier rapide, contrat d'entretien, prêt d'un vélo pendant la réparation. La demande existe, et cette activité fidélise le client.<br><br>Limite : il faut recruter ou former un technicien. On peut tester dans un seul magasin pendant six mois et suivre la marge de l'atelier.` }
+    ]
+  },
+  {
+    id: 'cas-mana', m: 'cejm', titre: 'Cas de management : la dirigeante qui décide tout', duree: '45 min',
+    enonce: `<p>Maison Perrin fabrique des biscuits et emploie 24 salariés. Claire Perrin a créé l'entreprise à trois, il y a neuf ans. Elle valide encore chaque commande, chaque planning et chaque dépense de plus de 50 €.</p>${FICTIF}
+      <p>Extraits d'entretiens. <i>Une cheffe d'atelier :</i> « Une machine est restée arrêtée deux jours, parce que Claire était en salon et que personne n'avait le droit d'acheter la pièce. » <i>Un commercial :</i> « J'avais une idée de coffret, on m'a dit que ce n'était pas mon rôle. » <i>Claire Perrin :</i> « Si je ne contrôle pas, la qualité baisse. Je travaille soixante-dix heures par semaine. »</p>
+      <p>Chiffres clés : cinq départs en un an, contre un l'année précédente. Le délai moyen de réponse aux clients est passé de 2 à 6 jours.</p>`,
+    etapes: [
+      { t: '1. Identifie le style de management et la structure', g: 'Appuie-toi sur des indices précis du texte.', c: `Le style est autoritaire : Claire Perrin décide seule, contrôle tout et n'écoute pas les propositions, comme le montre l'exemple du coffret. La structure est très centralisée, puisque même une pièce de machine doit attendre son accord.` },
+      { t: '2. Formule le problème de management', g: 'Une seule question, qui relie la situation à la performance.', c: `Comment la dirigeante peut-elle répartir le pouvoir de décision pour accompagner la croissance de l'entreprise, sans perdre la maîtrise de la qualité ?` },
+      { t: '3. Analyse les conséquences', g: 'Distingue les effets sur l\'organisation, sur les salariés et sur les clients.', c: `Organisation : une production bloquée deux jours et une dirigeante épuisée. Salariés : démotivation, idées perdues, cinq départs qui coûtent en recrutement et en formation. Clients : un délai de réponse multiplié par trois.<br><br>Ce fonctionnement marchait à trois. À 24, il devient un frein.` },
+      { t: '4. Propose des solutions et accompagne le changement', g: 'Deux ou trois actions concrètes, avec un moyen de contrôle.', c: `1. Déléguer par seuils : la cheffe d'atelier peut engager jusqu'à 500 € pour une panne, sans accord.<br>2. Remplacer le contrôle permanent par des indicateurs hebdomadaires : taux de rebut, retards, réclamations. La qualité reste suivie.<br>3. Passer à un style consultatif, avec une réunion mensuelle où chacun peut proposer une idée.<br><br>Pour réussir le changement : expliquer les raisons, former les responsables, commencer par l'atelier, faire un bilan au bout de trois mois. Il faut aussi rassurer la dirigeante : déléguer, ce n'est pas abandonner.` }
+    ]
+  },
+  {
+    id: 'cas-rcf', m: 'rcf', titre: 'Cas pratique : la facture impayée', duree: '30 min',
+    enonce: `<p>Tu travailles chez Atelier Lume. Le 10 mars, l'entreprise a facturé 4 800 € TTC à la boutique Coline, payables au plus tard le 9 avril. Nous sommes le 29 avril et rien n'est arrivé. Coline est cliente depuis cinq ans et a toujours payé à l'heure. Le taux des pénalités indiqué sur la facture est de 12 % par an.</p>${FICTIF}`,
+    etapes: [
+      { t: '1. Calcule ce que tu peux réclamer', g: 'Nombre de jours, pénalités, indemnité, total.', c: `Du 9 au 29 avril, il y a 20 jours de retard. Pénalités : 4 800 × 12 % × 20 / 365 = 31,56 €. Indemnité forfaitaire : 40 €. Total : 4 800 + 31,56 + 40 = 4 871,56 €.` },
+      { t: '2. Choisis ta première action et justifie-la', g: 'Pense à l\'historique de la cliente.', c: `Un appel téléphonique, suivi d'un e-mail. Coline est fidèle et paie bien d'habitude : il faut comprendre avant de menacer. Est-ce un oubli, un litige ou une difficulté de trésorerie ? On peut mentionner les pénalités, et décider de ne pas les réclamer si elle paie vite.` },
+      { t: '3. Rédige l\'e-mail de relance', g: 'Objet clair, faits, demande, date, ouverture.', c: `<b>Objet :</b> Facture du 10 mars, 4 800 € TTC, échéance dépassée<br><br>Bonjour Madame,<br><br>Je fais suite à notre appel de ce matin. Sauf erreur de notre part, notre facture du 10 mars, d'un montant de 4 800 € TTC, reste impayée. Elle était à régler le 9 avril.<br><br>Pouvez-vous effectuer le virement avant le 6 mai ? Vous trouverez la facture et notre RIB en pièces jointes.<br><br>Si un point de la commande pose problème, dites-le-moi, nous chercherons une solution ensemble. Si votre paiement est déjà parti, merci de ne pas tenir compte de ce message.<br><br>Cordialement,` },
+      { t: '4. Que fais-tu si le 6 mai rien n\'est arrivé ?', g: 'L\'étape suivante, et la prévention pour l\'avenir.', c: `Une lettre de relance ferme, puis une mise en demeure recommandée avec le montant des pénalités. En parallèle, on suspend les nouvelles livraisons à crédit et on propose un échéancier si elle a des difficultés. En dernier recours : l'injonction de payer.<br><br>Pour l'avenir : un rappel automatique cinq jours avant chaque échéance et un acompte sur les grosses commandes.` }
+    ]
+  },
+  {
+    id: 'cge-ech', m: 'cge', titre: 'Échauffement : quatre gestes à maîtriser', duree: '15 min chacun',
+    enonce: `<p>Un geste par séance. Écris ta réponse avant d'ouvrir le corrigé, même si elle te paraît mauvaise. C'est l'essai qui fait progresser.</p>`,
+    etapes: [
+      { t: 'Geste 1. Trouver une problématique', g: 'Sujet : « Faut-il se méfier des images ? » Définis les mots, trouve la tension, pose la question.', c: `Se méfier, c'est refuser de croire tout de suite. L'image paraît être une preuve, puisqu'elle montre. Mais elle est toujours cadrée, choisie, parfois fabriquée.<br><br>Problématique possible : « Comment croire ce que l'on voit, quand toute image résulte d'un choix ? »<br><br><b>À vérifier dans la tienne :</b> reprend-elle les mots du sujet ? Oblige-t-elle à discuter ? Si on peut répondre par un simple oui, creuse encore.` },
+      { t: 'Geste 2. Reformuler sans recopier', g: 'Phrase à reformuler : « La rumeur ne court pas parce qu\'elle est vraie, elle court parce qu\'elle répond à une attente. »', c: `Reformulation possible : « Selon l'auteur, une rumeur se diffuse moins grâce à son exactitude que parce qu'elle dit aux gens ce qu'ils espèrent ou redoutent. »<br><br><b>À vérifier :</b> l'idée est complète, les mots importants ont changé, et la source est nommée.` },
+      { t: 'Geste 3. Rédiger un paragraphe', g: 'Idée imposée : « Le faux peut nous apprendre quelque chose de vrai. » Six à dix lignes, avec une référence.', c: `« La fiction invente, mais elle éclaire. Quand Molière crée Tartuffe, il ne raconte pas un fait divers : le personnage n'a jamais existé. Pourtant, le spectateur reconnaît en lui des hypocrites bien réels, et en Orgon sa propre envie de croire. Le théâtre exagère les traits pour les rendre visibles. Le détour par le faux donne donc accès à une vérité que la vie quotidienne laisse dans l'ombre. »<br><br><b>La structure :</b> l'idée, la référence, l'explication, le retour au sujet.` },
+      { t: 'Geste 4. Placer une objection', g: 'Thèse : « Une fausse information est toujours dangereuse. » Trouve une objection solide, puis nuance.', c: `Objection : un canular ou une parodie diffuse du faux, mais le public comprend le jeu et peut en sortir plus critique.<br><br>Nuance : « Ce n'est pas le faux lui-même qui est dangereux, c'est le faux qui se cache. Dès que le lecteur peut le reconnaître, il redevient libre de son jugement. »` }
+    ]
+  },
+  {
+    id: 'cge-s1', m: 'cge', titre: 'Sujet 1 : pourquoi croyons-nous le faux ?', duree: '3 heures', sujet: true,
+    enonce: `<h4>Document 1. Jean de La Fontaine, « Le Corbeau et le Renard », Fables, livre I, 1668</h4>
+      ${poeme(`Maître Corbeau, sur un arbre perché,<br>Tenait en son bec un fromage.<br>Maître Renard, par l'odeur alléché,<br>Lui tint à peu près ce langage :<br>« Hé ! bonjour, Monsieur du Corbeau.<br>Que vous êtes joli ! que vous me semblez beau !<br>Sans mentir, si votre ramage<br>Se rapporte à votre plumage,<br>Vous êtes le Phénix des hôtes de ces bois. »<br>À ces mots le Corbeau ne se sent pas de joie ;<br>Et pour montrer sa belle voix,<br>Il ouvre un large bec, laisse tomber sa proie.<br>Le Renard s'en saisit, et dit : « Mon bon Monsieur,<br>Apprenez que tout flatteur<br>Vit aux dépens de celui qui l'écoute :<br>Cette leçon vaut bien un fromage, sans doute. »<br>Le Corbeau, honteux et confus,<br>Jura, mais un peu tard, qu'on ne l'y prendrait plus.`)}
+      <h4>Document 2. « Partager avant de lire », article</h4>
+      <p>« Nous imaginons volontiers que les fausses informations trompent les autres : les naïfs, les pressés, les mal informés. C'est rassurant. Pourtant, chacun de nous partage plus vite ce qui confirme ses idées que ce qui les dérange. Une nouvelle qui nous donne raison ressemble à une bonne nouvelle, et l'on vérifie rarement une bonne nouvelle.</p>
+      <p>Les réseaux n'ont pas inventé ce penchant, ils lui ont donné un moteur. Un titre qui indigne circule mieux qu'un article qui nuance. Celui qui partage ne veut pas toujours informer : il montre à quel camp il appartient. Demander « est-ce vrai ? » suppose alors un petit courage, celui de décevoir ses amis. »</p>${FICTIF}
+      <h4>Document 3. Enquête auprès de 1 000 personnes</h4>
+      <table class="mini"><tr><th>Avant de partager une information…</th><th>18 à 29 ans</th><th>30 à 59 ans</th><th>60 ans et plus</th></tr><tr><td>Je lis l'article en entier</td><td>31 %</td><td>38 %</td><td>52 %</td></tr><tr><td>Je vérifie la source</td><td>44 %</td><td>36 %</td><td>27 %</td></tr><tr><td>J'ai déjà partagé une information fausse sans le savoir</td><td>48 %</td><td>45 %</td><td>43 %</td></tr></table>${FICTIF}
+      <p><b>Première partie, 10 points.</b> Réponds aux questions 1 à 3. <b>Deuxième partie, 10 points.</b> Traite un seul des deux sujets d'essai.</p>`,
+    etapes: [
+      { t: 'Question 1. Comment le Renard réussit-il à tromper le Corbeau ? (3 points)', g: 'Document 1. Relève deux procédés et explique leur effet.', c: `Le Renard flatte le Corbeau. Il emploie un titre honorifique, « Monsieur du Corbeau », et des exclamations élogieuses : « Que vous êtes joli ! » Il finit par une hyperbole, « le Phénix des hôtes de ces bois ».<br><br>Il ajoute une fausse garantie de sincérité, « Sans mentir », au moment même où il ment. Enfin, il pose une condition, « si votre ramage se rapporte à votre plumage », qui pousse sa victime à agir. Le Corbeau n'est pas trompé par un raisonnement, mais par son propre désir d'être admiré.` },
+      { t: 'Question 2. Que nous apprend le tableau, et quelles sont ses limites ? (3 points)', g: 'Document 3. Compare des chiffres, puis prends du recul.', c: `Les plus âgés lisent davantage l'article en entier (52 % contre 31 % des plus jeunes), mais vérifient moins la source (27 % contre 44 %). Les habitudes s'opposent, alors que le résultat est proche : entre 43 % et 48 % reconnaissent avoir partagé une information fausse. Aucun âge n'est donc à l'abri.<br><br>Limite : ce sont des déclarations. Chacun peut oublier, ou se donner le beau rôle. Et ceux qui n'ont jamais découvert leur erreur ne peuvent pas la déclarer.` },
+      { t: 'Question 3. Selon les trois documents, sommes-nous responsables d\'être trompés ? (4 points)', g: 'Organise par idées, cite les trois documents, ne donne pas ton avis.', c: `Les trois documents montrent d'abord que la victime participe à la tromperie. Le Corbeau ouvre le bec par vanité (document 1). L'internaute partage ce qui lui donne raison (document 2). Et près d'une personne sur deux a déjà relayé une fausse information (document 3).<br><br>Mais cette responsabilité est partagée. La fable met en scène un trompeur habile, qui vit « aux dépens de celui qui l'écoute ». L'article accuse aussi les réseaux, qui favorisent les titres indignés.<br><br>Enfin, les documents n'en tirent pas la même leçon. La Fontaine croit à l'expérience, même tardive. L'article demande un effort, un « petit courage ». Le tableau invite à la prudence : les gestes de vérification ne suffisent pas à protéger.` },
+      { t: 'Essai, sujet A. Selon vous, peut-on se protéger des fausses informations ?', g: 'Écris ta problématique et ton plan, puis rédige l\'introduction et un paragraphe.', c: `<b>Problématique.</b> Si nous croyons le faux parce qu'il nous plaît, vérifier les faits suffit-il ?<br><br><b>1. Nous disposons d'outils efficaces.</b> Croiser les sources, lire en entier, chercher la date. Référence : le doute méthodique de Descartes, qui ne garde que ce qui résiste à l'examen.<br><b>2. Mais notre désir de croire est plus rapide que notre raison.</b> Le Corbeau, la recherche de confirmation (document 2), Marc Bloch : une fausse nouvelle prend quand le terrain est prêt.<br><b>3. La vraie protection est une attitude, et elle est collective.</b> Accepter d'avoir tort, éducation aux médias, presse libre. Référence : Hannah Arendt, sans faits partagés, plus de débat possible.<br><br><b>Introduction rédigée.</b> « En ouvrant le bec pour montrer sa belle voix, le Corbeau de La Fontaine perd son fromage et gagne une leçon. Nous rions de lui, mais nous partageons chaque jour des informations sans les avoir lues. Une fausse information est un énoncé inexact présenté comme un fait. Peut-on s'en protéger, si elle nous séduit justement parce qu'elle va dans notre sens ? Nous verrons que des outils existent, puis que notre désir de croire les contourne, avant de montrer que la meilleure protection est une exigence partagée. »` },
+      { t: 'Essai, sujet B. Pensez-vous que la flatterie soit une forme de mensonge ?', g: 'Même travail, avec un plan différent.', c: `<b>Problématique.</b> Dire à quelqu'un ce qu'il veut entendre, est-ce le tromper ou lui faire plaisir ?<br><br><b>1. La flatterie trompe par intérêt.</b> Le Renard ne pense pas un mot de ce qu'il dit et vise le fromage. L'intention fait le mensonge. Autre exemple : Tartuffe.<br><b>2. Pourtant, elle a parfois un rôle social.</b> Un compliment un peu exagéré encourage ou évite de blesser. Les deux personnes connaissent la règle du jeu.<br><b>3. La frontière tient à l'intention et aux conséquences.</b> Le compliment donne, la flatterie prend. On peut discuter Kant, pour qui aucun mensonge n'est permis.<br><br><b>Conclusion possible.</b> « La flatterie devient un mensonge quand elle sert celui qui parle contre celui qui écoute. Le remède n'est pas de refuser tout compliment, mais de se demander ce qu'il nous pousse à faire. »` }
+    ]
+  },
+  {
+    id: 'cge-s2', m: 'cge', titre: 'Sujet 2 : une copie vaut-elle un original ?', duree: '3 heures', sujet: true,
+    enonce: `<h4>Document 1. Guy de Maupassant, fin de « La Parure », 1884</h4>
+      <p class="petit doux">Mathilde Loisel a perdu un collier emprunté à une amie riche, Mme Forestier. Elle l'a remplacé en secret par un vrai collier de diamants, et a passé dix ans dans la misère pour rembourser. Elle lui avoue tout.</p>
+      <p>Mme Forestier s'était arrêtée.<br>« Tu dis que tu as acheté une rivière de diamants pour remplacer la mienne ?<br>- Oui. Tu ne t'en étais pas aperçue, hein ? Elles étaient bien pareilles. »<br>Et elle souriait d'une joie orgueilleuse et naïve.<br>Mme Forestier, fort émue, lui prit les deux mains.<br>« Oh ! ma pauvre Mathilde ! Mais la mienne était fausse. Elle valait au plus cinq cents francs !... »</p>
+      <h4>Document 2. « Une émotion de résine », article</h4>
+      <p>« La grotte de Lascaux est fermée au public depuis 1963, parce que le souffle des visiteurs l'abîmait. On visite aujourd'hui des répliques. Certains s'en plaignent : on leur montre du faux. Mais regardez les enfants lever la tête devant les taureaux. Leur émotion n'est pas en résine.</p>
+      <p>La copie ne ment que si elle se cache. Affichée comme telle, elle protège l'original et le fait connaître. Il lui manquera toujours une chose : la certitude qu'une main, ici même, il y a près de vingt mille ans, a touché cette paroi. »</p><p class="petit doux">Article écrit pour l'entraînement. La fermeture de la grotte en 1963 et l'existence des répliques sont réelles.</p>
+      <h4>Document 3. Affiche d'une campagne contre la contrefaçon</h4>
+      <p>Deux montres identiques sont photographiées côte à côte. Sous la première : « 4 000 € ». Sous la seconde : « 40 € ». En gros, au centre : « Une seule vous coûtera cher. » En bas, en petits caractères : « Acheter une contrefaçon, c'est financer des trafics et risquer une amende. »</p>${FICTIF}
+      <p><b>Première partie, 10 points.</b> Questions 1 à 3. <b>Deuxième partie, 10 points.</b> Un essai au choix.</p>`,
+    etapes: [
+      { t: 'Question 1. En quoi la révélation finale est-elle cruelle ? (3 points)', g: 'Document 1. Pense à ce que sait le lecteur, et à ce que croit Mathilde.', c: `Mathilde sourit « d'une joie orgueilleuse et naïve » : elle est fière d'avoir trompé son amie avec un vrai collier. La dernière réplique renverse tout. Le bijou perdu était faux, donc ses dix ans de misère étaient inutiles.<br><br>L'ironie est double. Le faux collier avait la même apparence que le vrai, et c'est le vrai qui a ruiné Mathilde. Le récit s'arrête sur le chiffre, « cinq cents francs », sans la réaction de l'héroïne : le lecteur imagine seul le choc.` },
+      { t: 'Question 2. Expliquez le message de l\'affiche et les moyens utilisés. (3 points)', g: 'Document 3. Texte, image, effet recherché.', c: `L'affiche veut dissuader d'acheter des contrefaçons. L'image montre deux objets impossibles à distinguer, ce qui attire l'œil et reconnaît le pouvoir de séduction de la copie. Le slogan, « Une seule vous coûtera cher », joue sur un double sens : on pense à la montre de 4 000 €, mais c'est celle de 40 € qui est visée.<br><br>Les petits caractères donnent la clé, avec un argument moral (les trafics) et un argument personnel (l'amende). Le lecteur est d'abord surpris, puis averti.` },
+      { t: 'Question 3. Comment les trois documents jugent-ils la copie ? (4 points)', g: 'Cherche un accord, un désaccord et une nuance.', c: `Les trois documents s'accordent sur un point : à l'œil nu, la copie égale l'original. Les colliers sont « bien pareils », les répliques de Lascaux émeuvent, les deux montres sont identiques.<br><br>Ils se séparent sur ses effets. Dans la nouvelle, l'ignorance du faux détruit une vie. L'affiche associe la contrefaçon au crime. L'article défend au contraire une copie utile, qui protège l'original et le transmet.<br><br>La différence tient à la transparence. Mme Forestier n'a rien dit, le contrefacteur trompe ou viole un droit, alors que la réplique s'annonce. L'article le résume : « La copie ne ment que si elle se cache. »` },
+      { t: 'Essai, sujet A. Selon vous, une copie peut-elle avoir autant de valeur qu\'un original ?', g: 'Commence par distinguer plusieurs sens du mot valeur.', c: `<b>L'idée clé.</b> Le mot « valeur » a plusieurs sens : le prix, l'usage, l'émotion, l'histoire.<br><br><b>1. La copie peut égaler l'original par son usage et l'émotion qu'elle donne.</b> Répliques de Lascaux, affiche d'un tableau dans une chambre, musique enregistrée.<br><b>2. Mais l'original garde ce qui ne se copie pas.</b> Une histoire, un geste, une présence. Tu peux citer Walter Benjamin, qui parle de l'« aura » de l'œuvre.<br><b>3. Tout dépend de l'honnêteté de la copie.</b> Assumée, elle transmet. Cachée, elle vole : contrefaçon, faux tableaux, plagiat.<br><br><b>Un paragraphe rédigé.</b> « L'original porte la trace d'un événement. Quand un visiteur se tient devant la vraie paroi de Lascaux, il sait qu'une main l'a touchée il y a des millénaires. La réplique reproduit la forme et la couleur, mais pas ce lien. Walter Benjamin nomme « aura » cette présence unique, que la reproduction technique affaiblit. La copie peut donc me montrer l'œuvre sans me donner la rencontre. »` },
+      { t: 'Essai, sujet B. Pensez-vous qu\'il vaille mieux ignorer une vérité qui fait souffrir ?', g: 'Pars de Mathilde, puis élargis.', c: `<b>Problématique.</b> Une illusion heureuse vaut-elle mieux qu'une vérité douloureuse ?<br><br><b>1. L'ignorance peut protéger.</b> Avant l'aveu, Mathilde est fière de son sacrifice. On cache parfois un diagnostic à celui qui ne veut pas savoir.<br><b>2. Mais elle nous prive de choix.</b> Si Mme Forestier avait parlé plus tôt, dix ans auraient été sauvés. Dans The Truman Show, Truman préfère un monde incertain à un décor confortable.<br><b>3. La question est surtout de savoir comment et quand dire la vérité.</b> Tact, moment, respect de celui qui écoute. Dire vrai n'oblige pas à blesser.<br><br><b>Conclusion possible.</b> « La vérité fait souffrir une fois, l'illusion peut faire perdre dix ans. Elle reste préférable, à condition d'être dite avec humanité. »` }
+    ]
+  },
+  {
+    id: 'cge-s3', m: 'cge', titre: 'Sujet 3 : la fiction dit-elle la vérité ?', duree: '3 heures', sujet: true,
+    enonce: `<h4>Document 1. Molière, Le Tartuffe, acte I, scène 4 (extrait), 1669</h4>
+      <p class="petit doux">Orgon revient chez lui après deux jours d'absence. Il interroge Dorine, la servante. Sa femme a été malade. Tartuffe, un faux dévot, vit dans la maison.</p>
+      ${poeme(`<b>Dorine.</b> Madame eut, avant-hier, la fièvre jusqu'au soir,<br>Avec un mal de tête étrange à concevoir.<br><b>Orgon.</b> Et Tartuffe ?<br><b>Dorine.</b> Tartuffe ? Il se porte à merveille,<br>Gros et gras, le teint frais, et la bouche vermeille.<br><b>Orgon.</b> Le pauvre homme !<br><b>Dorine.</b> Le soir elle eut un grand dégoût,<br>Et ne put au souper toucher à rien du tout,<br>Tant sa douleur de tête était encor cruelle !<br><b>Orgon.</b> Et Tartuffe ?<br><b>Dorine.</b> Il soupa, lui tout seul, devant elle,<br>Et fort dévotement il mangea deux perdrix,<br>Avec une moitié de gigot en hachis.<br><b>Orgon.</b> Le pauvre homme !`)}
+      <h4>Document 2. Entretien avec une romancière</h4>
+      <p>« On me demande souvent si mon histoire est vraie. Je réponds : elle est exacte. Aucun de mes personnages n'existe, mais des lectrices m'écrivent qu'elles ont eu cette mère, ce silence, cette cuisine. Le journaliste doit prouver que le fait a eu lieu. Moi, je dois faire sentir comment on le vit. Si je triche avec les émotions, le lecteur le sait tout de suite. »</p>${FICTIF}
+      <h4>Document 3. « Inspiré de faits réels », chronique de cinéma</h4>
+      <p>« La formule s'affiche au début du film et nous voilà désarmés. Inspiré comment ? De combien ? Le scénario déplace les dates, réunit trois personnes en une, invente un discours que nul n'a prononcé. Le spectateur, lui, sort de la salle convaincu d'avoir appris l'Histoire. Je ne reproche pas au cinéma d'inventer, c'est son métier. Je lui reproche d'inventer en laissant croire qu'il témoigne. »</p>${FICTIF}
+      <p><b>Première partie, 10 points.</b> Questions 1 à 3. <b>Deuxième partie, 10 points.</b> Un essai au choix.</p>`,
+    etapes: [
+      { t: 'Question 1. Comment Molière montre-t-il l\'aveuglement d\'Orgon ? (3 points)', g: 'Document 1. Observe les répétitions et le décalage.', c: `Orgon répète deux répliques, « Et Tartuffe ? » et « Le pauvre homme ! », sans écouter les réponses. Sa femme souffre, mais il ne pose aucune question sur elle.<br><br>Le comique naît du décalage. « Le pauvre homme » mange « deux perdrix » et « une moitié de gigot », il est « gros et gras ». Dorine renforce l'ironie avec « fort dévotement ». Le spectateur voit la vérité qu'Orgon a sous les yeux et refuse : son aveuglement est volontaire.` },
+      { t: 'Question 2. Que reproche l\'auteur du document 3 à certains films ? (3 points)', g: 'Distingue ce qu\'il accepte et ce qu\'il refuse.', c: `Il accepte l'invention, qu'il présente comme le « métier » du cinéma. Il critique la formule « inspiré de faits réels », parce qu'elle endort l'esprit critique : le spectateur est « désarmé » et croit avoir appris l'Histoire.<br><br>Le problème n'est donc pas le faux, mais la confusion entretenue entre deux contrats : raconter et témoigner. Les questions courtes, « Inspiré comment ? De combien ? », rendent au lecteur le doute que le film lui retire.` },
+      { t: 'Question 3. À quelles conditions la fiction peut-elle dire vrai, selon les trois documents ? (4 points)', g: 'Deux ou trois idées, les trois documents à chaque fois si possible.', c: `La fiction dit vrai quand elle révèle des comportements. Tartuffe n'existe pas, mais l'hypocrisie et l'aveuglement sont bien réels (document 1). La romancière cherche elle aussi une exactitude des émotions (document 2).<br><br>Elle doit cependant s'annoncer comme fiction. Au théâtre, le public sait qu'il regarde une pièce, et la lectrice sait qu'elle lit un roman. Le document 3 dénonce les films qui brouillent ce contrat.<br><br>Les documents distinguent donc deux vérités : celle des faits, qui demande des preuves, et celle de l'expérience humaine, que l'invention peut faire sentir. Le danger commence quand on fait passer la seconde pour la première.` },
+      { t: 'Essai, sujet A. Selon vous, apprend-on davantage sur le monde dans les fictions que dans l\'actualité ?', g: 'Le mot « davantage » t\'invite à comparer.', c: `<b>Problématique.</b> La fiction, qui invente, peut-elle nous instruire plus que l'information, qui constate ?<br><br><b>1. L'actualité donne ce que la fiction ne peut pas donner.</b> Des faits vérifiés, des chiffres, des dates. Un roman ne prouve rien.<br><b>2. Mais la fiction fait comprendre de l'intérieur.</b> Avec 1984, on ressent la surveillance mieux qu'avec une définition. Avec Tartuffe, on comprend la crédulité.<br><b>3. Les deux se complètent, si on ne les confond pas.</b> Le documentaire et le film historique montrent l'intérêt et le risque du mélange (document 3).<br><br><b>Introduction rédigée.</b> « En 1949, George Orwell imagine un ministère de la Vérité chargé de falsifier les journaux. Rien de tout cela n'a existé, et pourtant le roman sert encore à penser la propagande. L'actualité nous renseigne chaque jour sur des faits réels ; la fiction, elle, assume d'inventer. Peut-elle alors nous apprendre davantage sur le monde ? Nous rappellerons ce que l'information a d'irremplaçable, puis nous verrons ce que la fiction ajoute, avant de montrer que l'une a besoin de l'autre. »` },
+      { t: 'Essai, sujet B. Un créateur a-t-il le droit de tout inventer sur des faits réels ?', g: 'Pense aux personnes concernées et au public.', c: `<b>Problématique.</b> Où s'arrête la liberté d'inventer quand la réalité concerne des personnes et une mémoire commune ?<br><br><b>1. La liberté de création est nécessaire.</b> Tout récit choisit, coupe et arrange. Sans invention, il n'y a plus ni roman ni cinéma.<br><b>2. Elle rencontre des limites.</b> Le respect des personnes vivantes, la douleur des victimes, le risque de déformer l'Histoire.<br><b>3. La solution est la clarté.</b> Annoncer ce qui est inventé, soigner les sources, laisser au public les moyens de vérifier. C'est aussi au spectateur de chercher ensuite.<br><br><b>Conclusion possible.</b> « Le créateur peut presque tout inventer, sauf la preuve. Il garde sa liberté tant qu'il ne fait pas passer son imagination pour un témoignage. »` }
+    ]
+  }
+];
+
+/* Sujets d'essai supplémentaires, avec plan détaillé. */
+const ESSAIS = [
+  { q: `Faut-il douter de tout pour ne pas être trompé ?`, p: `Le doute protège-t-il encore quand il ne s'arrête jamais ?`, l: [[`Le doute libère.`, `Descartes, l'esprit critique, la vérification avant de partager.`], [`Le doute total paralyse.`, `Le complotiste doute de tout, sauf de sa théorie. Sans confiance, plus de science ni de vie commune.`], [`Il faut apprendre à bien douter.`, `Proportionner sa confiance aux preuves, accepter d'être corrigé. La méthode scientifique.`]] },
+  { q: `Peut-on mentir pour de bonnes raisons ?`, p: `La bonté de l'intention efface-t-elle la tromperie ?`, l: [[`Le mensonge abîme la confiance.`, `Kant : dire vrai est un devoir sans exception.`], [`Certaines situations le justifient.`, `Protéger quelqu'un que l'on poursuit. Benjamin Constant répond à Kant : on ne doit pas la vérité à celui qui veut nuire.`], [`Le critère, c'est celui que le mensonge sert.`, `L'autre, ou soi-même ? Le mensonge « pour ton bien » cache parfois un confort personnel.`]] },
+  { q: `Pourquoi aimons-nous qu'on nous raconte des histoires fausses ?`, p: `Quel plaisir trouvons-nous à croire ce que nous savons inventé ?`, l: [[`Pour nous évader.`, `Le roman, les séries, les jeux. Coleridge et la suspension volontaire de l'incrédulité.`], [`Pour vivre sans danger ce qui nous fait peur.`, `Le film d'horreur, la tragédie : on éprouve sans subir.`], [`Pour mieux nous comprendre.`, `Les contes, Tartuffe, The Truman Show. Le détour éclaire notre vie.`]] },
+  { q: `L'intelligence artificielle menace-t-elle notre rapport à la vérité ?`, p: `Que devient la preuve quand une machine peut fabriquer une image ou une voix ?`, l: [[`Elle produit un faux facile et convaincant.`, `Les deepfakes, les textes générés en masse, les usurpations.`], [`Elle prolonge des pratiques anciennes.`, `Photographies retouchées, propagande, 1984. Marc Bloch étudiait déjà les fausses nouvelles.`], [`Elle nous oblige à changer nos preuves.`, `Croiser les sources, signaler les contenus générés, faire confiance à des personnes identifiables. Arendt.`]] },
+  { q: `Sur les réseaux sociaux, sommes-nous tous des faussaires ?`, p: `Se mettre en scène, est-ce déjà mentir ?`, l: [[`Nous arrangeons notre image.`, `Filtres, vies parfaites, moments choisis. Baudrillard : l'image remplace le réel.`], [`Jouer un rôle est normal.`, `On ne parle pas de la même façon à un ami et à un recruteur. Le sociologue Erving Goffman compare la vie sociale à un théâtre.`], [`Le problème commence quand on y croit.`, `Comparaison permanente, mal-être, influence commerciale cachée.`]] },
+  { q: `Le faux peut-il être utile ?`, p: `Peut-on servir la vérité avec ce qui n'est pas vrai ?`, l: [[`Il sert à apprendre.`, `Simulateurs de vol, études de cas, expériences de pensée comme la caverne de Platon.`], [`Il sert à protéger et à transmettre.`, `Répliques de Lascaux, pseudonymes, fausses pistes contre les fraudeurs.`], [`Il reste utile s'il est reconnu.`, `L'ignorance change l'outil en piège : contrefaçon, canular pris au sérieux.`]] }
+];
+
+/* ---------------------------- Vidéos intégrées ----------------------------
+   Seulement des vidéos trouvées par une vraie recherche. v = identifiant YouTube. */
+const VIDEOS = {
+  xl1: [['aZ-SY0ORaoA', 'Les bases d\'Excel, formation de 2 h 30'], ['xnXO6GN21Jo', 'Excel : les bases pour débutant']],
+  xl2: [['NsXAduNwNb0', 'La fonction SOMME.SI'], ['D71B-ffZwZc', 'Exercice : référence relative et absolue']],
+  xl3: [['q8jfDzuoq48', 'RECHERCHEV, RECHERCHEX, INDEX et EQUIV'], ['kHNMSziKFEE', 'Remplacer RECHERCHEV par INDEX et EQUIV']],
+  xl4: [['yUZ0RKAwj1Y', 'Les tableaux croisés dynamiques de A à Z'], ['XMsGJ3Q3SvA', 'Créer un tableau de bord avec des TCD']],
+  pb1: [['w2tsfR5rKoA', 'Power Query dans Power BI, guide complet'], ['uRMrWQDBAZ4', 'Les bases de Power Query']],
+  pb2: [['OID0Nuysks4', 'Créer un modèle de données étape par étape']],
+  pb3: [['vLxN8ZAfqx8', 'La fonction CALCULATE'], ['iQw5pydiEYQ', 'Débuter avec DAX']],
+  pp1: [['oLDZbkvBHOc', 'Faire une bonne présentation'], ['JXm4jQYYRNY', 'Réussir sa présentation en 5 étapes']],
+  pp2: [['GIRy-BTddnQ', 'Le masque des diapositives'], ['3MdLorcBM7I', 'Utiliser le masque des diapositives']],
+  pp3: [['5dSPGPRUkoU', 'Représenter des données par un graphique']],
+  cg1: [['vXHBcEovruE', 'Différencier charge fixe et charge variable'], ['TYkTp1BqLCo', 'Les charges fixes et variables']],
+  cg2: [['ELdk_iaVNSs', 'Seuil de rentabilité et point mort'], ['2t1HYJ8LToE', 'Exercice corrigé sur le seuil']],
+  cg3: [['GGYZ_-6nz8Y', 'Analyse des écarts, partie 1'], ['eshgL8YhiC8', 'Analyse des écarts, partie 2']],
+  cg4: [['A_JRrJXqU6U', 'Budget de trésorerie, exercice commenté'], ['3KUMqqAVI7I', 'Budget de trésorerie, cours simplifié']],
+  cg5: [['a88GIGAGCy8', 'Comprendre le BFR simplement'], ['SuYJzH3V_sM', 'Le BFR, explication simple']],
+  cg6: [['dk58VMnFc6k', 'Calculer les soldes intermédiaires de gestion'], ['8pkHSYnpFpY', 'Analyse du compte de résultat']],
+  cge: [['CRvGtSONLWc', 'La nouvelle épreuve de CGE'], ['0ULH_7m6tgA', 'Méthode du corpus en 4 étapes'], ['lGJi4as-KkE', 'Méthode de l\'essai, partie 1']],
+  grh: [['Gy3ernvZYmU', 'Réussir l\'épreuve E52, gestion RH'], ['svia0KaHCMA', 'Cours sur les heures supplémentaires'], ['UEDd_nHDJlQ', 'La rupture du contrat de travail']],
+  cejm: [['K9zxgSJ_uiI', 'Comment répondre en droit'], ['WoGJKHC3FBE', 'L\'analyse juridique et le syllogisme']],
+  sfdp: [['_sleDNLGT4Q', 'Réussir l\'épreuve E6'], ['IQINvznuDp4', 'Gestion des risques et démarche qualité']],
+  rcf: [['5ulKyQuwe78', 'Analyser le processus commercial'], ['W7pacpeOU-8', 'Recherche et choix des fournisseurs'], ['m2HnwebLbFY', 'Comparer les fournisseurs']]
+};
+const RECHERCHES = { cge: 'bts+culture+generale+le+vrai+du+faux+2027+essai+corpus', grh: 'bts+gpme+grh+heures+supplementaires+rupture+contrat+de+travail', cejm: 'bts+cejm+methode+cas+pratique+juridique', sfdp: 'bts+gpme+gestion+des+risques+qualite+pdca', rcf: 'bts+gpme+relation+clients+fournisseurs+devis+facture+relance' };
+
+/* =====================================================================
    2. ÉTAT ET SAUVEGARDE
    Un seul objet « etat », enregistré dans localStorage à chaque changement.
    ===================================================================== */
@@ -863,8 +1249,24 @@ const etatVide = () => ({
   checks: {},    // checklists PowerPoint
   cas: {},       // réponses à l'étude de cas CEJM
   vocab: {},     // mots maîtrisés
+  rappels: {},   // révision espacée : { cge1: { n: rappels réussis, d: 'AAAA-MM-JJ' } }
   secours: false // déverrouillage manuel de Power BI
 });
+
+/* ---------- Révision espacée : 3, 7 puis 21 jours ---------- */
+const DELAIS = [3, 7, 21];
+const aujourdhui = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+const minuscule = s => s.charAt(0).toLowerCase() + s.slice(1);
+const A_REVOIR = [
+  ...EXCEL.map(e => ({ id: e.id, t: 'Excel, ' + minuscule(e.titre), h: 'cap/excel/' + e.id })),
+  ...GESTION.map(e => ({ id: e.id, t: 'Contrôle de gestion, ' + minuscule(e.titre), h: 'cap/notions/' + e.id })),
+  ...POWERBI.map(e => ({ id: e.id, t: 'Power BI, ' + minuscule(e.titre), h: 'cap/powerbi/' + e.id })),
+  ...POWERPOINT.map(e => ({ id: e.id, t: 'PowerPoint, ' + minuscule(e.titre), h: 'cap/powerpoint/' + e.id })),
+  ...Object.entries(MATIERES).flatMap(([m, x]) => x.fiches.map(f => ({ id: f.id, t: x.nom + ', ' + minuscule(f.t), h: `bts/${m}/${f.id}` }))),
+  ...CAS.map(c => ({ id: c.id, t: MATIERES[c.m].nom + ', ' + minuscule(c.titre), h: `bts/${c.m === 'cge' ? 'sujets' : c.m}/${c.id}` }))
+];
+const retard = x => { const p = etat.rappels[x.id]; return p && p.n < DELAIS.length ? Math.round((Date.parse(aujourdhui()) - Date.parse(p.d)) / 864e5) - DELAIS[p.n] : -Infinity; };
+const aRevoir = () => A_REVOIR.filter(x => retard(x) >= 0).sort((a, b) => retard(b) - retard(a));
 
 const estObjet = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 
@@ -904,6 +1306,12 @@ function nettoyer(src) {
     if (estObjet(f) && Object.hasOwn(MATIERES, f.m) && f.t)
       e.fiches.push({ id: nouvelId(), m: f.m, t: String(f.t), s: String(f.s ?? ''), c: String(f.c ?? '') });
   });
+  /* Chaque élément coché a un rappel. Les anciennes sauvegardes démarrent aujourd'hui. */
+  const lus = estObjet(src.rappels) ? src.rappels : {};
+  for (const x of A_REVOIR) if (e.etapes[x.id] || e.revues[x.id]) {
+    const l = lus[x.id];
+    e.rappels[x.id] = estObjet(l) && Number.isInteger(l.n) && l.n >= 0 && l.n <= DELAIS.length && !Number.isNaN(Date.parse(l.d)) ? { n: l.n, d: String(l.d).slice(0, 10) } : { n: 0, d: aujourdhui() };
+  }
   e.secours = src.secours === true;
   return e;
 }
@@ -925,6 +1333,7 @@ function sauver() {
 }
 
 let etat = charger();
+try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* signalé au premier changement */ }
 
 /* État d'affichage, volontairement non sauvegardé. */
 const uiVide = () => ({ quiz: {}, form: null, angle: 'tous', theme: 'tous', aRevoir: false, corrige: {}, flash: null, flashTheme: 'tous', flashTout: false, qcm: null });
@@ -936,7 +1345,6 @@ let ui = uiVide();
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const melange = t => { const a = [...t]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const minuscule = s => s.charAt(0).toLowerCase() + s.slice(1);
 const pct = (n, t) => t ? Math.round(n / t * 100) : 0;
 const CADENAS = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9CA3AF" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
 
@@ -984,12 +1392,19 @@ function verifier(saisie, exo) {
   if (!exo.dax && /\b(SUM|AVERAGE|IF|SUMIFS?|VLOOKUP|XLOOKUP|IFERROR)\(/.test(s)) return { ok: false, msg: 'Utilise le nom français de la fonction.' };
   return { ok: false, msg: exo.h || 'Ce n\'est pas la formule attendue. Relis les plages et l\'ordre des arguments.' };
 }
-const bonneReponse = (q, r) => q.t === 'f' ? verifier(r ?? '', q).ok : Number(r) === q.a && r !== undefined && r !== '';
+function nombre(txt) {
+  let s = String(txt ?? '').replace(/[\s\u00A0\u202F]/g, '').replace(/[\u2212\u2013]/g, '-').replace(/(€|%|jours?|euros?|sur10)$/i, '');
+  if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  s = s.replace(',', '.');
+  return /^[+-]?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+}
+const bonneReponse = (q, r) => q.t === 'f' ? verifier(r ?? '', q).ok : q.t === 'n' ? Math.abs(nombre(r) - q.a) < 0.006 : Number(r) === q.a && r !== undefined && r !== '';
 
 /* =====================================================================
    4. CALCUL DES PROGRESSIONS
    ===================================================================== */
 const FICHES_BTS = Object.entries(MATIERES).flatMap(([m, x]) => x.fiches.map(f => ({ ...f, m })));
+const QUIZ_BTS = ['cge', 'grh', 'cejm', 'sfdp', 'rcf'];
 const nbFaites = liste => liste.filter(e => etat.etapes[e.id]).length;
 const quizReussi = (id, seuil) => !!etat.quiz[id] && etat.quiz[id].best / etat.quiz[id].total >= seuil;
 const examenReussi = () => quizReussi('excel', SEUIL_EXAMEN);
@@ -998,16 +1413,17 @@ const powerbiOuvert = () => excelValide() || etat.secours;
 
 function progres() {
   const mots = VOCAB.filter(v => etat.vocab[v.id]).length;
-  const bts = FICHES_BTS.filter(f => etat.revues[f.id]).length + (quizReussi('grh', 2 / 3) ? 1 : 0) + (etat.revues.cas ? 1 : 0);
+  const bts = [...FICHES_BTS, ...CAS].filter(f => etat.revues[f.id]).length + QUIZ_BTS.filter(q => quizReussi(q, 2 / 3)).length;
   const p = {
     excel: pct(nbFaites(EXCEL) + (examenReussi() ? 1 : 0), EXCEL.length + 1),
     powerbi: pct(nbFaites(POWERBI), POWERBI.length),
     ppt: pct(nbFaites(POWERPOINT), POWERPOINT.length),
-    bts: pct(bts, FICHES_BTS.length + 2),
+    notions: pct(nbFaites(GESTION), GESTION.length),
+    bts: pct(bts, FICHES_BTS.length + CAS.length + QUIZ_BTS.length),
     vocab: pct(mots, VOCAB.length),
     mots
   };
-  p.global = Math.round((p.excel + p.powerbi + p.ppt + p.bts + p.vocab) / 5);
+  p.global = Math.round((p.excel + p.powerbi + p.ppt + p.notions + p.bts + p.vocab) / 6);
   return p;
 }
 
@@ -1021,10 +1437,14 @@ function prochaines() {
     const pb = POWERBI.find(e => !etat.etapes[e.id]);
     if (pb) r.push({ t: 'Power BI, ' + minuscule(pb.titre), d: 'Excel est validé, la suite est ouverte.', h: 'cap/powerbi/' + pb.id });
   }
+  const cg = GESTION.find(e => !etat.etapes[e.id]);
+  if (cg) r.push({ t: 'Contrôle de gestion, ' + minuscule(cg.titre), d: 'Lis la fiche, puis refais le tableau dans Excel.', h: 'cap/notions/' + cg.id });
   const f = FICHES_BTS.find(x => !etat.revues[x.id]);
   if (f) r.push({ t: MATIERES[f.m].nom + ', ' + minuscule(f.t), d: 'Lis la fiche, puis marque-la comme révisée.', h: `bts/${f.m}/${f.id}` });
-  else if (!quizReussi('grh', 2 / 3)) r.push({ t: 'Mini-quiz GRH', d: 'Six questions, quatre bonnes réponses pour le valider.', h: 'bts/grh/quiz-grh' });
-  else if (!etat.revues.cas) r.push({ t: 'Étude de cas CEJM', d: 'Entraîne-toi au syllogisme juridique.', h: 'bts/cejm/cas' });
+  const cas = CAS.find(c => !etat.revues[c.id] && MATIERES[c.m].fiches.every(x => etat.revues[x.id]));
+  if (cas) r.push({ t: MATIERES[cas.m].nom + ', ' + minuscule(cas.titre), d: 'Tes fiches sont révisées, place à la pratique.', h: `bts/${cas.m === 'cge' ? 'sujets' : cas.m}/${cas.id}` });
+  const qz = QUIZ_BTS.find(q => !quizReussi(q, 2 / 3) && MATIERES[q].fiches.every(x => etat.revues[x.id]));
+  if (qz) r.push({ t: 'Quiz ' + MATIERES[qz].nom, d: 'Deux tiers de bonnes réponses pour le valider.', h: `bts/${qz}/quiz-${qz}` });
   const reste = VOCAB.length - VOCAB.filter(v => etat.vocab[v.id]).length;
   if (reste) r.push({ t: 'Flashcards d\'anglais', d: reste + (reste > 1 ? ' mots restent à maîtriser.' : ' mot reste à maîtriser.'), h: 'anglais/quiz' });
   const pp = POWERPOINT.find(e => !etat.etapes[e.id]);
@@ -1045,12 +1465,25 @@ function champLien(cle, { label, placeholder, enregistrer, ouvrir }) {
   return `<form class="pile" style="gap:8px" data-form="lien" data-cle="${cle}">
     <label class="petit doux" for="l-${cle}">${label}</label>
     <div class="saisie"><input type="text" inputmode="url" id="l-${cle}" value="${esc(u)}" placeholder="${placeholder}" autocomplete="off"><button class="btn">${enregistrer}</button></div>
-    ${u ? `<div class="ligne">${externe(u, ouvrir, 'plein')}<button type="button" class="lien" data-act="lien-suppr" data-cle="${cle}">Retirer le lien</button></div>` : ''}
+    ${u ? `<div class="ligne">${cle.startsWith('yt_') && integrer(u) ? boutonVideo(u, 'Lire ma vidéo ici', 'plein') + externe(u, ouvrir) : externe(u, ouvrir, 'plein')}<button type="button" class="lien" data-act="lien-suppr" data-cle="${cle}">Retirer le lien</button></div>` : ''}
   </form>`;
 }
+/* Transforme une adresse YouTube en adresse lisible dans la page (vidéo ou playlist). */
+function integrer(u) {
+  try {
+    const x = new URL(u), p = x.pathname.split('/').filter(Boolean);
+    const v = x.hostname === 'youtu.be' ? p[0] : x.searchParams.get('v') || (['shorts', 'embed', 'live'].includes(p[0]) ? p[1] : '');
+    if (/^[\w-]{11}$/.test(v || '')) return v + '?';
+    const l = x.searchParams.get('list');
+    return /^[\w-]+$/.test(l || '') ? 'videoseries?list=' + l + '&' : '';
+  } catch { return ''; }
+}
+const LECTURE = '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1v10l9-5z"/></svg>';
+const boutonVideo = (u, t, cls = '') => `<button type="button" class="btn ${cls}" data-act="video" data-u="${esc(u)}" data-t="${esc(t)}">${LECTURE}${esc(t)}</button>`;
 const blocVideo = e => `<section class="pile" style="gap:12px"><h3>Cours vidéo</h3>
-  <div>${externe('https://www.youtube.com/results?search_query=' + e.yt, 'Trouver un cours vidéo long sur YouTube')}</div>
-  ${champLien('yt_' + e.id, { label: 'Colle ici l\'adresse de la vidéo que tu as choisie', placeholder: 'https://www.youtube.com/...', enregistrer: 'Enregistrer mon lien vidéo validé', ouvrir: 'Ouvrir ma vidéo' })}</section>`;
+  ${VIDEOS[e.id] ? `<p class="petit doux">La vidéo s'ouvre ici, dans un lecteur qui reste affiché pendant que tu lis ou que tu t'exerces.</p><div class="ligne">${VIDEOS[e.id].map(([v, t]) => boutonVideo('https://www.youtube.com/watch?v=' + v, t)).join('')}</div>` : ''}
+  ${champLien('yt_' + e.id, { label: 'Ajoute ta propre vidéo : colle son adresse YouTube', placeholder: 'https://www.youtube.com/...', enregistrer: 'Enregistrer mon lien vidéo validé', ouvrir: 'Ouvrir ma vidéo' })}
+  <div>${externe('https://www.youtube.com/results?search_query=' + e.yt, 'Trouver un cours vidéo long sur YouTube')}</div></section>`;
 
 /* Choix d'un QCM. « revele » affiche la bonne réponse. */
 const choixQcm = (q, nom, rep, revele, attrs) => q.o.map((o, i) => {
@@ -1065,12 +1498,12 @@ function exercice(id, x, n) {
   let retour = '';
   if (r.s === 'ok') retour = `<div class="retour ok"><b>Bonne réponse</b>${x.e}</div>`;
   else if (r.s === 'vu') retour = `<div class="retour"><b>Solution</b>${x.e}</div>`;
-  else if (r.s === 'ko') retour = `<div class="retour"><b>Pas encore</b>${x.t === 'f' ? esc(verifier(r.v, x).msg) : 'Relis la leçon et réessaie.'}</div>`;
+  else if (r.s === 'ko') retour = `<div class="retour"><b>Pas encore</b>${x.t === 'f' ? esc(verifier(r.v, x).msg) : x.t === 'n' ? (Number.isNaN(nombre(r.v)) ? 'Écris seulement un nombre, par exemple 1250 ou 7,5.' : x.h) : 'Relis la leçon et réessaie.'}</div>`;
   const fin = r.s === 'ok' || (x.t === 'q' && r.s === 'vu');
   return `<form class="exo" data-form="exo" data-id="${id}">
-    ${x.t === 'f'
+    ${x.t !== 'q'
       ? `<label for="${id}" style="font-weight:550">Exercice ${n}. ${x.q}</label>
-         <div class="saisie"><input type="text" class="formule" id="${id}" data-exo="${id}" value="${esc(r.v)}" placeholder="${x.dax ? 'Nom = ...' : '=...'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn plein">Vérifier</button></div>`
+         <div class="saisie"><input type="text" class="formule" id="${id}" data-exo="${id}" value="${esc(r.v)}" placeholder="${x.t === 'n' ? 'Ta réponse, en ' + x.u : x.dax ? 'Nom = ...' : '=...'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn plein">Vérifier</button></div>`
       : `<fieldset><legend>Question ${n}. ${x.q}</legend>${choixQcm(x, id, r.v, fin, `data-exo="${id}"`)}</fieldset>${fin ? '' : '<div><button class="btn plein">Vérifier</button></div>'}`}
     <div aria-live="polite" data-retour>${retour}</div>
     <div class="ligne">${r.s === 'ko' ? `<button type="button" class="lien" data-act="exo-solution" data-id="${id}">Voir la solution</button>` : ''}${r.s ? `<button type="button" class="lien" data-act="exo-reset" data-id="${id}">Recommencer</button>` : ''}</div>
@@ -1078,7 +1511,7 @@ function exercice(id, x, n) {
 }
 
 /* Quiz complet, corrigé à la fin. */
-const QUIZ = { excel: EXAMEN_EXCEL, grh: QUIZ_GRH };
+const QUIZ = { excel: EXAMEN_EXCEL, grh: QUIZ_GRH, cge: QUIZ_CGE, cejm: QUIZ_CEJM, sfdp: QUIZ_SFDP, rcf: QUIZ_RCF };
 function quizComplet(id, seuil) {
   const qs = QUIZ[id], s = ui.quiz[id] || { r: {}, fini: false }, best = etat.quiz[id];
   const score = s.fini ? qs.filter((q, i) => bonneReponse(q, s.r[i])).length : 0;
@@ -1088,13 +1521,26 @@ function quizComplet(id, seuil) {
     ${s.fini ? `<div class="retour${reussi ? ' ok' : ''}" id="res-${id}" tabindex="-1"><b>${score} sur ${qs.length} (${pct(score, qs.length)} %)</b>${reussi ? 'C\'est validé.' : `Il faut ${Math.ceil(seuil * qs.length)} bonnes réponses. Lis les corrections, puis recommence.`}</div>` : ''}
     ${qs.map((q, i) => {
       const nom = `${id}-q${i}`, rep = s.r[i], juste = s.fini && bonneReponse(q, rep);
-      return `<div class="exo">${q.t === 'f'
-        ? `<label for="${nom}" style="font-weight:550">${i + 1}. ${q.q}</label><input type="text" class="formule" id="${nom}" data-quiz="${id}" data-i="${i}" value="${esc(rep)}" placeholder="=..." autocomplete="off" autocapitalize="off" spellcheck="false"${s.fini ? ' disabled' : ''}>`
+      return `<div class="exo">${q.t !== 'q'
+        ? `<label for="${nom}" style="font-weight:550">${i + 1}. ${q.q}</label><input type="text" class="formule" id="${nom}" data-quiz="${id}" data-i="${i}" value="${esc(rep)}" placeholder="${q.t === 'n' ? 'Un nombre (' + q.u + ')' : '=...'}" autocomplete="off" autocapitalize="off" spellcheck="false"${s.fini ? ' disabled' : ''}>`
         : `<fieldset><legend>${i + 1}. ${q.q}</legend>${choixQcm(q, nom, rep, s.fini, `data-quiz="${id}" data-i="${i}"`)}</fieldset>`}
         ${s.fini ? `<div class="retour${juste ? ' ok' : ''}"><b>${juste ? 'Juste' : 'À revoir'}</b>${q.e}</div>` : ''}</div>`;
     }).join('')}
     <div>${s.fini ? `<button type="button" class="btn plein" data-act="quiz-reset" data-id="${id}">Recommencer</button>` : '<button class="btn plein">Valider mes réponses</button>'}</div>
   </form>`;
+}
+
+const boutonCorrige = k => `<button type="button" class="btn" data-act="corrige" data-i="${k}" id="cor-${k}" aria-expanded="${!!ui.corrige[k]}">${ui.corrige[k] ? 'Masquer le corrigé' : 'Afficher le corrigé'}</button>`;
+
+/* Étude de cas ou sujet d'examen : documents, réponses à rédiger, corrigés masqués. */
+function casGuide(c) {
+  const cle = i => c.id === 'cas' ? String(i) : `${c.id}_${i}`;
+  return `<details class="bloc" id="${c.id}"><summary><div class="tt"><h3>${c.titre}</h3><small>${c.duree}</small></div><span class="pastille${etat.revues[c.id] ? ' ok' : ''}">${etat.revues[c.id] ? 'Fait' : 'À faire'}</span></summary>
+    <div class="corps"><div class="lecon">${c.enonce}</div>
+      ${c.etapes.map((e, i) => `<div class="exo"><label for="r-${cle(i)}"><b>${e.t}</b><br><span class="petit doux">${e.g}</span></label><textarea id="r-${cle(i)}" data-cas="${cle(i)}" rows="${c.sujet ? 7 : 4}" placeholder="Ta réponse">${esc(etat.cas[cle(i)])}</textarea>
+        <div>${boutonCorrige(cle(i))}</div>${ui.corrige[cle(i)] ? `<div class="retour">${e.c}</div>` : ''}</div>`).join('')}
+      <label class="coche"><input type="checkbox" id="c-${c.id}" data-coche="revues" data-id="${c.id}"${etat.revues[c.id] ? ' checked' : ''}><b>${c.sujet ? 'J\'ai travaillé ce sujet' : 'J\'ai travaillé ce cas'}</b></label>
+    </div></details>`;
 }
 
 const caseEtape = (e, texte) => `<label class="coche"><input type="checkbox" id="c-${e.id}" data-coche="etapes" data-id="${e.id}"${etat.etapes[e.id] ? ' checked' : ''}><b>${texte}</b></label>`;
@@ -1108,6 +1554,8 @@ function blocEtape(e, texteCoche, ouvert) {
       ${blocVideo(e)}
       ${e.exos ? `<section class="pile" style="gap:12px"><h3>À toi de jouer</h3>${e.exos.map((x, i) => exercice(`${e.id}_${i}`, x, i + 1)).join('')}</section>` : ''}
       ${e.checks ? `<section class="pile" style="gap:10px"><h3>Checklist pratique</h3>${e.checks.map((c, i) => `<label class="coche"><input type="checkbox" id="k-${e.id}-${i}" data-coche="checks" data-id="${e.id}_${i}"${etat.checks[`${e.id}_${i}`] ? ' checked' : ''}><span>${c}</span></label>`).join('')}</section>` : ''}
+      ${e.excel ? `<section class="pile" style="gap:12px"><h3>À refaire dans Excel</h3><p class="lecon">${e.excel.consigne}</p>${feuille('Copie ces données, puis colle-les dans la cellule A1 d\'une feuille vide', e.excel.lignes.map(l => l.map(c => typeof c === 'number' ? c.toLocaleString('fr-FR') : c)))}
+        <div class="ligne"><button class="btn" data-act="copier-excel" data-id="${e.id}">Copier pour Excel</button>${boutonCorrige(e.id)}</div>${ui.corrige[e.id] ? `<div class="retour">${e.excel.corrige}</div>` : ''}</section>` : ''}
       <div class="exo">${caseEtape(e, texteCoche)}</div>
     </div></details>`;
 }
@@ -1121,16 +1569,20 @@ function pageAccueil() {
   const p = progres(), ouvert = powerbiOuvert(), suite = prochaines();
   const stat = (nom, v, detail, h, verrou) => `<a class="carte stat" href="#${h}"><div class="ligne entre"><h3>${nom}</h3>${verrou ? `<span class="pastille">${CADENAS}Verrouillé</span>` : `<span class="pct">${v} %</span>`}</div><div class="pile" style="gap:8px">${jauge(v, nom)}<span class="petit doux">${detail}</span></div></a>`;
   const s = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  const dus = aRevoir(), suivis = Object.values(etat.rappels).length;
+  const rappels = !suivis ? '' : `<section class="section"><h2>À revoir aujourd'hui</h2>${dus.length ? `<p class="petit doux">Essaie d'abord de t'en souvenir sans relire. Chaque réussite espace le rappel suivant : 3, 7, puis 21 jours.</p><div class="mots">${dus.slice(0, 5).map(x => `<div class="rappel"><a href="#${x.h}">${x.t}</a><div class="ligne"><button class="btn" data-act="rappel" data-id="${x.id}" data-ok="0">À retravailler</button><button class="btn plein" data-act="rappel" data-id="${x.id}" data-ok="1">Je m'en souviens</button></div></div>`).join('')}</div>${dus.length > 5 ? `<p class="petit doux">Encore ${dus.length - 5} après ceux-là.</p>` : ''}` : `<div class="carte"><p class="doux">Rien à revoir aujourd'hui. Ce que tu coches revient ici après 3, 7, puis 21 jours.</p></div>`}</section>`;
   return entete('Tableau de bord', 'Quinze minutes par jour suffisent pour avancer. Choisis une étape, lance le minuteur, et arrête-toi quand il sonne.') + `
   ${suite.length ? `<section class="carte prochaine" aria-label="Prochaine étape recommandée">
       <div><p class="petit doux">Prochaine étape recommandée</p><h2 style="font-size:1.35rem">${suite[0].t}</h2><p class="doux">${suite[0].d}</p></div>
       <div class="ligne"><a class="btn plein" href="#${suite[0].h}">Commencer</a>${suite.slice(1, 3).map(x => `<a class="btn" href="#${x.h}">${x.t}</a>`).join('')}</div>
     </section>` : `<section class="carte prochaine"><h2>Tout est coché</h2><p class="doux">Entretiens tes acquis avec le quiz d'anglais et tes discussions Gemini.</p></section>`}
+  ${rappels}
   <section class="section"><h2>Ma progression</h2><div class="grille">
     ${stat('Parcours Excel', p.excel, `${s(nbFaites(EXCEL), 'étape')} sur 4, examen ${examenReussi() ? 'réussi' : 'à passer'}`, 'cap/excel')}
     ${stat('Parcours Power BI', p.powerbi, ouvert ? `${s(nbFaites(POWERBI), 'étape')} sur 3` : 'S\'ouvre quand Excel est validé', 'cap/powerbi', !ouvert)}
     ${stat('Module PowerPoint', p.ppt, `${s(nbFaites(POWERPOINT), 'étape')} sur 3`, 'cap/powerpoint')}
-    ${stat('BTS GPME et CGE', p.bts, 'Fiches, quiz GRH et étude de cas', 'bts/cge')}
+    ${stat('Notions de gestion', p.notions, `${s(nbFaites(GESTION), 'notion')} sur ${GESTION.length}`, 'cap/notions')}
+    ${stat('BTS GPME et CGE', p.bts, 'Fiches, quiz, études de cas et sujets', 'bts/cge')}
     ${stat('Vocabulaire anglais A1', p.vocab, `${s(p.mots, 'mot')} sur ${VOCAB.length}`, 'anglais/vocabulaire')}
   </div></section>
   <section class="section"><h2>Ma routine 15 minutes du jour</h2><div class="duo">
@@ -1147,10 +1599,11 @@ function pageAccueil() {
 
 function pageCap(sous) {
   const ouvert = powerbiOuvert();
-  const menu = sousMenu('cap', [['excel', 'Excel'], ['powerbi', (ouvert ? '' : CADENAS) + 'Power BI'], ['powerpoint', 'PowerPoint']], sous);
+  const menu = sousMenu('cap', [['excel', 'Excel'], ['powerbi', (ouvert ? '' : CADENAS) + 'Power BI'], ['powerpoint', 'PowerPoint'], ['notions', 'Notions de gestion']], sous);
   const tete = entete('Cap Contrôle de Gestion', 'Excel d\'abord, Power BI ensuite. PowerPoint est libre, avance quand tu veux.') + menu;
   const etapes = (l, texte) => { const n = l.find(e => !etat.etapes[e.id]); return l.map((e, i) => blocEtape(e, texte(i), e === n)).join(''); };
 
+  if (sous === 'notions') return tete + `<p class="doux">Le fond du métier. Chaque notion a sa fiche, un exemple chiffré, deux exercices et un tableau à refaire dans Excel.</p><div class="pile">${etapes(GESTION, i => `Notion ${i + 1} maîtrisée`)}</div>`;
   if (sous === 'powerpoint') return tete + `<div class="pile">${etapes(POWERPOINT, i => `Étape ${i + 1} terminée`)}</div>`;
 
   if (sous === 'powerbi') {
@@ -1186,7 +1639,16 @@ function formFiche(m) {
     <div class="ligne"><button class="btn plein">Enregistrer la fiche</button><button type="button" class="btn" data-act="fiche-annuler">Annuler</button></div></form>`;
 }
 
+function pageSujets() {
+  return `<header class="entete"><h2 style="font-size:1.35rem">Sujets de CGE corrigés</h2><p>Des entraînements au format de l'épreuve : un corpus, trois questions, deux essais au choix. Écris d'abord, ouvre le corrigé ensuite, puis réécris ta réponse. Ce sont des sujets d'entraînement, pas des annales officielles.</p></header>
+    <section class="section"><h2>Échauffement et sujets complets</h2><div class="pile" style="gap:12px">${CAS.filter(c => c.m === 'cge').map(casGuide).join('')}</div></section>
+    <section class="section"><h2>Six autres sujets d'essai</h2><p class="doux">Donne-toi quinze minutes pour trouver une problématique et un plan au brouillon, puis compare. D'autres plans sont possibles.</p><div class="pile" style="gap:12px">${ESSAIS.map((x, i) => `<div class="exo"><h3>${x.q}</h3><div>${boutonCorrige('essai' + i).replace('Afficher le corrigé', 'Afficher le plan').replace('Masquer le corrigé', 'Masquer le plan')}</div>${ui.corrige['essai' + i] ? `<div class="retour"><b>Problématique</b>${x.p}<br><br>${x.l.map(([a, c], j) => `<b>${j + 1}. ${a}</b> ${c}`).join('<br><br>')}</div>` : ''}</div>`).join('')}</div></section>`;
+}
 function pageBts(sous) {
+  const items = Object.entries(MATIERES).map(([k, m]) => [k, k === 'cge' ? 'CGE « Le vrai du faux »' : m.nom]);
+  items.splice(1, 0, ['sujets', 'Sujets CGE corrigés']);
+  const tete = entete('BTS GPME et CGE') + sousMenu('bts', items, sous);
+  if (sous === 'sujets') return tete + pageSujets();
   const M = MATIERES[sous], perso = etat.fiches.filter(f => f.m === sous);
   const premiere = M.fiches.find(f => !etat.revues[f.id]);
   let plus = '';
@@ -1195,17 +1657,17 @@ function pageBts(sous) {
     plus = `<section class="section"><div class="ligne entre"><h2>Banque de références</h2><label class="ligne petit">Angle <select id="s-angle" data-ui="angle"><option value="tous">Tous (${REFERENCES.length})</option>${ANGLES.map((a, i) => `<option value="${i}"${ui.angle === String(i) ? ' selected' : ''}>${a}</option>`).join('')}</select></label></div>
       <div class="grille" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))">${refs.map(r => `<article class="carte pile" style="gap:10px;align-content:start"><div><p class="petit doux">${ANGLES[r.g]}</p><h3>${r.a}</h3><p class="petit"><i>${r.o}</i></p></div><p class="petit"><b>Idée clé.</b> ${r.i}</p><p class="petit"><b>Comment la placer.</b> ${r.p}</p></article>`).join('')}</div></section>`;
   }
-  if (sous === 'grh') plus = `<section class="section" id="quiz-grh"><h2>Mini-quiz GRH</h2>${quizComplet('grh', 2 / 3)}</section>`;
-  if (sous === 'cejm') plus = `<section class="section" id="cas"><h2>Étude de cas guidée : la livraison en retard</h2><div class="carte lecon">${CAS_CEJM.enonce}</div>
-      ${CAS_CEJM.etapes.map((e, i) => `<div class="exo"><label for="cas-${i}"><b>${e.t}</b><br><span class="petit doux">${e.g}</span></label><textarea id="cas-${i}" data-cas="${i}" placeholder="Ta réponse">${esc(etat.cas[i])}</textarea>
-        <div><button class="btn" data-act="corrige" data-i="${i}" id="cor-${i}" aria-expanded="${!!ui.corrige[i]}">${ui.corrige[i] ? 'Masquer le corrigé' : 'Afficher le corrigé'}</button></div>${ui.corrige[i] ? `<div class="retour">${e.c}</div>` : ''}</div>`).join('')}
-      <label class="coche"><input type="checkbox" id="c-cas" data-coche="revues" data-id="cas"${etat.revues.cas ? ' checked' : ''}><b>J'ai travaillé cette étude de cas</b></label></section>`;
+  const cas = CAS.filter(c => c.m === sous);
+  if (sous === 'cge') plus = `<section class="carte ligne entre"><div><h2>Passe à la pratique</h2><p class="doux">Trois sujets complets et six essais, avec corrigés.</p></div><a class="btn plein" href="#bts/sujets">Voir les sujets</a></section>` + plus;
+  else if (cas.length) plus = `<section class="section"><h2>${cas.length > 1 ? 'Études de cas corrigées' : 'Étude de cas corrigée'}</h2><div class="pile" style="gap:12px">${cas.map(casGuide).join('')}</div></section>`;
+  plus += `<section class="section" id="quiz-${sous}"><h2>Quiz ${M.nom}</h2>${quizComplet(sous, 2 / 3)}</section>`;
 
-  return entete('BTS GPME et CGE') + sousMenu('bts', Object.entries(MATIERES).map(([k, m]) => [k, k === 'cge' ? 'CGE « Le vrai du faux »' : m.nom]), sous) + `
+  return tete + `
     <header class="entete"><h2 style="font-size:1.35rem">${M.titre}</h2><p>${M.intro}</p></header>
     <section class="carte pile"><h3>Ma discussion Gemini épinglée (PDF et exercices)</h3>
       ${champLien('gem_' + sous, { label: 'Adresse de la discussion pour cette matière', placeholder: 'https://gemini.google.com/...', enregistrer: 'Enregistrer', ouvrir: 'Ouvrir la discussion' })}
       <div><button class="btn" data-act="copier-pdf" data-m="${sous}">Copier le prompt d'initialisation PDF</button></div></section>
+    <section class="carte">${blocVideo({ id: sous, yt: RECHERCHES[sous] })}</section>
     <section class="section"><div class="ligne entre"><h2>Fiches</h2><button class="btn" data-act="fiche-ajouter" id="fiche-ajouter">+ Ajouter une fiche de cours perso</button></div>
       ${ui.form ? formFiche(sous) : ''}
       <div class="pile" style="gap:12px">
@@ -1279,8 +1741,8 @@ function pagePrompts() {
    ===================================================================== */
 const PAGES = {
   accueil: { n: 'Tableau de bord', f: pageAccueil },
-  cap: { n: 'Cap Contrôle de Gestion', f: pageCap, s: ['excel', 'powerbi', 'powerpoint'] },
-  bts: { n: 'BTS GPME et CGE', f: pageBts, s: ['cge', 'grh', 'cejm', 'sfdp'] },
+  cap: { n: 'Cap Contrôle de Gestion', f: pageCap, s: ['excel', 'powerbi', 'powerpoint', 'notions'] },
+  bts: { n: 'BTS GPME et CGE', f: pageBts, s: ['cge', 'sujets', 'grh', 'cejm', 'sfdp', 'rcf'] },
   anglais: { n: 'Anglais A1', f: pageAnglais, s: ['vocabulaire', 'quiz', 'emails'] },
   prompts: { n: 'Boîte à prompts et pont Gemini', f: pagePrompts }
 };
@@ -1354,6 +1816,15 @@ function sonner() {
 /* =====================================================================
    9. ACTIONS (clics, formulaires, saisies)
    ===================================================================== */
+/* Lecteur vidéo : il vit hors de la page, donc il continue quand on change d'onglet. */
+function lire(u, titre) {
+  const src = integrer(u);
+  $('#lecteur-titre').textContent = titre; $('#lecteur-lien').href = u; $('#lecteur').hidden = false;
+  $('#ecran').innerHTML = location.protocol === 'file:' || !src
+    ? '<p>YouTube bloque la lecture intégrée quand l\'application est ouverte comme un simple fichier. Elle marche sur ton site en ligne. Ici, utilise le lien ci-dessous.</p>'
+    : `<iframe src="https://www.youtube-nocookie.com/embed/${src}autoplay=1&rel=0&hl=fr" title="${esc(titre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+}
+
 const ACTIONS = {
   menu: () => menu(!document.body.classList.contains('menu-ouvert')),
   'chrono-go'() {
@@ -1370,7 +1841,7 @@ const ACTIONS = {
 
   'exo-solution'(b) { etat.exos[b.dataset.id].s = 'vu'; maj(); },
   'exo-reset'(b) { delete etat.exos[b.dataset.id]; const x = document.getElementById(b.dataset.id); if (x) x.value = x.defaultValue; maj(); },
-  'quiz-reset'(b) { delete ui.quiz[b.dataset.id]; rendre(); document.getElementById(b.dataset.id === 'excel' ? 'examen' : 'quiz-grh').scrollIntoView(); },
+  'quiz-reset'(b) { delete ui.quiz[b.dataset.id]; rendre(); document.getElementById(b.dataset.id === 'excel' ? 'examen' : 'quiz-' + b.dataset.id).scrollIntoView(); },
   secours() {
     if (confirm('Ouvrir Power BI sans avoir validé Excel ?\n\nÀ utiliser si tu as déjà validé Excel sur un autre appareil.')) { etat.secours = true; sauver(); location.hash = 'cap/powerbi'; rendre(); toast('Power BI est ouvert.'); }
   },
@@ -1385,6 +1856,15 @@ const ACTIONS = {
     if (ui.form?.id === f.id) ui.form = null;
     maj(); toast('Fiche supprimée.');
   },
+  rappel(b) {
+    const p = etat.rappels[b.dataset.id];
+    p.n = b.dataset.ok === '1' ? p.n + 1 : 0; p.d = aujourdhui();
+    maj(); toast(p.n >= DELAIS.length ? 'Acquis. Cet élément ne reviendra plus.' : `Prochain rappel dans ${DELAIS[p.n]} jours.`);
+  },
+  video(b) { lire(b.dataset.u, b.dataset.t); },
+  'video-fermer'() { $('#lecteur').hidden = true; $('#ecran').innerHTML = ''; },
+  'video-taille'(b) { b.textContent = $('#lecteur').classList.toggle('grand') ? 'Réduire' : 'Agrandir'; },
+  'copier-excel': b => copier(GESTION.find(e => e.id === b.dataset.id).excel.lignes.map(l => l.join('\t')).join('\n'), b),
   corrige(b) { ui.corrige[b.dataset.i] = !ui.corrige[b.dataset.i]; rendre(); },
 
   'flash-tourner'() { ui.flash.dos = !ui.flash.dos; rendre(); },
@@ -1437,8 +1917,8 @@ const FORMULAIRES = {
   },
   exo(f) {
     const id = f.dataset.id, [e, i] = id.split('_');
-    const x = [...EXCEL, ...POWERBI].find(z => z.id === e).exos[i];
-    const v = x.t === 'f' ? f.querySelector('input').value : f.querySelector('input:checked')?.value;
+    const x = [...EXCEL, ...POWERBI, ...GESTION].find(z => z.id === e).exos[i];
+    const v = x.t !== 'q' ? f.querySelector('input').value : f.querySelector('input:checked')?.value;
     if (v === undefined || !String(v).trim()) return toast('Donne une réponse avant de vérifier.');
     etat.exos[id] = { v, s: bonneReponse(x, v) ? 'ok' : 'ko' };
     maj();
@@ -1470,7 +1950,7 @@ document.addEventListener('click', e => {
   if (b) ACTIONS[b.dataset.act](b);
 });
 document.addEventListener('submit', e => { e.preventDefault(); FORMULAIRES[e.target.dataset.form]?.(e.target); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu(false); if (!$('#lecteur').hidden) ACTIONS['video-fermer'](); } });
 
 /* Saisies : on mémorise sans redessiner, pour ne pas gêner la frappe. */
 document.addEventListener('input', e => {
@@ -1486,6 +1966,7 @@ document.addEventListener('change', e => {
   if (d.coche) {
     const avant = powerbiOuvert();
     if (x.checked) etat[d.coche][d.id] = true; else delete etat[d.coche][d.id];
+    if (d.coche === 'etapes' || d.coche === 'revues') { if (x.checked) etat.rappels[d.id] = { n: 0, d: aujourdhui() }; else delete etat.rappels[d.id]; }
     maj();
     if (!avant && powerbiOuvert()) toast('Excel est validé. Power BI est maintenant ouvert.');
   } else if (d.ui) {
