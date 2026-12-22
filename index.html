@@ -2149,7 +2149,7 @@ function naviguer() {
   menu(false);
   ui.form = null;
   rendre(false);
-  const cible = route().bloc && document.getElementById(route().bloc);
+  const cible = surCoach() && coach.oral ? $('#conversation') : route().bloc && document.getElementById(route().bloc);
   if (cible) { if (cible.tagName === 'DETAILS') cible.open = true; cible.scrollIntoView({ block: 'start', behavior: 'instant' }); }
   else window.scrollTo({ top: 0, behavior: 'instant' });
   $('#main').focus({ preventScroll: true });
@@ -2390,7 +2390,7 @@ function pageCoach() {
       <div class="ligne"><button class="btn plein" id="cle-ia-ok">Activer le coach</button>${externe('https://aistudio.google.com/apikey', 'Obtenir ma clé')}</div>
       <p class="petit doux">La clé reste dans ce navigateur, elle n'est ni dans le site ni dans ta sauvegarde. Ne la donne à personne et n'utilise pas un ordinateur partagé. Tes enregistrements partent chez Google, qui peut s'en servir pour améliorer ses produits avec l'offre gratuite : ne dis rien de confidentiel. Google demande d'avoir 18 ans.</p></form>`}
     <section class="section"><h2>Choisis ton style</h2><div class="modes">${Object.entries(COACH).map(([k, x]) => `<button type="button" class="carte mode" id="mode-${k}" data-act="coach-mode" data-m="${k}" aria-pressed="${k === coach.mode}"><b>${x.n}</b><span class="petit doux">${x.d}</span></button>`).join('')}</div></section>
-    <section class="section"><div class="ligne entre"><h2>La conversation</h2><button type="button" class="btn" data-act="coach-sujet">${coach.oral ? 'Question suivante' : 'Changer de sujet'}</button></div>
+    <section class="section" id="conversation"><div class="ligne entre"><h2>La conversation</h2><button type="button" class="btn" data-act="coach-sujet">${coach.oral ? 'Question suivante' : 'Changer de sujet'}</button></div>
       ${coach.oral ? `<p class="petit doux">Le coach joue le jury : ${coach.oral.court}. <a href="#bts/oraux/${coach.oral.id}">Revenir à ma préparation</a></p>` : ''}
       <div class="carte pile">${parole(coach.sujet, -1)}
         ${coach.tours.map((t, i) => bulle('Toi', `${t.r ? `<p>${esc(t.r.transcription)}</p>` : `<p class="doux">Prise ${i + 1}, ${mmss(t.sec)}</p>`}<audio controls preload="metadata" src="${t.url}" aria-label="Réécouter ma réponse ${i + 1}"></audio>`) + (t.r ? avis(t) + parole(t.r.reponse, i) : '')).join('')}
