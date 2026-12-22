@@ -63,7 +63,7 @@ main { margin-left: var(--barre); padding: 48px 40px 96px; }
 .btn:disabled { color: var(--verrou); cursor: not-allowed; }
 .lien { background: none; border: 0; padding: 4px 0; color: var(--doux); font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .lien:hover { color: var(--texte); }
-input[type=text], input[type=date], textarea, select { width: 100%; min-height: 40px; padding: 8px 12px; background: var(--fond); border: 1px solid var(--bord); border-radius: 8px; font-size: .95rem; }
+input[type=text], input[type=date], input[type=password], textarea, select { width: 100%; min-height: 40px; padding: 8px 12px; background: var(--fond); border: 1px solid var(--bord); border-radius: 8px; font-size: .95rem; }
 input::placeholder, textarea::placeholder { color: var(--doux); }
 input.formule { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 textarea { resize: vertical; min-height: 88px; line-height: 1.55; }
@@ -73,6 +73,16 @@ input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 3px
 .coche { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .saisie { display: flex; gap: 8px; }
 .saisie > input { flex: 1; min-width: 0; }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.mode { display: grid; gap: 6px; align-content: start; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.mode:hover { border-color: var(--verrou); }
+.mode[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--fond); }
+.bulle { justify-self: start; max-width: min(100%, 620px); min-width: 0; display: grid; gap: 6px; background: var(--fond); border: 1px solid var(--bord); border-radius: 10px; padding: 12px 16px; overflow-wrap: anywhere; }
+.bulle.moi { justify-self: end; }
+.bulle audio { width: min(100%, 320px); height: 36px; }
+.avis { background: var(--fond); border: 1px solid var(--bord); border-radius: 10px; padding: 12px 16px; }
+.avis summary { cursor: pointer; font-weight: 600; }
+.micro { border-top: 1px solid var(--bord); padding-top: 16px; gap: 12px; }
 .btn.son { min-height: 32px; width: 32px; padding: 0; vertical-align: middle; margin-right: 4px; color: var(--doux); }
 .btn.son:hover { color: var(--accent); }
 .jauge { height: 6px; background: var(--bord); border-radius: 99px; overflow: hidden; }
@@ -1292,6 +1302,39 @@ const GRAMMAIRE = [
 ];
 
 /* =====================================================================
+   1 quater. COACH VOCAL
+   ===================================================================== */
+const COACH = {
+  argot: { n: 'Argot', lang: 'fr-FR', d: 'Le langage de tous les jours et les mots d\'aujourd\'hui. Tu parles librement, et tu apprends à traduire tes idées pour un autre public.',
+    regle: `Registre : argot et français courant d'aujourd'hui, comme entre amis. Emploie des mots actuels avec naturel, un ou deux par réplique, sans en faire trop. Pas d'insulte, pas de propos sexuel ou haineux. Dans « mieux », garde l'idée de la personne et donne deux versions : une version argot qui claque, puis la même idée en version professionnelle. Dans « langue », dis si un mot risque d'être mal compris ou mal vu en dehors des amis, et par qui.`,
+    sujets: ['Raconte-moi ta semaine comme à un pote. Il s\'est passé quoi ?', 'C\'est quoi le dernier truc qui t\'a saoulé, et pourquoi ?', 'Vends-moi ton film ou ta série du moment en une minute.', 'Les réseaux, tu trouves que ça nous rend plus vrais ou plus faux ?'] },
+  pro: { n: 'Professionnel', lang: 'fr-FR', d: 'Poli et clair, mais détendu. C\'est le ton d\'un entretien, d\'une réunion ou d\'un échange avec un manager.',
+    regle: `Registre : professionnel et décontracté, « business casual ». Joue selon le sujet un recruteur, un manager, un client ou un membre de jury de BTS GPME. Vouvoie la personne dans « reponse ». Fais travailler la structure : l'idée d'abord, puis un exemple précis, puis un résultat chiffré si possible. Dans « langue », relève les mots trop familiers ou trop vagues et propose le mot juste.`,
+    sujets: ['Bonjour, installez-vous. Présentez-vous en une minute.', 'Pourquoi souhaitez-vous travailler dans le contrôle de gestion ?', 'Parlez-moi d\'une difficulté rencontrée en stage et de votre solution.', 'Un client conteste sa facture au téléphone. Je suis ce client. Que me répondez-vous ?', 'Le budget est dépassé de 8 %. Expliquez-le-moi simplement.'] },
+  soutenu: { n: 'Soutenu et philosophique', lang: 'fr-FR', d: 'Un français riche et précis, pour débattre d\'une idée. Très utile pour l\'essai de CGE.',
+    regle: `Registre : soutenu, précis et philosophique. Conduis un dialogue à la manière de Socrate : demande une définition, un exemple, puis oppose une objection sérieuse. Emploie une langue élégante mais compréhensible, et explique tout mot rare. Cite un auteur seulement si tu es certain de la référence, sans inventer de citation. Dans « idee », juge la solidité du raisonnement. Dans « langue », propose un connecteur logique ou un mot plus précis.`,
+    sujets: ['Peut-on dire la vérité sans blesser ?', 'Une fiction peut-elle nous apprendre quelque chose de vrai ?', 'Suffit-il d\'être sincère pour dire la vérité ?', 'Le travail nous rend-il libres ?', 'Faut-il douter de tout ?'] },
+  anglais: { n: 'Anglais A1', lang: 'en-GB', d: 'Un petit dialogue lent, avec des phrases simples. Tu peux répondre en français si tu bloques.',
+    regle: `La personne est francophone et débute en anglais, niveau A1. Écris « reponse » en anglais très simple : deux phrases courtes au plus, puis une question facile. Si la personne parle français, aide-la à le dire en anglais. Écris « idee », « langue », « voix » et « accent » en français simple. Dans « langue », corrige une seule erreur avec la règle. Dans « accent », prends un ou deux mots mal prononcés et écris leur prononciation à la française entre crochets. Dans « mieux », donne en anglais la phrase corrigée à répéter.`,
+    sujets: ['Hello! What is your name, and where do you live?', 'What do you do every day?', 'Tell me about your studies. What do you like?', 'Welcome to our office. Can I help you?', 'It is your first day at work. Please introduce yourself.'] }
+};
+const consigneCoach = (m, vocal) => `Tu es un coach vocal exigeant et chaleureux. Tu parles avec une personne qui prépare un BTS GPME et veut progresser à l'oral.
+${COACH[m].regle}
+Dialogue vraiment : réagis à ses idées, dis si tu es d'accord ou non et pourquoi, puis pose une seule question. Reste bref, trois phrases au plus. Ne termine pas la conversation à sa place.
+Accent : un accent n'est pas un défaut. Ne cherche jamais à deviner une origine, ne te moque pas, ne demande pas de le faire disparaître. Commente seulement ce qui aide à être compris : sons, articulation, débit, pauses, intonation, fins de mots.
+Écris comme on parle, sans emoji, sans liste, sans mise en forme et sans genrer la personne.${vocal ? `
+Écoute l'enregistrement et remplis le format demandé :
+- transcription : mot à mot, avec les hésitations (« euh »), les répétitions et les fautes, sans rien corriger. Si tu n'entends aucune parole, laisse vide.
+- reponse : ce que tu lui dis à voix haute pour continuer le dialogue.
+- idee : une ou deux phrases sur le fond, la clarté et la force de l'idée.
+- langue : une ou deux phrases sur le vocabulaire et la grammaire, avec un exemple pris dans ses mots.
+- voix : une ou deux phrases sur le débit, les pauses, l'énergie et l'intonation que tu entends vraiment.
+- accent : une ou deux phrases sur la prononciation, avec un mot précis à retravailler, ou dis que tout est clair.
+- mieux : sa propre idée, mieux dite, en deux phrases au plus.
+Sois honnête : si c'est confus, dis-le avec tact. N'invente rien que tu n'as pas entendu.` : `
+Parle-moi à voix haute. Après chacune de mes réponses, réagis à mon idée, donne-moi un seul conseil sur ma façon de parler, puis pose ta question suivante. Si je dis « bilan », résume mes deux points forts et mes trois priorités.`}`;
+
+/* =====================================================================
    2. ÉTAT ET SAUVEGARDE
    Un seul objet « etat », enregistré dans localStorage à chaque changement.
    ===================================================================== */
@@ -1313,6 +1356,7 @@ const etatVide = () => ({
   examens: [],   // épreuves : { id, n: nom, d: 'AAAA-MM-JJ', m: matière }
   rythme: 6,     // séances de 15 minutes prévues par semaine
   semaine: null, // programme de la semaine : { l: lundi, ids: [] }
+  oral: [],      // conseils du coach vocal : { d: date, m: mode, v: mots par minute, c: conseil }
   secours: false // déverrouillage manuel de Power BI
 });
 
@@ -1385,6 +1429,7 @@ function nettoyer(src) {
   });
   if (Number.isInteger(src.rythme) && src.rythme >= 1 && src.rythme <= 40) e.rythme = src.rythme;
   if (estObjet(src.semaine) && dateValide(src.semaine.l) && Array.isArray(src.semaine.ids)) e.semaine = { l: src.semaine.l, ids: src.semaine.ids.filter(i => typeof i === 'string') };
+  if (Array.isArray(src.oral)) e.oral = src.oral.filter(x => estObjet(x) && dateValide(x.d) && Object.hasOwn(COACH, x.m) && typeof x.c === 'string').slice(-60).map(x => ({ d: x.d, m: x.m, v: Number.isInteger(x.v) && x.v > 0 ? x.v : 0, c: x.c.slice(0, 400) }));
   e.secours = src.secours === true;
   return e;
 }
@@ -1960,6 +2005,7 @@ const PAGES = {
   cap: { n: 'Cap Contrôle de Gestion', f: pageCap, s: ['excel', 'powerbi', 'powerpoint', 'notions'] },
   bts: { n: 'BTS GPME et CGE', f: pageBts, s: ['cge', 'sujets', 'grh', 'cejm', 'sfdp', 'rcf'] },
   anglais: { n: 'Anglais A1', f: pageAnglais, s: ['vocabulaire', 'grammaire', 'quiz', 'emails'] },
+  coach: { n: 'Coach vocal', f: pageCoach },
   videos: { n: 'Vidéos', f: pageVideos },
   prompts: { n: 'Boîte à prompts et pont Gemini', f: pagePrompts }
 };
@@ -1994,6 +2040,7 @@ function rendre(garder = true) {
   afficherChrono();
 }
 function naviguer() {
+  if (!surCoach()) quitterCoach();
   menu(false);
   ui.form = null;
   rendre(false);
@@ -2049,6 +2096,204 @@ function parler(texte) {
   synthese.cancel(); synthese.speak(u);
 }
 
+/* =====================================================================
+   COACH VOCAL
+   La clé Gemini reste dans ce navigateur, à part de « etat » : elle n'est jamais exportée.
+   L'audio part directement du navigateur vers l'API de Google, sans autre serveur.
+   ===================================================================== */
+const CLE_IA = 'qg-cle-gemini', API = 'https://generativelanguage.googleapis.com/v1beta/';
+const lireIa = () => { try { const x = JSON.parse(localStorage.getItem(CLE_IA)); return estObjet(x) && x.k && x.m ? x : null; } catch { return null; } };
+const MAX_PRISE = 120; // secondes
+/* phase : repos, ecoute, reflechit, parle. tour : { audio, url, sec, r (réponse du coach) } */
+const coach = { mode: 'pro', sujet: COACH.pro.sujets[0], phase: 'repos', tours: [], libre: false, essai: 0, serie: 0, prise: null, attente: null, erreur: '' };
+
+async function appelIa(chemin, cle, corps) {
+  let r;
+  try {
+    r = await fetch(API + chemin, { method: corps ? 'POST' : 'GET', headers: { 'x-goog-api-key': cle, ...(corps && { 'Content-Type': 'application/json' }) }, body: corps && JSON.stringify(corps), signal: AbortSignal.timeout?.(60000) });
+  } catch (e) { throw new Error(e.name === 'TimeoutError' ? 'Gemini met trop de temps à répondre. Réessaie.' : 'Connexion impossible. Vérifie ton accès à Internet.'); }
+  const d = await r.json().catch(() => ({}));
+  if (r.ok) return d;
+  const m = String(d.error?.message || ''), err = new Error(
+    r.status === 429 ? 'La limite d\'utilisation de ta clé est atteinte. Attends un peu, ou réessaie demain.'
+    : r.status >= 500 ? 'Le service de Google est surchargé. Réessaie dans un instant.'
+    : r.status === 401 || r.status === 403 || /api key/i.test(m) ? 'Google refuse cette clé. Vérifie qu\'elle est active et autorisée pour l\'API Gemini.'
+    : 'Google a refusé la demande : ' + (m.slice(0, 160) || 'erreur ' + r.status));
+  err.code = r.status; err.detail = m; throw err;
+}
+/* Prend le modèle Flash stable le plus récent, pour ne pas dépendre d'un nom qui sera retiré un jour. */
+async function choisirModele(cle) {
+  const l = []; let page = '';
+  do { const d = await appelIa('models?pageSize=200' + (page && '&pageToken=' + encodeURIComponent(page)), cle); l.push(...(d.models || [])); page = d.nextPageToken || ''; } while (page && l.length < 2000);
+  const v = m => /^models\/gemini-(\d+(?:\.\d+)?)-flash$/.exec(m.name)?.[1];
+  const [m] = l.filter(m => v(m) && (m.supportedGenerationMethods || []).includes('generateContent')).sort((a, b) => v(b) - v(a));
+  if (!m) throw new Error('Cette clé ne donne accès à aucun modèle Gemini Flash.');
+  return m.name;
+}
+
+/* Convertit la prise en WAV mono 16 kHz, un format accepté par Gemini quel que soit le navigateur. */
+async function enWav(blob) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  let src; try { src = await ctx.decodeAudioData(await blob.arrayBuffer()); } finally { ctx.close(); }
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(src.duration * 16000)), 16000), n = off.createBufferSource();
+  n.buffer = src; n.connect(off.destination); n.start();
+  const s = (await off.startRendering()).getChannelData(0), v = new DataView(new ArrayBuffer(44 + s.length * 2));
+  const mot = (p, t) => [...t].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+  mot(0, 'RIFF'); v.setUint32(4, 36 + s.length * 2, true); mot(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); mot(36, 'data'); v.setUint32(40, s.length * 2, true);
+  s.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+  return { blob: new Blob([v], { type: 'audio/wav' }), sec: src.duration };
+}
+const enBase64 = blob => new Promise((ok, non) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = non; f.readAsDataURL(blob); });
+
+const CHAMPS_IA = ['transcription', 'reponse', 'idee', 'langue', 'voix', 'accent', 'mieux'];
+async function demanderIa(wav) {
+  const ia = lireIa(), texte = (role, t) => ({ role, parts: [{ text: t }] });
+  const contents = [texte('user', 'Commençons. Pose-moi la première question.'), texte('model', coach.sujet)];
+  coach.tours.filter(t => t.r).slice(-10).forEach(t => contents.push(texte('user', t.r.transcription), texte('model', t.r.reponse)));
+  contents.push({ role: 'user', parts: [{ inlineData: { mimeType: 'audio/wav', data: await enBase64(wav) } }, { text: 'Voici ma réponse à voix haute.' }] });
+  const corps = { systemInstruction: { parts: [{ text: consigneCoach(coach.mode, true) }] }, contents,
+    generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: Object.fromEntries(CHAMPS_IA.map(c => [c, { type: 'STRING' }])), required: CHAMPS_IA, propertyOrdering: CHAMPS_IA }, thinkingConfig: { thinkingLevel: 'LOW' } } };
+  const envoyer = m => appelIa(m + ':generateContent', ia.k, corps);
+  let d;
+  try { d = await envoyer(ia.m); } catch (e) {
+    if (e.code === 404) { ia.m = await choisirModele(ia.k); if (lireIa()) localStorage.setItem(CLE_IA, JSON.stringify(ia)); d = await envoyer(ia.m); }
+    else if (e.code === 400 && /thinking/i.test(e.detail)) { delete corps.generationConfig.thinkingConfig; d = await envoyer(ia.m); }
+    else throw e;
+  }
+  const brut = (d.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+  let r; try { r = JSON.parse(brut); } catch { throw new Error('Gemini n\'a pas donné de réponse lisible. Réessaie, ou reformule.'); }
+  r = Object.fromEntries(CHAMPS_IA.map(c => [c, typeof r?.[c] === 'string' ? r[c].trim() : '']));
+  if (!r.transcription) throw new Error('Le coach n\'a pas entendu de parole. Rapproche-toi du micro.');
+  if (!r.reponse) throw new Error('Le coach n\'a rien répondu. Réessaie.');
+  return r;
+}
+
+/* Le coach parle phrase par phrase : Chrome coupe les lectures trop longues. */
+function direCoach(texte, fin) {
+  const jeton = ++coach.essai, lang = COACH[coach.mode].lang, code = lang.slice(0, 2);
+  const suite = (texte.match(/[^.!?…]+[.!?…]*/g) || [texte]).map(s => s.trim()).filter(Boolean);
+  const voix = synthese?.getVoices().filter(v => v.lang.slice(0, 2).toLowerCase() === code) || [], v = voix.find(x => x.lang.replace('_', '-') === lang) || voix[0];
+  const dire = () => {
+    if (jeton !== coach.essai) return;
+    if (!suite.length || !synthese) return fin();
+    const u = new SpeechSynthesisUtterance(suite.shift());
+    u.lang = v?.lang || lang; if (v) u.voice = v; u.rate = code === 'en' ? .85 : 1;
+    coach.enonce = u; u.onend = u.onerror = dire; // garder une référence évite que Chrome oublie « onend »
+    synthese.speak(u);
+  };
+  synthese?.cancel(); dire();
+}
+const taire = () => { coach.essai++; synthese?.cancel(); };
+const surCoach = () => route().page === 'coach';
+function phase(p) { coach.phase = p; if (surCoach()) rendre(); }
+function faireParler(texte) {
+  phase('parle');
+  direCoach(texte, () => { phase('repos'); if (coach.libre && lireIa() && surCoach() && coach.tours.length) ecouter(); });
+}
+
+async function ecouter() {
+  if (coach.phase === 'ecoute' || coach.phase === 'reflechit') return;
+  taire();
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { phase('repos'); return toast('Ce navigateur ne donne pas accès au micro. Essaie avec Chrome ou Edge.'); }
+  const prise = coach.prise = { morceaux: [], debut: 0, voix: 0, pic: 0, garder: true };
+  const ctx = prise.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  coach.erreur = ''; coach.phase = 'ecoute'; rendre();
+  try { prise.flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) {
+    ctx.close(); if (coach.prise === prise) { coach.prise = null; coach.erreur = e.name === 'NotAllowedError' ? 'Le micro est bloqué. Autorise-le avec l\'icône à gauche de l\'adresse du site.' : 'Aucun micro trouvé. Branche-en un, puis réessaie.'; phase('repos'); }
+    return;
+  }
+  if (coach.prise !== prise) { prise.flux.getTracks().forEach(t => t.stop()); return ctx.close(); } // annulé pendant l'autorisation
+  ctx.resume?.();
+  const an = ctx.createAnalyser(), pts = new Float32Array(an.fftSize); ctx.createMediaStreamSource(prise.flux).connect(an);
+  const rec = prise.rec = new MediaRecorder(prise.flux);
+  rec.ondataavailable = e => e.data.size && prise.morceaux.push(e.data);
+  rec.onstop = () => finPrise(prise);
+  rec.start(); prise.debut = Date.now(); let silence = Date.now();
+  prise.id = setInterval(() => {
+    an.getFloatTimeDomainData(pts);
+    const niveau = Math.sqrt(pts.reduce((n, x) => n + x * x, 0) / pts.length), t = Date.now(), sec = (t - prise.debut) / 1000;
+    prise.pic = Math.max(prise.pic, niveau);
+    if (niveau > .02) { prise.voix++; silence = t; }
+    const j = $('#co-niveau'), c = $('#co-temps');
+    if (j) j.style.width = Math.min(100, niveau * 500) + '%';
+    if (c) c.textContent = mmss(sec);
+    if (sec >= MAX_PRISE || coach.libre && lireIa() && (prise.voix >= 3 ? t - silence > 2500 : sec > 12)) arreterPrise(true);
+  }, 100);
+}
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function arreterPrise(garder) {
+  const p = coach.prise; if (!p) return;
+  coach.prise = null; p.garder = garder; clearInterval(p.id);
+  if (p.rec?.state === 'recording') p.rec.stop(); else p.ctx.close();
+  if (!p.rec || !garder) phase('repos');
+}
+async function finPrise(p) {
+  clearInterval(p.id); p.flux.getTracks().forEach(t => t.stop()); p.ctx.close();
+  if (coach.prise === p) coach.prise = null; // micro débranché en cours de route
+  if (!p.garder) return;
+  if (p.pic < .008) { coach.erreur = 'Je n\'ai rien entendu. Vérifie que le bon micro est choisi et parle plus près.'; return phase('repos'); }
+  const serie = coach.serie;
+  try { const { blob, sec } = await enWav(new Blob(p.morceaux, { type: p.rec.mimeType })); if (serie !== coach.serie) return; coach.attente = { audio: blob, url: URL.createObjectURL(blob), sec }; }
+  catch { coach.erreur = 'L\'enregistrement est illisible. Réessaie.'; return phase('repos'); }
+  envoyerPrise();
+}
+async function envoyerPrise() {
+  const t = coach.attente; if (!t) return;
+  if (!lireIa()) { coach.tours.push(t); coach.attente = null; return phase('repos'); }
+  coach.erreur = ''; phase('reflechit');
+  try { t.r = await demanderIa(t.audio); } catch (e) {
+    if (coach.attente === t) { coach.erreur = e.message; phase('repos'); }
+    return;
+  }
+  if (coach.attente !== t) return; // nouvelle conversation lancée entre-temps
+  coach.attente = null; delete t.audio; coach.tours.push(t);
+  etat.oral = [...etat.oral, { d: aujourdhui(), m: coach.mode, v: vitesse(t), c: (t.r.voix || t.r.idee).slice(0, 400) }].slice(-60); sauver();
+  if (surCoach()) faireParler(t.r.reponse); else coach.phase = 'repos';
+}
+function nouveauDialogue(mode, sujet) {
+  taire(); arreterPrise(false);
+  [...coach.tours, coach.attente].forEach(t => t && URL.revokeObjectURL(t.url));
+  coach.serie++;
+  Object.assign(coach, { mode, sujet, tours: [], attente: null, erreur: '', phase: 'repos' });
+}
+function quitterCoach() { taire(); arreterPrise(false); if (coach.phase !== 'reflechit') coach.phase = 'repos'; }
+
+const nbMots = t => (t.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || []).length;
+const vitesse = t => t.sec >= 5 ? Math.round(nbMots(t.r.transcription) / t.sec * 60) : 0;
+const TICS = ['euh', 'heu', 'ben', 'bah', 'du coup', 'en fait', 'genre', 'voilà', 'en gros', 'tu vois', 'um', 'uh', 'like', 'you know'];
+const tics = txt => TICS.map(x => [x, (txt.match(new RegExp(`(?<![\\p{L}])${x}(?![\\p{L}])`, 'giu')) || []).length]).filter(([x, n]) => n >= (/^(euh|heu|um|uh)$/.test(x) ? 1 : 2));
+
+function pageCoach() {
+  const ia = lireIa(), m = COACH[coach.mode], p = coach.phase, occupe = p === 'ecoute' || p === 'reflechit';
+  const etats = { repos: coach.tours.length ? 'À toi de répondre.' : 'Écoute la question, puis réponds à voix haute.', ecoute: 'Je t\'écoute.', reflechit: 'Le coach réfléchit à ta réponse.', parle: 'Le coach parle. Clique sur « Répondre » pour le couper.' };
+  const avis = t => { const v = vitesse(t), k = tics(t.r.transcription); return `<details class="avis" id="avis-${coach.tours.indexOf(t)}" open><summary>L'avis du coach</summary><div class="pile" style="gap:10px;padding-top:12px">
+      <p class="petit doux">${mmss(t.sec)} de parole${v ? `, ${v} mots par minute${coach.mode === 'anglais' ? '' : v < 110 ? ', plutôt lent' : v > 180 ? ', plutôt rapide' : ', un bon rythme'}` : ''}${k.length ? `. Mots qui reviennent : ${k.map(([x, n]) => `${x} (${n})`).join(', ')}` : ''}.</p>
+      ${[['idee', 'Tes idées'], ['langue', 'Tes mots'], ['voix', 'Ta voix'], ['accent', 'Ta prononciation']].filter(([c]) => t.r[c]).map(([c, n]) => `<p><b>${n}.</b> ${esc(t.r[c])}</p>`).join('')}
+      ${t.r.mieux ? `<div class="retour ok"><b>Ta phrase, en mieux</b>${esc(t.r.mieux)}</div>` : ''}</div></details>`; };
+  const bulle = (qui, corps) => `<div class="bulle${qui === 'Toi' ? ' moi' : ''}"><span class="petit doux">${qui}</span>${corps}</div>`;
+  const parole = (x, i) => bulle('Coach', `<p>${esc(x)}</p>${occupe ? '' : `<div><button type="button" class="lien" data-act="coach-relire" data-i="${i}">Réécouter le coach</button></div>`}`);
+  return entete('Coach vocal', 'Tu parles, le coach t\'écoute, te répond et te dit comment mieux t\'exprimer.') + `
+    ${ia ? '' : `<form class="carte pile" data-form="cle-ia"><div><h2>Active le dialogue</h2><p class="doux">Il faut une clé Gemini, une seule fois. Sans clé, tu peux déjà t'enregistrer et te réécouter.</p></div>
+      <p>Va sur Google AI Studio, connecte-toi, clique sur « Créer une clé API », puis colle-la ici. Laisse la facturation désactivée pour rester sur l'offre gratuite.</p>
+      <label class="champ">Ta clé Gemini<input type="password" id="cle-ia" autocomplete="off" spellcheck="false" required></label>
+      <div class="ligne"><button class="btn plein" id="cle-ia-ok">Activer le coach</button>${externe('https://aistudio.google.com/apikey', 'Obtenir ma clé')}</div>
+      <p class="petit doux">La clé reste dans ce navigateur, elle n'est ni dans le site ni dans ta sauvegarde. Ne la donne à personne et n'utilise pas un ordinateur partagé. Tes enregistrements partent chez Google, qui peut s'en servir pour améliorer ses produits avec l'offre gratuite : ne dis rien de confidentiel. Google demande d'avoir 18 ans.</p></form>`}
+    <section class="section"><h2>Choisis ton style</h2><div class="modes">${Object.entries(COACH).map(([k, x]) => `<button type="button" class="carte mode" id="mode-${k}" data-act="coach-mode" data-m="${k}" aria-pressed="${k === coach.mode}"><b>${x.n}</b><span class="petit doux">${x.d}</span></button>`).join('')}</div></section>
+    <section class="section"><div class="ligne entre"><h2>La conversation</h2><button type="button" class="btn" data-act="coach-sujet">Changer de sujet</button></div>
+      <div class="carte pile">${parole(coach.sujet, -1)}
+        ${coach.tours.map((t, i) => bulle('Toi', `${t.r ? `<p>${esc(t.r.transcription)}</p>` : `<p class="doux">Prise ${i + 1}, ${mmss(t.sec)}</p>`}<audio controls preload="metadata" src="${t.url}" aria-label="Réécouter ma réponse ${i + 1}"></audio>`) + (t.r ? avis(t) + parole(t.r.reponse, i) : '')).join('')}
+        ${coach.erreur ? `<div class="retour" role="alert"><b>Ça n'a pas marché</b>${esc(coach.erreur)}</div>` : ''}
+        <div class="micro pile"><p id="co-etat" role="status">${etats[p]}${p === 'ecoute' ? ' <span class="pct" id="co-temps">0:00</span>' : ''}</p>${p === 'ecoute' ? '<div class="jauge" aria-hidden="true"><i id="co-niveau" style="width:0"></i></div>' : ''}
+          <div class="ligne">${p === 'ecoute' ? '<button type="button" class="btn plein" id="co-micro" data-act="coach-fini">J\'ai fini</button><button type="button" class="btn" data-act="coach-annuler">Annuler</button>'
+            : p === 'reflechit' ? '<button type="button" class="btn plein" id="co-micro" disabled>Un instant</button>'
+            : `<button type="button" class="btn plein" id="co-micro" data-act="coach-parler">${ia ? 'Répondre au micro' : 'M\'enregistrer'}</button>${coach.attente ? '<button type="button" class="btn" data-act="coach-reessayer">Renvoyer ma réponse</button>' : ''}`}
+          ${ia ? `<label class="coche"><input type="checkbox" id="co-libre" data-libre${coach.libre ? ' checked' : ''}>Mains libres : le micro se rouvre après le coach et s'arrête quand tu te tais</label>` : ''}</div></div></div></section>
+    ${etat.oral.length ? `<section class="section"><h2>Mes derniers conseils</h2><div class="mots">${etat.oral.slice(-5).reverse().map(x => `<div class="rappel"><span>${esc(x.c)}</span><span class="petit doux">${COACH[x.m].n}, ${dateFr(x.d)}${x.v ? `, ${x.v} mots/min` : ''}</span></div>`).join('')}</div></section>` : ''}
+    <section class="carte ligne entre"><div><h2>Sans clé, avec l'application Gemini</h2><p class="doux">Copie la consigne du mode choisi, colle-la dans Gemini, puis lance son mode vocal.</p></div><button type="button" class="btn" data-act="coach-prompt">Copier la consigne</button></section>
+    ${ia ? `<p class="petit doux">Ta voix est envoyée à Google (${esc(ia.m.replace('models/', ''))}). La clé reste dans ce navigateur. <button type="button" class="lien" data-act="coach-oublier">Effacer ma clé</button></p>` : ''}`;
+}
+
 /* Lecteur vidéo : il vit hors de la page, donc il continue quand on change d'onglet. */
 function lire(u, titre) {
   const src = integrer(u);
@@ -2099,6 +2344,15 @@ const ACTIONS = {
     const k = CAS.find(x => x.id === c), e = k.etapes[i];
     copier(promptCorrection({ matiere: MATIERES[k.m].long.toLowerCase(), documents: enTexte(k.enonce), question: e.t, consigne: e.g, corrige: enTexte(e.c), reponse, essai: e.t.startsWith('Essai') }), b);
   },
+  'coach-mode'(b) { const m = b.dataset.m; nouveauDialogue(m, COACH[m].sujets[0]); rendre(); },
+  'coach-sujet'() { const l = COACH[coach.mode].sujets, s = l[(l.indexOf(coach.sujet) + 1) % l.length]; nouveauDialogue(coach.mode, s); faireParler(s); },
+  'coach-parler'() { coach.attente = null; ecouter(); },
+  'coach-fini'() { if (coach.prise?.rec) { coach.phase = 'reflechit'; arreterPrise(true); rendre(); } else arreterPrise(false); },
+  'coach-annuler'() { arreterPrise(false); },
+  'coach-reessayer'() { envoyerPrise(); },
+  'coach-relire'(b) { const i = Number(b.dataset.i); phase('parle'); direCoach(i < 0 ? coach.sujet : coach.tours[i].r.reponse, () => phase('repos')); },
+  'coach-prompt'(b) { copier(consigneCoach(coach.mode, false) + '\n\nCommence par cette question : ' + coach.sujet, b); },
+  'coach-oublier'() { if (!confirm('Effacer la clé Gemini de ce navigateur ?')) return; try { localStorage.removeItem(CLE_IA); } catch { /* rien */ } nouveauDialogue(coach.mode, coach.sujet); rendre(); toast('Clé effacée.'); },
   dire(b) { parler(b.dataset.dire); },
   'examen-suppr'(b) {
     const x = etat.examens.find(y => y.id === b.dataset.id);
@@ -2149,7 +2403,7 @@ const ACTIONS = {
   reinitialiser() {
     if (!confirm('Effacer toute ta progression, tes fiches et tes liens ?\n\nC\'est définitif. Exporte une sauvegarde avant si tu as un doute.')) return;
     etat = etatVide(); ui = uiVide();
-    try { localStorage.removeItem(CLE); } catch { /* rien */ }
+    nouveauDialogue(coach.mode, coach.sujet); try { localStorage.removeItem(CLE); localStorage.removeItem(CLE_IA); } catch { /* rien */ }
     arreterChrono(DUREE); rendre(false); toast('Données effacées.');
   }
 };
@@ -2183,6 +2437,13 @@ const FORMULAIRES = {
     maj();
     $('#res-' + id).scrollIntoView({ block: 'center' }); $('#res-' + id).focus({ preventScroll: true });
     if (!avant && powerbiOuvert()) toast('Excel est validé. Power BI est maintenant ouvert.');
+  },
+  async 'cle-ia'() {
+    const k = $('#cle-ia').value.trim(), b = $('#cle-ia-ok'); if (!k) return;
+    b.disabled = true; b.textContent = 'Je vérifie';
+    try { const m = await choisirModele(k); localStorage.setItem(CLE_IA, JSON.stringify({ k, m })); }
+    catch (e) { b.disabled = false; b.textContent = 'Activer le coach'; return toast(e.message); }
+    nouveauDialogue(coach.mode, coach.sujet); if (surCoach()) rendre(); toast('Le coach est prêt.');
   },
   examen() {
     const n = $('#ex-n').value.trim(), d = $('#ex-d').value, m = $('#ex-m').value;
@@ -2227,6 +2488,7 @@ document.addEventListener('change', e => {
     if (d.coche === 'etapes' || d.coche === 'revues') { if (x.checked) etat.rappels[d.id] = { n: 0, d: aujourdhui() }; else delete etat.rappels[d.id]; }
     maj();
     if (!avant && powerbiOuvert()) toast('Excel est validé. Power BI est maintenant ouvert.');
+  } else if (d.libre !== undefined) { coach.libre = x.checked;
   } else if (d.rythme !== undefined) { etat.rythme = Number(x.value); programmer(); maj();
   } else if (d.ui) {
     ui[d.ui] = x.type === 'checkbox' ? x.checked : x.value;
