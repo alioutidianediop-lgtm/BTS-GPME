@@ -39,6 +39,7 @@ svg { flex: none; }
 .cote nav a { display: block; padding: 9px 12px; border: 1px solid transparent; border-radius: 8px; text-decoration: none; color: var(--texte); font-size: .94rem; line-height: 1.35; }
 .cote nav a:hover { background: var(--fond); }
 .cote nav a[aria-current] { background: var(--fond); border-color: var(--bord); color: var(--accent); font-weight: 600; }
+.cote nav .groupe { margin: 14px 0 2px; padding: 0 12px; font-size: .8rem; color: var(--doux); }
 .cote .mini-chrono { margin-top: auto; padding: 0 8px; }
 main { margin-left: var(--barre); padding: 48px 40px 96px; }
 .page { max-width: 960px; margin: 0 auto; display: grid; gap: 32px; }
@@ -1415,6 +1416,522 @@ const ORAUX = [
 const consigneOral = o => `Contexte : simulation de l'épreuve orale du BTS GPME, ${o.titre}. Joue un membre du jury, courtois mais précis. Pose des questions sur ce que la personne a vraiment fait : ses choix, ses outils, ses chiffres, ses limites. Relève ce qui manque de preuve ou d'exemple.`;
 
 /* =====================================================================
+   1 sexies. PROGRAMME DE DEUXIÈME ANNÉE
+   Textes, exemples et chiffres écrits pour ce site.
+   ===================================================================== */
+const tab6 = (tete, ...lignes) => `<table class="mini"><tr>${tete.split('|').map(x => `<th>${x}</th>`).join('')}</tr>${lignes.map(l => `<tr>${l.split('|').map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+
+MATIERES.sfdp.fiches.push(
+  { id: 'sfdp4', t: 'Fiche 4 : le système d\'information et le PGI', s: 'Information, flux, processus, PGI', c: `
+    <p><b>Une bonne information</b> est exacte, à jour, complète, claire et disponible pour la bonne personne. Elle a aussi un coût : la chercher, la saisir, la protéger.</p>
+    <p><b>Le système d'information</b> réunit des personnes, du matériel, des logiciels, des données et des procédures. Il collecte, stocke, traite et diffuse. L'informatique n'en est qu'une partie.</p>
+    ${tab6('Outil|À quoi il sert', 'QQOQCPC|Faire le tour d\'une situation : qui, quoi, où, quand, comment, pourquoi, combien', 'Tableau d\'analyse des tâches|Voir qui fait quoi et combien de temps, repérer les doublons et la surcharge', 'Diagramme des flux|Voir qui envoie quelle information à qui', 'Schéma événement-résultat|Décrire un processus dans l\'ordre : ce qui déclenche, ce qu\'on fait, ce qui en sort')}
+    <p><b>Lire un schéma événement-résultat.</b> Un ET attend tous les événements. Un OU se contente d'un seul. « Commande reçue ET stock suffisant » déclenche la préparation. Si le stock manque, une autre règle prévient le client.</p>
+    <p><b>Le PGI (ERP)</b> repose sur une base de données unique, avec des modules : ventes, achats, stocks, paie, comptabilité. Une facture validée met à jour le stock et la comptabilité sans nouvelle saisie.</p>
+    ${tab6('Ce qu\'on y gagne|Ce que ça demande', 'Une seule saisie, moins d\'erreurs|Un budget : licence, réglages, formation', 'Des données à jour pour tous|Des habitudes à changer', 'Un historique et des droits d\'accès|Une dépendance au fournisseur et au réseau')}
+    <p><b>Piège.</b> Un PGI ne répare pas un processus mal pensé. On remet d'abord les tâches dans l'ordre, puis on informatise.</p>` },
+  { id: 'sfdp5', t: 'Fiche 5 : bases de données et requêtes', s: 'Tables, clés, SQL', c: `
+    <p>Une table ressemble à une feuille Excel bien tenue. Une colonne est un <b>champ</b>, une ligne est un <b>enregistrement</b>.</p>
+    <p><b>La clé primaire</b> identifie une ligne sans doute possible. <b>La clé étrangère</b> recopie la clé primaire d'une autre table pour les relier.</p>
+    ${tab6('CLIENT|COMMANDE', 'NumClient (clé primaire)|NumCommande (clé primaire)', 'Nom|DateCommande', 'Ville|Montant', '|NumClient (clé étrangère)')}
+    <p>Le client est écrit une seule fois. S'il déménage, on corrige une ligne, pas quarante commandes.</p>
+    <h4>Trois requêtes à savoir lire</h4>
+    <p>Les clients de Lille :<br><code>SELECT Nom, Ville FROM CLIENT WHERE Ville = 'Lille';</code></p>
+    <p>Les commandes de plus de 500 €, avec le nom du client :<br><code>SELECT Nom, Montant FROM CLIENT, COMMANDE WHERE CLIENT.NumClient = COMMANDE.NumClient AND Montant > 500;</code></p>
+    <p>Le total par client :<br><code>SELECT NumClient, SUM(Montant) FROM COMMANDE GROUP BY NumClient;</code></p>
+    <p><b>Pour écrire la tienne,</b> réponds à trois questions. Qu'est-ce que je veux voir ? (SELECT) Dans quelles tables ? (FROM) À quelles conditions ? (WHERE)</p>
+    <p><b>L'erreur classique :</b> oublier la jointure entre deux tables. Chaque client se retrouve alors collé à toutes les commandes, même celles des autres.</p>` },
+  { id: 'sfdp6', t: 'Fiche 6 : classer, nommer, archiver', s: 'Arborescence, durées de conservation, GED', c: `
+    <p><b>Trois âges.</b> Un document est actif tant qu'on s'en sert chaque semaine, semi-actif quand on le consulte de temps en temps, puis archivé ou détruit.</p>
+    <p><b>Nommer.</b> Date à l'envers, type, objet, version : <code>2027-01-15_devis_menuiserie-roy_v2.pdf</code>. Écrite dans cet ordre, la date classe les fichiers toute seule. Pas d'accent, pas d'espace, pas de « final final ».</p>
+    <p><b>Ranger.</b> Trois niveaux de dossiers au maximum, une logique unique, un responsable. Chacun doit retrouver un document en moins d'une minute.</p>
+    ${tab6('Document|Durée minimale', 'Factures, livres et pièces comptables|10 ans', 'Documents fiscaux|6 ans', 'Double des bulletins de paie|5 ans', 'Contrat de travail|5 ans après le départ', 'CV d\'une personne non retenue|2 ans au plus après le dernier contact, sauf accord')}
+    <p>Pour le CV, c'est un <b>maximum</b> : garder des données personnelles trop longtemps est une faute. Les textes changent, vérifie les durées sur entreprendre.service-public.gouv.fr avant de les citer dans un dossier.</p>
+    <p><b>La GED</b> (gestion électronique des documents) numérise, indexe, protège et diffuse. L'index fait la différence : sans mots-clés, un scan reste une photo introuvable.</p>
+    <p><b>À savoir défendre.</b> Moins de papier et de recherches, un accès à distance, une traçabilité. En face : un coût, une formation, et des sauvegardes sérieuses.</p>` },
+  { id: 'sfdp7', t: 'Fiche 7 : résoudre un problème et conduire le changement', s: 'Ishikawa, Pareto, logigramme, résistances', c: `
+    <p><b>La marche à suivre.</b> Décrire le problème avec des faits, chercher les causes, choisir une solution selon des critères, tester, mesurer, généraliser.</p>
+    <p><b>Ishikawa, les 5 M.</b> Matière, Matériel, Méthode, Main-d'œuvre, Milieu. On range les causes possibles par famille. Ce sont des hypothèses : il faut encore les vérifier.</p>
+    <p><b>Pareto.</b> Classe les causes de la plus fréquente à la plus rare, calcule les pourcentages, puis cumule. Tu t'attaques aux premières, celles qui expliquent presque tout.</p>
+    ${tab6('Cause des retards|Nombre|%|% cumulé', 'Dossier incomplet|45|45 %|45 %', 'Attente d\'une signature|30|30 %|75 %', 'Erreur de saisie|15|15 %|90 %', 'Panne|10|10 %|100 %')}
+    <p>Ici, deux causes sur quatre font 75 % des retards.</p>
+    <p><b>Processus ou procédure ?</b> Le processus dit <b>quoi</b> : la suite d'activités qui mène au résultat. La procédure dit <b>comment</b> : qui fait quoi, avec quel document. Le <b>logigramme</b> la dessine : ovale pour le début et la fin, rectangle pour une action, losange pour une question à laquelle on répond par oui ou non.</p>
+    <h4>Faire accepter un changement</h4>
+    <p>On résiste rarement par mauvaise volonté. On a peur de perdre du temps, une compétence ou une place. Quatre réponses : expliquer pourquoi, associer les personnes dès le début, former, commencer par un petit essai visible.</p>
+    <p><b>À l'oral,</b> montre toujours l'avant et l'après avec un chiffre. « Un dossier demandait 12 minutes, il en demande 7. »</p>` },
+  { id: 'sfdp8', t: 'Fiche 8 : planifier avec Gantt et PERT', s: 'Antériorités, chemin critique, marge', c: `
+    <p><b>Avant de dessiner,</b> liste les tâches, estime leur durée, puis note pour chacune celles qui doivent être finies avant elle. Ce sont les antériorités.</p>
+    ${tab6('Tâche|Durée|Après|Début au plus tôt|Fin au plus tôt', 'A. Choisir la salle|2 j|rien|0|2', 'B. Réserver le traiteur|3 j|A|2|5', 'C. Envoyer les invitations|1 j|A|2|3', 'D. Compter les réponses|5 j|C|3|8', 'E. Valider le plan final|1 j|B, D|8|9')}
+    <p>E attend B et D. On garde la fin la plus tardive : 8.</p>
+    <p><b>Le chemin critique</b> est A, C, D, E, soit 9 jours. Un retard sur l'une de ces tâches retarde tout. B finit au jour 5 alors qu'on a besoin d'elle au jour 8 : elle a 3 jours de <b>marge</b>.</p>
+    <p><b>Gantt ou PERT ?</b> Gantt montre le calendrier et l'avancement, c'est l'outil de tous les jours. PERT montre les dépendances et le chemin critique, c'est l'outil pour réfléchir avant.</p>
+    <p><b>Rétroplanning.</b> On part de la date butoir et on remonte. Garde une réserve avant la fin, surtout quand tu dépends de quelqu'un.</p>
+    <p><b>Suivre.</b> Compare chaque semaine le prévu et le réalisé. Un écart appelle une décision : ajouter des moyens, réduire le contenu ou déplacer la date.</p>` },
+  { id: 'sfdp9', t: 'Fiche 9 : organiser un événement', s: 'Du besoin au bilan', c: `
+    <p><b>Interne :</b> séminaire, arrivée d'une équipe, vœux. On cherche la cohésion. <b>Externe :</b> portes ouvertes, salon, lancement. On cherche des contacts et une image.</p>
+    ${tab6('Étape|Ce que tu produis', '1. Cadrer|Objectif mesurable, public, budget, date', '2. Préparer|Plan d\'actions, devis comparés, rétroplanning', '3. Communiquer|Invitations, relances, liste des réponses', '4. Réaliser|Feuille de route de la journée, plan B, accueil', '5. Faire le bilan|Budget réel, satisfaction, contacts obtenus, pistes d\'amélioration')}
+    <p><b>Le budget prévisionnel</b> liste toutes les dépenses, plus une réserve de 5 à 10 %. Exemple : 3 200 € de dépenses pour 80 personnes, soit 40 € par personne. Avec 60 présents, on monte à 53 €. La relance des invités a donc une vraie valeur.</p>
+    <p><b>Mesurer.</b> Taux de présence = présents / inscrits. Coût par contact = dépenses / contacts qualifiés. Compare avec l'objectif de départ, sinon le bilan ne dit rien.</p>
+    <p><b>À vérifier avant :</b> sécurité et capacité du lieu, assurance, accès aux personnes à mobilité réduite, droit à l'image si tu prends des photos.</p>` },
+  { id: 'sfdp10', t: 'Fiche 10 : la veille informationnelle', s: 'Surveiller, trier, partager', c: `
+    <p><b>Une recherche</b> répond à une question une fois. <b>Une veille</b> surveille un sujet dans la durée, pour décider plus tôt.</p>
+    ${tab6('Type de veille|Ce qu\'elle surveille', 'Juridique|Lois, obligations, normes', 'Technologique|Outils, procédés', 'Concurrentielle|Offres et prix des concurrents', 'Commerciale|Clients et fournisseurs', 'Sociétale|Habitudes, attentes')}
+    <p><b>La méthode en cinq temps.</b> Définir le périmètre et les mots-clés. Choisir les sources. Collecter. Trier et vérifier. Synthétiser et diffuser à la bonne personne, au bon moment.</p>
+    <p><b>Pull :</b> tu vas chercher l'information, avec un moteur ou une base. <b>Push :</b> elle vient à toi, par alerte, lettre d'information ou flux RSS.</p>
+    <p><b>Affiner une recherche.</b> Les guillemets cherchent l'expression exacte. Le signe moins exclut un mot. <code>site:cnil.fr</code> limite à un site. <code>filetype:pdf</code> limite au format.</p>
+    <p><b>Vérifier une source.</b> Qui écrit ? Quand ? Dans quel but ? L'information existe-t-elle ailleurs ? Une source primaire est l'origine : une loi, une enquête, un entretien. Une source secondaire la commente.</p>
+    <p><b>Pour ton dossier E51,</b> garde les preuves au fur et à mesure : capture des alertes, articles surlignés, carte mentale, e-mail de diffusion. C'est très long à refaire après coup.</p>` },
+  { id: 'sfdp11', t: 'Fiche 11 : étudier un marché', s: 'Demande, offre, environnement', c: `
+    <p><b>Trois questions.</b> Qui achète, et combien ? Qui vend déjà ? Qu'est-ce qui change autour ?</p>
+    <p><b>La demande.</b> Clients actuels, clients des concurrents, non-consommateurs relatifs (ils pourraient acheter) et absolus (ils n'achèteront pas). Le marché potentiel ajoute les clients des concurrents et les non-consommateurs relatifs à tes clients.</p>
+    <p><b>L'offre.</b> Part de marché en valeur = CA de l'entreprise / CA du marché. Avec 1,2 M€ sur 15 M€, elle est de 8 %. La part de marché relative compare au leader : si le leader fait 3 M€, on obtient 1,2 / 3 = 0,4.</p>
+    <p><b>L'environnement : PESTEL.</b> Politique, économique, socioculturel, technologique, écologique, légal. Pour chaque point, dis si c'est une opportunité ou une menace, et pourquoi. Une liste sans conséquence ne vaut rien.</p>
+    <p><b>Comprendre l'achat : SONCASE.</b> Sécurité, orgueil, nouveauté, confort, argent, sympathie, environnement. Le même vélo électrique se vend à l'un pour l'économie d'essence, à l'autre pour l'écologie.</p>
+    ${tab6('Étude|Elle répond à|Exemple', 'Documentaire|Que sait-on déjà ?|Insee, fédération, presse', 'Qualitative|Pourquoi ?|Entretiens, petit groupe', 'Quantitative|Combien ?|Questionnaire sur un échantillon')}
+    <p><b>Un bon questionnaire</b> est court, neutre et testé. « Êtes-vous satisfait de notre excellent service ? » souffle déjà la réponse.</p>` },
+  { id: 'sfdp12', t: 'Fiche 12 : la stratégie commerciale', s: 'Segmenter, cibler, se positionner, 4 P', c: `
+    <p><b>Dans l'ordre.</b> Segmenter : découper le marché en groupes qui se ressemblent. Cibler : choisir ceux qu'on veut servir. Se positionner : décider de l'image qu'on veut avoir face aux concurrents.</p>
+    <p>Un bon positionnement est clair, crédible, attirant et différent. « La boulangerie ouverte dès 5 h 30 pour les équipes du matin » dit tout en une phrase.</p>
+    ${tab6('Les 4 P|Décisions à prendre', 'Produit|Gamme, qualité, marque, emballage, service', 'Prix|Écrémage, pénétration, alignement', 'Distribution (place)|Intensive, sélective, exclusive ; circuit court ou long', 'Communication (promotion)|Médias, hors médias, digital')}
+    <p><b>Trois stratégies de prix.</b> L'écrémage vise peu de clients avec un prix élevé. La pénétration vise le volume avec un prix bas. L'alignement suit le marché.</p>
+    <p><b>Trois façons de cibler.</b> La même offre pour tous (indifférenciée), une offre par segment (différenciée), un seul segment (concentrée). Pour une petite structure, la dernière est souvent la plus réaliste.</p>
+    <p><b>La cohérence avant tout.</b> Un prix élevé, une distribution en discount et une publicité bon marché se contredisent. En étude de cas, vérifie que les quatre P racontent la même histoire.</p>` },
+  { id: 'sfdp13', t: 'Fiche 13 : fidéliser et mesurer', s: 'Rétention, attrition, NPS, RFM', c: `
+    <p>Garder un client coûte en général moins cher que d'en trouver un nouveau. Encore faut-il mesurer.</p>
+    ${tab6('Indicateur|Calcul|Exemple', 'Taux de rétention|Clients restés / clients au départ|170 / 200 = 85 %', 'Taux d\'attrition|Clients perdus / clients au départ|30 / 200 = 15 %', 'NPS|% de promoteurs - % de détracteurs|50 - 20 = 30', 'Valeur client|Marge par an × durée de la relation|120 € × 4 ans = 480 €', 'ROI d\'une action|(Gain - coût) / coût|(3 000 - 2 000) / 2 000 = 50 %')}
+    <p><b>NPS.</b> « Nous recommanderiez-vous, de 0 à 10 ? » 9 et 10 : promoteurs. 7 et 8 : passifs, on ne les compte pas. De 0 à 6 : détracteurs. Le résultat est un score entre -100 et 100, pas un pourcentage.</p>
+    <p><b>Trier ses clients.</b> 20/80 : une minorité fait souvent l'essentiel du CA. ABC : trois groupes selon leur poids. RFM : récence du dernier achat, fréquence, montant. Un client qui achetait souvent et qui a disparu depuis six mois mérite un appel avant tous les autres.</p>
+    <p><b>Les outils.</b> Carte de fidélité, offre personnalisée, suivi après-vente, contenu utile, parrainage. La remise permanente n'en est pas un : elle attire ceux qui partiront pour moins cher.</p>` },
+  { id: 'sfdp14', t: 'Fiche 14 : la communication globale', s: 'Image, médias, e-réputation, règles', c: `
+    <p><b>Trois niveaux.</b> Institutionnelle : l'entreprise elle-même. Commerciale : ses produits. Interne : son équipe. Les trois doivent dire la même chose.</p>
+    <p><b>Trois objectifs.</b> Faire connaître (cognitif), faire aimer (affectif), faire agir (conatif). Un message en vise un, pas trois.</p>
+    ${tab6('Médias|Hors médias', 'Presse, radio, télévision, cinéma, affichage, internet|Salon, e-mailing, promotion, relations presse, parrainage')}
+    <p><b>L'identité visuelle</b> rassemble logo, couleurs, polices et ton. La charte graphique fixe les règles, pour qu'un devis et un post se reconnaissent d'un coup d'œil.</p>
+    <p><b>L'e-réputation.</b> Réponds à tous les avis, vite et calmement. Remercie, reconnais le problème, propose une suite en privé. N'invente jamais un avis : c'est une pratique commerciale trompeuse.</p>
+    <p><b>Les règles.</b> Mentions légales sur le site. Pour un e-mail à un particulier, accord préalable, sauf client existant et produit proche. Pour un professionnel, une offre en rapport avec son métier. Dans tous les cas, un moyen simple de se désinscrire. Et depuis le 11 août 2026, appeler un particulier pour lui vendre quelque chose demande aussi son accord préalable, sauf si l'appel concerne un contrat en cours.</p>
+    <p><b>Mesurer.</b> Portée, taux d'engagement = interactions / personnes touchées, taux de clic, coût par contact, ventes. Choisis l'indicateur qui correspond à l'objectif de départ.</p>` }
+);
+
+MATIERES.grh.fiches.push(
+  { id: 'grh4', t: 'Fiche 4 : embaucher', s: 'Contrats, formalités, carence', c: `
+    <p>Le CDI est la forme normale. Le CDD et l'intérim exigent un motif : remplacer une personne absente, faire face à un surcroît temporaire, pourvoir un emploi saisonnier.</p>
+    ${tab6('Point|CDD', 'Écrit|Obligatoire, remis au plus tard deux jours ouvrables après l\'embauche', 'Durée|18 mois en général, renouvellements compris. Un accord de branche peut prévoir autre chose', 'Fin|Indemnité de 10 % du brut, sauf exceptions : CDI proposé, saisonnier, rupture anticipée par la personne', 'Rupture anticipée|Accord des deux, faute grave, force majeure, inaptitude ou CDI trouvé ailleurs')}
+    <p><b>Le délai de carence.</b> Pour reprendre un CDD sur le même poste, on attend. Contrat de moins de 14 jours : la moitié de sa durée. À partir de 14 jours : le tiers. Exemple : un CDD de 90 jours impose 30 jours d'ouverture de l'entreprise. Pas de carence si la personne remplacée s'absente de nouveau, ou pour un emploi saisonnier.</p>
+    <h4>Le jour de l'embauche, dans l'ordre</h4>
+    <p>La DPAE à l'Urssaf, au plus tôt huit jours avant et toujours avant la prise de poste. Le contrat signé. L'inscription au registre unique du personnel. La visite d'information et de prévention, dans les trois mois en règle générale. La mutuelle, la remise du matériel, l'accueil.</p>
+    <p><b>Recruter sans faute.</b> Une question doit avoir un lien direct avec l'emploi. Santé, grossesse, religion, projets de famille : interdit. Note tes critères avant de lire les CV, et garde une trace de ta décision.</p>` },
+  { id: 'grh5', t: 'Fiche 5 : calculer un solde de tout compte', s: 'Indemnités, congés, documents', c: `
+    <p>Procède toujours dans le même ordre : salaire dû, heures en plus, congés non pris, préavis non effectué si l'employeur en dispense, indemnité de rupture.</p>
+    <p><b>Le salaire de référence.</b> Compare la moyenne des 12 derniers mois et celle des 3 derniers. Garde la plus favorable. Dans la moyenne sur 3 mois, une prime annuelle compte au prorata.</p>
+    <p><b>L'indemnité légale de licenciement.</b> ¼ de mois par année jusqu'à 10 ans, ⅓ au-delà. Les mois entamés d'une année complète comptent au prorata : 6 ans et 6 mois font 6,5.</p>
+    <p>Exemple : 6,5 ans, salaire de référence de 2 000 €. 6,5 × 2 000 × ¼ = <b>3 250 €</b>.</p>
+    <h4>L'indemnité de congés payés</h4>
+    ${tab6('Méthode|Calcul', 'Dixième|Brut de la période × 1/10, au prorata des jours restants', 'Maintien de salaire|Ce que la personne aurait gagné en travaillant pendant ces jours')}
+    <p>On fait les deux et on paie la plus élevée.</p>
+    <p><b>Fin de CDD.</b> 10 % du brut total pour l'indemnité de fin de contrat, puis les congés sur l'ensemble. Exemple : 6 000 € de brut. Fin de contrat : 600 €. Congés : (6 000 + 600) × 10 % = 660 €.</p>
+    <p><b>Le reçu pour solde de tout compte</b> peut être contesté pendant six mois après la signature. Sans signature, ce délai ne court pas.</p>` },
+  { id: 'grh6', t: 'Fiche 6 : dossier du personnel et organismes', s: 'Pièces, confidentialité, déclarations', c: `
+    <p><b>Un dossier par personne,</b> rangé en rubriques fixes : embauche, contrat et avenants, paie, temps et absences, formation, santé et sécurité (sans information médicale), départ.</p>
+    <p><b>Confidentialité.</b> Accès limité aux personnes qui en ont besoin, armoire fermée ou droits informatiques, durée de conservation fixée. Chaque personne peut demander à voir ses données. Jamais de diagnostic médical dans un dossier : l'employeur ne connaît que l'aptitude.</p>
+    ${tab6('Organisme|Son rôle', 'Urssaf|Reçoit la DPAE et les cotisations sociales', 'CPAM|Indemnités en cas de maladie, reconnaissance de l\'accident du travail', 'Agirc-Arrco|Retraite complémentaire', 'Service de prévention et de santé au travail|Suivi médical et conseils', 'Inspection du travail (DREETS)|Contrôle et conseil', 'France Travail|Offres d\'emploi, allocations chômage')}
+    <p><b>La DSN</b> transmet chaque mois les données de paie en une seule déclaration. Elle remplace la plupart des anciennes.</p>
+    <p><b>Accident du travail.</b> La personne prévient dans la journée ou au plus tard dans les 24 heures. L'employeur déclare dans les 48 heures, hors dimanches et jours fériés, et remet la feuille d'accident. S'il a un doute, il déclare quand même et ajoute des réserves motivées dans les dix jours.</p>
+    <p><b>Affichages et registres.</b> Registre unique du personnel, document unique d'évaluation des risques, horaires, consignes de sécurité, coordonnées de l'inspection du travail.</p>` },
+  { id: 'grh7', t: 'Fiche 7 : congés payés et absences', s: 'Acquisition, fractionnement, maladie', c: `
+    <p><b>Le droit.</b> 2,5 jours ouvrables par mois de travail effectif, soit 30 jours par an : cinq semaines. Une semaine compte 6 jours ouvrables, du lundi au samedi, ou 5 jours ouvrés. Quatre semaines font donc 24 jours ouvrables, ou 20 jours ouvrés. Choisis une unité et n'en change pas.</p>
+    <p><b>La prise.</b> 24 jours ouvrables d'affilée au plus, sauf cas particuliers. Un congé principal d'au moins 12 jours ouvrables continus, entre le 1er mai et le 31 octobre. La cinquième semaine se prend à part.</p>
+    <p><b>Fractionnement.</b> Si une partie du congé principal est prise hors de cette période, la personne gagne 1 jour pour 3 à 5 jours pris en dehors, et 2 jours à partir de 6. Sauf accord différent ou renoncement.</p>
+    ${tab6('Absence|Congés acquis pendant l\'arrêt', 'Maladie non professionnelle|2 jours ouvrables par mois, 24 par an au plus', 'Accident du travail, maladie professionnelle|2,5 jours ouvrables par mois', 'Maternité, paternité, adoption|Comme du travail', 'Congé sans solde|Rien')}
+    <p><b>Attention.</b> La première ligne date de la loi du 22 avril 2024. Beaucoup de cours et de vieux corrigés disent encore que la maladie ordinaire ne donne aucun congé.</p>
+    <p><b>Jours fériés.</b> La loi en compte 11. Seul le 1er mai est obligatoirement chômé. Un jour férié chômé qui tombe pendant les congés n'est pas décompté.</p>
+    <p><b>Organiser.</b> Recueille les souhaits tôt, applique des critères connus de tous (enfants, ancienneté, autre employeur), affiche l'ordre des départs un mois avant.</p>` }
+);
+
+MATIERES.cejm.fiches.push(
+  { id: 'cejm3', t: 'Thème 1 : l\'entreprise dans son environnement', s: 'Marché, contrat, parties prenantes', c: `
+    <p><b>Économie.</b> Le prix naît de la rencontre entre l'offre et la demande. En pratique, peu de marchés sont parfaits : l'information manque, quelques entreprises dominent. Une externalité est un effet sur d'autres que personne ne paie, comme la pollution.</p>
+    <p><b>Droit.</b> Un contrat est valable si le consentement est libre et éclairé, si chacun est capable et si le contenu est licite et certain (article 1128 du Code civil). Trois vices du consentement : l'erreur, le dol (une tromperie), la violence. La sanction est la nullité : on fait comme si le contrat n'avait jamais existé.</p>
+    <p>Les pourparlers sont libres, mais les rompre brutalement et de mauvaise foi peut engager la responsabilité. L'offre ferme engage pendant le délai annoncé.</p>
+    ${tab6('Si le contrat est mal exécuté|Ce que ça donne', 'Exécution forcée|Obliger à faire ce qui est prévu', 'Réduction du prix|Payer moins pour moins', 'Résolution|Mettre fin au contrat', 'Dommages et intérêts|Réparer le préjudice')}
+    <p><b>Management.</b> Les parties prenantes sont celles qui peuvent influencer l'entreprise ou subir ses décisions. Pour chacune, note son attente et son pouvoir. Cyert et March voient l'entreprise comme une coalition d'intérêts : diriger, c'est arbitrer.</p>
+    <p><b>Entreprendre ou manager ?</b> L'un crée et prend le risque, l'autre organise ce qui existe. Dans une PME, c'est souvent la même personne, et c'est là que ça coince.</p>` },
+  { id: 'cejm4', t: 'Thème 2 : la régulation de l\'activité', s: 'Politiques, concurrence, innovation', c: `
+    <p><b>Économie.</b> La croissance se mesure par le PIB en volume. L'État agit par le budget (dépenses, impôts). La Banque centrale européenne agit par la monnaie, avec une inflation cible proche de 2 %.</p>
+    <p><b>Déroule la chaîne en entier.</b> La BCE relève ses taux, le crédit coûte plus cher, une PME reporte l'achat d'une machine, l'activité ralentit, l'inflation baisse. À l'examen, chaque maillon rapporte.</p>
+    <p><b>Droit.</b> Sont interdits : les ententes entre concurrents et l'abus de position dominante. Être dominant est permis, en abuser ne l'est pas.</p>
+    ${tab6('Concurrence déloyale|Exemple', 'Dénigrement|Écrire qu\'un concurrent vend de la camelote', 'Confusion|Copier son enseigne et ses couleurs', 'Parasitisme|Profiter de sa notoriété sans rien dépenser', 'Désorganisation|Détourner son fichier clients')}
+    <p>La victime agit en responsabilité civile (article 1240) : faute, dommage, lien entre les deux.</p>
+    <p><b>Protéger une création.</b> Marque : 10 ans, renouvelable sans limite. Brevet : 20 ans au plus. Les deux se déposent à l'INPI. Droit d'auteur : sans dépôt, dès la création.</p>
+    <p><b>Management.</b> PESTEL pour le macro-environnement. L'innovation est de produit, de procédé, commerciale ou d'organisation. Incrémentale, elle améliore. De rupture, elle change les règles.</p>` },
+  { id: 'cejm5', t: 'Thème 3 : l\'organisation de l\'activité', s: 'Productivité, sociétés, responsabilité', c: `
+    <p><b>Économie.</b> Productivité horaire = production / heures travaillées. Passer de 400 à 460 pièces avec le même nombre d'heures, c'est un gain de 15 %. Reste à savoir qui en profite : clients (prix), salariés (paie), associés (dividendes), entreprise (investissement).</p>
+    ${tab6('Forme|Associés|Responsabilité|À retenir', 'Entreprise individuelle|1|Patrimoine professionnel séparé|Simple à créer, crédit plus difficile', 'EURL, SARL|1, ou 2 à 100|Limitée aux apports|Cadre légal rassurant, gérant', 'SASU, SAS|1, ou 2 et plus|Limitée aux apports|Statuts souples, président', 'SNC|2 et plus|Indéfinie et solidaire|Réservée à ceux qui se font confiance')}
+    <p>Limitée sur le papier : la banque demande souvent une caution personnelle au dirigeant.</p>
+    <p><b>Droit.</b> Responsabilité contractuelle si un contrat relie les deux parties, extracontractuelle sinon. Dans les deux cas, prouve un fait, un dommage et un lien de causalité.</p>
+    <p><b>Les garanties.</b> Conformité : deux ans, pour un consommateur face à un professionnel. Vices cachés : défaut caché, antérieur à la vente et grave, deux ans à partir de sa découverte. Elle vaut aussi entre professionnels.</p>
+    <p><b>Management.</b> Structure simple, fonctionnelle (par métier), divisionnelle (par produit ou zone), matricielle (les deux à la fois). Quand l'entreprise grandit, la structure simple étouffe : tout remonte à la même personne.</p>` },
+  { id: 'cejm6', t: 'Thème 4 : l\'impact du numérique', s: 'Plateformes, données, contrat en ligne', c: `
+    <p><b>Économie.</b> Une plateforme met en relation et prend une commission. Effet de réseau : plus il y a d'utilisateurs, plus le service vaut pour chacun. D'où quelques géants par secteur.</p>
+    ${tab6('Vendre sur une place de marché|', 'Pour|Visibilité, paiement et logistique prêts, nouveaux clients', 'Contre|Commission, prix comparés, règles qui changent, relation client perdue')}
+    <p>Une réponse solide : s'en servir pour se faire connaître, sans y mettre tout son CA, et garder sa propre boutique.</p>
+    <p><b>Droit des données.</b> Une donnée personnelle permet d'identifier quelqu'un, directement ou non. Le RGPD demande un but précis, le strict nécessaire, une durée limitée, de la sécurité, de l'information. Les personnes ont des droits : accès, rectification, effacement, opposition.</p>
+    <p>L'employeur peut contrôler les outils de travail, à trois conditions : but légitime, contrôle proportionné, personnes informées.</p>
+    <p><b>Contrat en ligne.</b> Récapitulatif, possibilité de corriger, puis confirmation : c'est le double clic. Le consommateur a 14 jours pour se rétracter, avec des exceptions comme le sur-mesure ou les produits périssables. L'écrit électronique vaut l'écrit papier si l'auteur est identifié et le contenu intact.</p>
+    <p><b>Management.</b> Le numérique ne remplace pas l'organisation. Télétravail et outils partagés demandent des règles claires, de la formation et un droit à la déconnexion.</p>` },
+  { id: 'cejm7', t: 'Thème 5 : les mutations du travail', s: 'Emploi, clauses, motivation', c: `
+    <p><b>Économie.</b> Les ménages offrent leur travail, les entreprises le demandent. On retient à l'envers une fois sur deux, alors vérifie. Chômage frictionnel (entre deux postes), structurel (compétences inadaptées), conjoncturel (activité en baisse).</p>
+    <p>Un métier est en tension quand l'employeur ne trouve pas. Avant d'augmenter les salaires, regarde aussi les horaires, l'image, le logement et la formation.</p>
+    <p><b>Droit.</b> Trois éléments font un contrat de travail : un travail, une rémunération, un lien de subordination. Le nom donné au contrat ne compte pas, le juge regarde les faits.</p>
+    ${tab6('Clause|Ce qui la rend valable', 'Mobilité|Zone géographique précise, bonne foi', 'Exclusivité|Justifiée et proportionnée', 'Non-concurrence|Intérêt légitime, limite de temps et de lieu, emploi pris en compte, contrepartie financière', 'Dédit-formation|Vraie formation, payée par l\'employeur, montant et durée raisonnables')}
+    <p>Pour la non-concurrence, les conditions s'additionnent. S'il en manque une, la clause est nulle.</p>
+    <p><b>Management.</b> Maslow : les besoins s'empilent. Herzberg : un bon salaire évite le mécontentement, mais ce sont la reconnaissance et l'intérêt du travail qui motivent. Vroom : je m'investis si je pense réussir, être récompensé, et si la récompense compte pour moi. Adams : je compare avec les autres.</p>
+    <p><b>Likert, quatre styles :</b> autoritaire, paternaliste, consultatif, participatif. Aucun n'est bon partout. L'urgence et l'expérience de l'équipe comptent.</p>` },
+  { id: 'cejm8', t: 'Thème 6 : les choix stratégiques', s: 'Diagnostic, stratégies, financement', c: `
+    <p><b>Le diagnostic.</b> Interne : ressources et compétences, donc forces et faiblesses. Externe : PESTEL et les cinq forces de Porter, donc opportunités et menaces. Le SWOT réunit les deux. Il sert à décider, pas à remplir quatre cases.</p>
+    <p><b>Les cinq forces.</b> Concurrents en place, nouveaux entrants, produits de substitution, pouvoir des clients, pouvoir des fournisseurs. Pour chacune : forte ou faible, avec une preuve.</p>
+    ${tab6('Stratégie|Idée|Risque', 'Domination par les coûts|Être le moins cher à produire|Guerre des prix, besoin de volume', 'Différenciation|Une offre que le client accepte de payer plus|Être copié', 'Focalisation|Un seul segment|En dépendre')}
+    <p><b>Ansoff.</b> Mêmes produits, même marché : pénétration. Nouveau marché : extension. Nouveau produit : développement. Les deux : diversification, la plus risquée.</p>
+    <p><b>Grandir.</b> En interne : lentement, avec contrôle. En externe : vite, par rachat, avec un choc des cultures possible. À plusieurs : partenariat, franchise, sous-traitance.</p>
+    <p><b>Financer.</b> Autofinancement : autonomie, mais limité. Emprunt : on garde le pouvoir, on paie des intérêts. Ouverture du capital : pas de remboursement, mais on partage les décisions. Crédit-bail : on loue avec option d'achat, plus cher au total.</p>
+    <p><b>L'effet de levier.</b> S'endetter améliore la rentabilité des associés tant que l'activité rapporte plus que le taux de l'emprunt. Si elle rapporte moins, l'effet se retourne.</p>` }
+);
+
+MATIERES.rcf.fiches.push(
+  { id: 'rcf5', t: 'Fiche 5 : organiser une prospection', s: 'Cible, fichier, script, suivi', c: `
+    <p><b>Prospecter, c'est un entonnoir.</b> Beaucoup de contacts, moins de rendez-vous, quelques ventes. Calcule à l'envers : si 4 % des contacts deviennent clients et qu'il t'en faut 10, prévois 250 contacts.</p>
+    <p><b>Le fichier.</b> Sources : anciens clients, salons, annuaires professionnels, recommandations, site internet. Champs utiles : société, activité, taille, contact, fonction, téléphone, dernier échange, prochaine action. Rien de personnel sans utilité.</p>
+    ${tab6('Moyen|Point fort|Limite', 'Téléphone|Direct, réponse immédiate|Prend du temps, souvent refusé', 'E-mail|Peu cher, mesurable|Vite oublié ou classé en spam', 'Salon|Contacts qualifiés|Coûteux', 'Visite|Très convaincante|Peu de contacts par jour', 'Réseaux sociaux|Ciblage fin|Demande de la régularité')}
+    <p><b>Un appel en cinq temps.</b> Me présenter, dire pourquoi j'appelle, poser deux questions, proposer un rendez-vous avec deux créneaux, confirmer par écrit. Le but est d'obtenir le rendez-vous, pas de vendre au téléphone.</p>
+    <p><b>Suivre.</b> Taux de rendez-vous = rendez-vous / contacts. Taux de transformation = ventes / rendez-vous. Coût par client = dépenses / nouveaux clients. Compare-le à ce qu'un client rapporte.</p>
+    <p><b>Le droit.</b> Appeler ou écrire à un professionnel pour une offre liée à son métier est permis, s'il peut refuser simplement. Pour un particulier, il faut son accord avant, par téléphone comme par e-mail, avec quelques exceptions.</p>` },
+  { id: 'rcf6', t: 'Fiche 6 : traiter une réclamation', s: 'Écouter, réparer, corriger la cause', c: `
+    <p><b>Trois choses à garder en tête.</b> La personne en face veut être écoutée, puis dépannée. Tout ce que tu promets, il faudra le tenir. Un problème qui revient trois fois est un problème d'organisation.</p>
+    <p><b>Le parcours.</b> Accuser réception dans la journée. Vérifier les faits : commande, bon de livraison, photos. Décider : remplacement, avoir, remboursement, geste commercial ou refus expliqué. Répondre avec une date. Enregistrer. Vérifier ensuite que c'est réglé.</p>
+    ${tab6('Évite|Préfère', '« Ce n\'est pas de notre faute. »|« Je comprends que cela vous mette en difficulté. »', '« Vous auriez dû vérifier. »|« Regardons ensemble ce qui s\'est passé. »', '« On va voir. »|« Vous recevrez la pièce jeudi avant midi. »')}
+    <p><b>Livraison abîmée.</b> Le client professionnel note des réserves précises sur le bon de livraison, puis les confirme au transporteur par lettre recommandée dans les trois jours, sans compter les jours fériés. Des réserves vagues comme « sous réserve de déballage » ne valent rien.</p>
+    <p><b>Choisir la réparation.</b> Compare ce qu'elle coûte et ce que vaut le client. Un renvoi express à 40 € se justifie pour quelqu'un qui commande 6 000 € par an.</p>
+    <p><b>Mesurer.</b> Taux de réclamation, délai moyen de réponse, part réglée au premier contact, causes principales. Un tableau croisé dynamique suffit, et il fait une très bonne fiche pour l'E4.</p>` }
+);
+
+MATIERES.cge.fiches.push(
+  { id: 'cge4', t: 'Méthode 4 : l\'essai en 1 h 30, minute par minute', s: 'Analyser, chercher, écrire, relire', c: `
+    ${tab6('Temps|Ce que tu fais', '10 min|Analyser le sujet : mots-clés, définitions, sens de la consigne', '15 min|Chercher les idées et les exemples, en vrac', '10 min|Construire le plan et choisir l\'ordre', '10 min|Introduction au brouillon', '35 min|Rédiger directement au propre', '10 min|Conclusion et relecture')}
+    <p><b>Lis la consigne comme un ordre.</b> « Expliquez » demande des causes. « Discutez » demande de peser le pour et le contre. « En quoi » demande les différentes façons. Reformule ensuite le sujet avec tes mots : si tu n'y arrives pas, tu ne l'as pas compris.</p>
+    <p><b>Trouver des idées.</b> Pars de chaque mot du sujet et note tout ce qu'il t'évoque : films, livres, actualité, vie quotidienne. Trie après, jamais pendant.</p>
+    <p><b>Le corpus aide, il ne suffit pas.</b> L'essai attend aussi <b>tes</b> références : au moins deux ou trois œuvres ou faits que tu maîtrises, vus en cours ou ailleurs. La banque plus bas est là pour ça.</p>
+    <p><b>Le plan d'analyse</b> convient à beaucoup de sujets : ce qu'on constate, pourquoi, avec quelles conséquences ou quelles réponses. Il évite le « oui, non, peut-être » un peu vide.</p>
+    <p><b>Un paragraphe = une idée.</b> L'idée d'abord, l'argument ensuite, l'exemple après, et une phrase qui répond au sujet. Un alinéa au début, une ligne sautée entre les parties.</p>
+    <p><b>La conclusion</b> fait quatre à six lignes : ta réponse, sans idée nouvelle. Pas d'ouverture plutôt qu'une ouverture plaquée.</p>` },
+  { id: 'cge5', t: 'Thème : le vrai et le faux dans l\'art', s: 'Trompe-l\'œil, fiction, image, mise en scène', c: `
+    <p><b>La question centrale.</b> L'art fabrique du faux. Est-ce pour tromper, ou pour montrer autrement ?</p>
+    <p><b>1. L'art qui trompe l'œil.</b> Pline l'Ancien raconte le duel de deux peintres grecs. Zeuxis peint des raisins, des oiseaux viennent les picorer. Parrhasios lui montre un tableau derrière un rideau. Zeuxis veut le tirer : c'est le rideau qui est peint. Le trompe-l'œil fait douter de nos sens, et ce doute fait partie du plaisir.</p>
+    <p><b>2. L'art qui avoue le faux.</b> Magritte peint une pipe et écrit dessous que ce n'en est pas une. Évident : personne ne peut la bourrer. L'image n'est jamais la chose. Au théâtre, tout le monde sait que la mort est jouée, et l'on pleure quand même.</p>
+    <p><b>3. L'art qui dit vrai par le faux.</b> Aragon appelle cela le « mentir-vrai » : le roman invente des vies pour dire quelque chose de juste sur les nôtres. Frida Kahlo peint un corps impossible pour montrer une douleur réelle.</p>
+    <p><b>4. Le faux qui protège, et qui enferme.</b> Dans <i>Good Bye, Lenin!</i>, un fils recrée l'Allemagne de l'Est dans un appartement pour épargner sa mère malade. Il ment par amour. Peu à peu, il fabrique surtout le pays qu'il aurait voulu.</p>
+    <p><b>Des problématiques prêtes à tourner.</b> Faut-il savoir que c'est faux pour en profiter ? Une fiction peut-elle être plus juste qu'un document ? Mentir pour protéger, est-ce encore respecter l'autre ?</p>
+    <p><b>Le piège.</b> Ne dis pas que l'artiste ment. Mentir suppose de vouloir tromper. Un romancier qui écrit « roman » sur la couverture ne trompe personne.</p>` }
+);
+REFERENCES.push(
+  { g: 1, a: 'Louis Aragon', o: 'Le Mentir-vrai, 1964', i: `Le roman invente, et cette invention permet de dire une vérité que le récit exact manquerait.`, p: `Pour défendre l'idée que la fiction éclaire le réel. L'expression résume bien une deuxième partie.` },
+  { g: 1, a: 'Emmanuel Carrère', o: 'L\'Adversaire, 2000', i: `Le récit d'une affaire réelle : un homme se fait passer pour médecin pendant dix-huit ans, puis tue les siens quand tout s'écroule.`, p: `Pour montrer jusqu'où un mensonge oblige à mentir encore, et comment il isole.` },
+  { g: 3, a: 'Wolfgang Becker', o: 'Good Bye, Lenin!, 2003', i: `Un fils cache à sa mère la chute du Mur en recréant l'ancien monde dans son appartement.`, p: `Pour nuancer Kant : le mensonge naît de l'amour, mais il finit par servir aussi celui qui ment.` },
+  { g: 3, a: 'René Magritte', o: 'La Trahison des images, 1929', i: `Une pipe peinte avec la légende « Ceci n'est pas une pipe ». La représentation n'est pas l'objet.`, p: `Pour parler de toutes les images, des publicités aux photos retouchées : elles montrent un choix, pas le réel.` }
+);
+
+GESTION.push(
+  { id: 'cg7', titre: 'Notion 7 : amortir une immobilisation', niveau: 'Répartir le coût d\'une machine dans le temps', yt: 'amortissement+lineaire+prorata+temporis+tableau+exercice+corrige',
+    lecon: `<p>Une machine sert plusieurs années. Son coût se répartit donc sur ces années, au lieu de peser d'un coup sur le résultat.</p>
+      <h4>Exemple</h4><p>Une machine de 24 000 € HT est mise en service le 1er avril N, pour 5 ans. Taux : 1 / 5 = 20 %. Une année pleine : 4 800 €.</p>
+      <p>La première année, on compte à partir de la mise en service : 9 mois de 30 jours, soit 270 jours sur 360. 4 800 × 270 / 360 = <b>3 600 €</b>. Les 1 200 € qui manquent passent à la fin.</p>
+      ${tab6('Année|Annuité|Cumul|Valeur nette', 'N|3 600|3 600|20 400', 'N+1|4 800|8 400|15 600', 'N+2|4 800|13 200|10 800', 'N+3|4 800|18 000|6 000', 'N+4|4 800|22 800|1 200', 'N+5|1 200|24 000|0')}
+      <p><b>À retenir.</b> L'amortissement est une charge sans sortie d'argent. L'argent est sorti le jour de l'achat. C'est la clé pour comprendre la CAF, juste après.</p>
+      <p><b>Le piège.</b> On part de la date de mise en service, pas de la date de la facture.</p>`,
+    exos: [
+      { t: 'n', u: '€', q: `Un véhicule de 18 000 € HT est mis en service le 1er juillet N, pour 4 ans. Calcule l'annuité de N.`, a: 2250, h: `Une année pleine fait 18 000 / 4. Il reste 180 jours sur 360.`, e: `18 000 / 4 = 4 500 €. Puis 4 500 × 180 / 360 = 2 250 €.` },
+      { t: 'n', u: '€', q: `Même véhicule. Quelle est sa valeur nette comptable à la fin de N+1 ?`, a: 11250, h: `Retire du prix d'achat les annuités de N et de N+1.`, e: `18 000 - 2 250 - 4 500 = 11 250 €.` }],
+    excel: { consigne: `Construis le tableau d'amortissement du véhicule. L'annuité de N utilise 180 jours, la dernière année prend le reste.`, lignes: [['Coût HT', 18000, '', ''], ['Durée en années', 4, '', ''], ['Jours en N', 180, '', ''], ['Année', 'Annuité', 'Cumul', 'Valeur nette'], ['N', '', '', ''], ['N+1', '', '', ''], ['N+2', '', '', ''], ['N+3', '', '', ''], ['N+4', '', '', '']], corrige: `B5 : <code>=B1/B2*B3/360</code>. B6 à B8 : <code>=$B$1/$B$2</code>. B9 : <code>=B1-SOMME(B5:B8)</code>. C5 : <code>=SOMME(B$5:B5)</code>, D5 : <code>=$B$1-C5</code>, à recopier. Annuités : 2 250, 4 500, 4 500, 4 500 et 2 250. La valeur nette finit à zéro.` } },
+  { id: 'cg8', titre: 'Notion 8 : le bilan fonctionnel', niveau: 'FRNG, BFR et trésorerie', yt: 'bilan+fonctionnel+frng+bfr+tresorerie+nette+exercice+corrige',
+    lecon: `<p>Le bilan comptable dit ce que l'entreprise possède et doit. Le bilan fonctionnel le range par usage pour répondre à une question : l'activité est-elle bien financée ?</p>
+      <p><b>Deux règles.</b> Les immobilisations se prennent en valeur <b>brute</b>. Les amortissements passent en ressources stables.</p>
+      ${tab6('Emplois|€|Ressources|€', 'Immobilisations brutes|200 000|Capitaux propres|130 000', '||Amortissements|60 000', '||Emprunts|90 000', 'Stocks|40 000|Fournisseurs|35 000', 'Clients|70 000|Dettes fiscales et sociales|10 000', 'Disponibilités|15 000||', '<b>Total</b>|<b>325 000</b>|<b>Total</b>|<b>325 000</b>')}
+      <p><b>FRNG</b> = ressources stables - emplois stables = 280 000 - 200 000 = <b>80 000 €</b>. C'est le matelas.</p>
+      <p><b>BFR</b> = stocks et créances - dettes d'exploitation = 110 000 - 45 000 = <b>65 000 €</b>. C'est l'argent bloqué dans l'activité.</p>
+      <p><b>Trésorerie nette</b> = FRNG - BFR = <b>15 000 €</b>. On vérifie en bas du bilan : disponibilités - découverts = 15 000 €.</p>
+      <p><b>Faire parler.</b> Trésorerie négative ? Soit le matelas est trop mince (investir avec un emprunt plutôt qu'avec la caisse), soit le besoin est trop gros (relancer les clients, réduire les stocks, négocier les délais fournisseurs).</p>`,
+    exos: [
+      { t: 'n', u: '€', q: `Capitaux propres : 90 000 €. Amortissements : 30 000 €. Emprunts : 50 000 €. Immobilisations brutes : 140 000 €. Calcule le FRNG.`, a: 30000, h: `Additionne les trois ressources stables, puis retire les immobilisations brutes.`, e: `(90 000 + 30 000 + 50 000) - 140 000 = 30 000 €.` },
+      { t: 'n', u: '€', q: `FRNG : 48 000 €. BFR : 61 000 €. Calcule la trésorerie nette. Garde le signe.`, a: -13000, h: `FRNG moins BFR.`, e: `48 000 - 61 000 = -13 000 €. L'entreprise vit à découvert.` },
+      { t: 'q', q: `Les clients paient à 60 jours au lieu de 30. Que se passe-t-il ?`, o: ['Le FRNG augmente', 'Le BFR augmente et la trésorerie baisse', 'Le BFR baisse', 'Rien, le CA est le même'], a: 1, e: `Les créances gonflent. L'entreprise attend plus longtemps un argent déjà gagné.` }],
+    excel: { consigne: `Calcule le FRNG, le BFR et la trésorerie des deux années. Pourquoi la trésorerie baisse-t-elle alors que le FRNG monte ?`, lignes: [['', 'N-1', 'N'], ['Ressources stables', 250000, 280000], ['Emplois stables', 190000, 200000], ['Stocks', 35000, 40000], ['Clients', 50000, 70000], ['Fournisseurs', 33000, 35000], ['Dettes fiscales et sociales', 12000, 10000], ['FRNG', '', ''], ['BFR', '', ''], ['Trésorerie nette', '', '']], corrige: `B8 : <code>=B2-B3</code>. B9 : <code>=B4+B5-B6-B7</code>. B10 : <code>=B8-B9</code>. FRNG : 60 000 puis 80 000. BFR : 40 000 puis 65 000. Trésorerie : 20 000 puis 15 000. Le besoin a augmenté de 25 000 €, plus que le matelas (+20 000 €). La cause principale est la hausse des créances clients.` } },
+  { id: 'cg9', titre: 'Notion 9 : CAF et ratios', niveau: 'Ce que l\'activité dégage vraiment', yt: 'capacite+autofinancement+caf+ratios+bts+exercice+corrige',
+    lecon: `<p>La capacité d'autofinancement mesure l'argent que l'activité peut dégager, une fois les charges payées. Elle sert à investir, à rembourser et à rémunérer les associés.</p>
+      <h4>Deux chemins, un seul résultat</h4>
+      ${tab6('À partir du résultat|€|À partir de l\'EBE|€', 'Résultat net|13 500|EBE|30 000', '+ dotations|10 000|- charges financières|-2 000', '||- impôt sur les bénéfices|-4 500', '<b>CAF</b>|<b>23 500</b>|<b>CAF</b>|<b>23 500</b>')}
+      <p>En partant du résultat, on ajoute les charges qui ne sont pas sorties de la caisse (dotations, valeur nette des biens vendus) et on retire les produits non encaissés ou exceptionnels (reprises, prix de cession).</p>
+      <h4>Quatre ratios utiles</h4>
+      ${tab6('Ratio|Calcul|Repère', 'Capacité à rembourser|Dettes financières / CAF|Moins de 3 ou 4 ans', 'Autonomie financière|Capitaux propres / total du passif|Plus de 20 à 25 %', 'Rentabilité financière|Résultat net / capitaux propres|À comparer au secteur', 'Délai clients|Créances TTC / CA TTC × 360|60 jours au plus entre professionnels')}
+      <p><b>Le sens de la limite.</b> Les dettes doivent rester <b>inférieures</b> à 3 ou 4 fois la CAF. L'inverse voudrait dire qu'une entreprise très endettée va bien.</p>
+      <p>Un ratio seul ne dit rien. Compare avec l'an dernier et avec le secteur, puis cherche la cause.</p>`,
+    exos: [
+      { t: 'n', u: '€', q: `Résultat net : 22 000 €. Dotations : 15 000 €. Reprises : 2 000 €. Une machine vendue 5 000 € valait encore 3 000 € en comptabilité. Calcule la CAF.`, a: 33000, h: `Ajoute les dotations et la valeur nette du bien vendu. Retire les reprises et le prix de vente.`, e: `22 000 + 15 000 + 3 000 - 2 000 - 5 000 = 33 000 €.` },
+      { t: 'n', u: 'ans', q: `Dettes financières : 84 000 €. CAF : 24 000 €. En combien d'années l'entreprise peut-elle rembourser ?`, a: 3.5, h: `Divise les dettes par la CAF.`, e: `84 000 / 24 000 = 3,5 ans. C'est encore acceptable, mais un nouvel emprunt se discuterait.` }],
+    excel: { consigne: `Calcule la CAF, la capacité de remboursement et la rentabilité financière. L'entreprise peut-elle emprunter 30 000 € de plus en N ?`, lignes: [['', 'N-1', 'N'], ['Résultat net', 18000, 21000], ['Dotations', 12000, 14000], ['Dettes financières', 90000, 70000], ['Capitaux propres', 120000, 140000], ['CAF', '', ''], ['Capacité de remboursement', '', ''], ['Rentabilité financière', '', '']], corrige: `B6 : <code>=B2+B3</code>. B7 : <code>=B4/B6</code>. B8 : <code>=B2/B5</code>, en pourcentage. CAF : 30 000 puis 35 000. Remboursement : 3 ans puis 2 ans. Rentabilité : 15 % les deux années. Avec 30 000 € de plus, on arrive à 100 000 / 35 000 = 2,9 ans : la demande est défendable.` } },
+  { id: 'cg10', titre: 'Notion 10 : valoriser et suivre les stocks', niveau: 'CUMP, PEPS, rotation', yt: 'valorisation+stocks+cump+peps+fiche+de+stock+exercice+corrige',
+    lecon: `<p>Le même article s'achète à des prix différents. À quel prix sort-il du stock ? Deux méthodes, et chacune donne un résultat différent.</p>
+      <h4>Exemple</h4><p>Stock de départ : 100 unités à 8 €. Achat : 300 unités à 9 €. Sortie : 250 unités.</p>
+      <p><b>CUMP</b>, le coût moyen pondéré. (800 + 2 700) / (100 + 300) = <b>8,75 €</b>. Sortie : 250 × 8,75 = 2 187,50 €. Stock final : 150 × 8,75 = 1 312,50 €.</p>
+      <p><b>PEPS</b>, premier entré, premier sorti. On vide d'abord les 100 à 8 €, puis 150 à 9 € : 800 + 1 350 = <b>2 150 €</b>. Stock final : 150 × 9 = 1 350 €.</p>
+      <p><b>Le contrôle.</b> Sortie + stock final = 3 500 € dans les deux cas. Si tu ne retrouves pas le total, il y a une erreur.</p>
+      <p><b>Le CUMP se calcule</b> après chaque entrée, ou une seule fois en fin de période. Lis bien ce que demande le sujet.</p>
+      <h4>Le stock tourne-t-il ?</h4>
+      <p>Rotation = coût d'achat des marchandises vendues / stock moyen. Durée = stock moyen / coût d'achat × <b>360</b>. Sans le 360, tu obtiens une fraction d'année, pas des jours.</p>
+      <p>Un stock trop gros immobilise de l'argent. Trop petit, il fait perdre des ventes. D'où le stock de sécurité.</p>`,
+    exos: [
+      { t: 'n', u: '€', q: `Stock : 50 unités à 20 €. Achat : 150 unités à 24 €. Calcule le CUMP après l'entrée.`, a: 23, h: `Divise la valeur totale par la quantité totale.`, e: `(1 000 + 3 600) / 200 = 23 €.` },
+      { t: 'n', u: '€', q: `Mêmes données, en PEPS. Quelle est la valeur d'une sortie de 120 unités ?`, a: 2680, h: `Prends d'abord les 50 anciennes, puis 70 nouvelles.`, e: `50 × 20 + 70 × 24 = 1 000 + 1 680 = 2 680 €.` },
+      { t: 'n', u: 'jours', q: `Stock moyen : 30 000 €. Coût d'achat des marchandises vendues : 240 000 €. Quelle est la durée de stockage ?`, a: 45, h: `Stock moyen / coût × 360.`, e: `30 000 / 240 000 × 360 = 45 jours.` }],
+    excel: { consigne: `Complète les valeurs, puis le CUMP de fin de période, la sortie de 260 unités et le stock final.`, lignes: [['Mouvement', 'Quantité', 'Prix', 'Valeur'], ['Stock initial', 80, 12, ''], ['Achat du 5', 200, 13, ''], ['Achat du 18', 120, 14, ''], ['Total des entrées', '', '', ''], ['CUMP', '', '', ''], ['Sortie', 260, '', ''], ['Stock final', '', '', '']], corrige: `D2 : <code>=B2*C2</code>. B5 : <code>=SOMME(B2:B4)</code>, D5 : <code>=SOMME(D2:D4)</code>. C6 : <code>=D5/B5</code>. D7 : <code>=B7*C6</code>. B8 : <code>=B5-B7</code>, D8 : <code>=D5-D7</code>. Valeurs : 960, 2 600 et 1 680, total 5 240 pour 400 unités. CUMP : 13,10 €. Sortie : 3 406 €. Stock final : 140 unités, 1 834 €.` } },
+  { id: 'cg11', titre: 'Notion 11 : les coûts complets', niveau: 'De l\'achat au résultat, étape par étape', yt: 'cout+complet+centres+analyse+unite+oeuvre+exercice+corrige',
+    lecon: `<p>Le coût complet prend toutes les charges. Les directes vont droit au produit : la matière, la main-d'œuvre. Les indirectes, comme le loyer ou l'atelier, passent par des <b>centres d'analyse</b>.</p>
+      <p>Chaque centre a une <b>unité d'œuvre</b> : l'heure machine, le kilo acheté, l'unité vendue. Coût de l'unité d'œuvre = charges du centre / nombre d'unités d'œuvre.</p>
+      <h4>Exemple : 1 000 bougies fabriquées, 800 vendues à 7 €</h4>
+      ${tab6('Étape|Calcul|Montant', 'Coût d\'achat|500 kg de cire à 4 €, plus 500 × 0,40 € d\'approvisionnement|2 200 €, soit 4,40 € le kilo', 'Coût de production|400 kg × 4,40 € + 60 h × 18 € + 60 h machine × 12 €|3 560 €, soit 3,56 € l\'unité', 'Coût de revient|800 × 3,56 € + 800 × 0,60 € de distribution|3 328 €, soit 4,16 € l\'unité', 'Résultat|800 × 7 € - 3 328 €|2 272 €')}
+      <p><b>Le point qui coûte le plus de points.</b> Regarde la quantité à chaque étape : <b>achetée</b>, puis <b>utilisée</b>, puis <b>vendue</b>. Il reste 100 kg de cire et 200 bougies en stock. Elles ne sont pas dans le résultat.</p>
+      <p><b>La limite de la méthode.</b> La répartition des charges indirectes repose sur des choix. Change l'unité d'œuvre et le produit « rentable » n'est plus le même.</p>`,
+    exos: [
+      { t: 'n', u: '€', q: `Un atelier coûte 36 000 € et tourne 4 500 heures machine. Quel est le coût de l'unité d'œuvre ?`, a: 8, h: `Divise les charges par le nombre d'heures.`, e: `36 000 / 4 500 = 8 € par heure machine.` },
+      { t: 'n', u: '€', q: `2 000 articles produits pour 12 000 €. 1 500 sont vendus, avec 1 800 € de distribution. Quel est le coût de revient d'un article vendu ?`, a: 7.2, h: `Prends le coût de production des 1 500 vendus, ajoute la distribution, puis divise par 1 500.`, e: `12 000 / 2 000 = 6 €. 1 500 × 6 + 1 800 = 10 800 €. 10 800 / 1 500 = 7,20 €.` }],
+    excel: { consigne: `Calcule le coût de revient et le résultat de chaque produit. L'atelier coûte 8 € l'heure machine et la distribution 1,50 € par unité vendue. Tout ce qui est produit est vendu.`, lignes: [['', 'Table', 'Banc'], ['Quantité', 200, 300], ['Matière, total', 7000, 4500], ['Main-d\'œuvre, total', 5000, 4800], ['Heures machine', 250, 150], ['Prix de vente', 85, 42], ['Coût de production', '', ''], ['Coût de revient', '', ''], ['Coût de revient unitaire', '', ''], ['Résultat', '', '']], corrige: `B7 : <code>=B3+B4+B5*8</code>. B8 : <code>=B7+B2*1,5</code>. B9 : <code>=B8/B2</code>. B10 : <code>=B2*B6-B8</code>. Table : 14 000, 14 300, 71,50 €, résultat 2 700 €. Banc : 10 500, 10 950, 36,50 €, résultat 1 650 €.` } },
+  { id: 'cg12', titre: 'Notion 12 : prévoir les ventes', niveau: 'Tendance, saisons, élasticité', yt: 'prevision+des+ventes+moindres+carres+coefficient+saisonnier+exercice+corrige',
+    lecon: `<p>Prévoir, c'est prolonger une tendance, puis la corriger avec ce qu'on sait du terrain.</p>
+      <h4>Les moindres carrés : y = ax + b</h4>
+      <p>CA en milliers d'euros sur cinq ans : 100, 112, 118, 130, 140. Les années valent 1 à 5. Moyenne de x : 3. Moyenne de y : 120.</p>
+      ${tab6('x|y|x - 3|y - 120|Produit|(x - 3)²', '1|100|-2|-20|40|4', '2|112|-1|-8|8|1', '3|118|0|-2|0|0', '4|130|1|10|10|1', '5|140|2|20|40|4')}
+      <p>a = 98 / 10 = <b>9,8</b>. b = 120 - 9,8 × 3 = <b>90,6</b>. Pour l'année 6 : 9,8 × 6 + 90,6 = <b>149,4</b>, soit 149 400 €.</p>
+      <p>Dans Excel : <code>=PENTE(y;x)</code>, <code>=ORDONNEE.ORIGINE(y;x)</code> et <code>=COEFFICIENT.CORRELATION(y;x)</code>. Près de 1 ou de -1, la droite colle bien aux points. Près de 0, ne t'en sers pas.</p>
+      <p><b>Les saisons.</b> Coefficient = moyenne du trimestre / moyenne de tous les trimestres. Au-dessus de 1, c'est une haute saison.</p>
+      <h4>L'élasticité-prix</h4>
+      <p>e = variation de la demande en % / variation du prix en %. Un prix qui monte de 5 % et des ventes qui baissent de 8 % donnent -8 / 5 = -1,6.</p>
+      <p>Regarde la valeur sans le signe. <b>Plus de 1</b> : la demande est élastique, une hausse de prix fait perdre du CA. <b>Moins de 1</b> : elle est peu élastique, une hausse fait gagner du CA.</p>
+      <p>Une prévision reste une hypothèse. Un concurrent qui ferme ou un client qui part la rend fausse du jour au lendemain.</p>`,
+    exos: [
+      { t: 'n', u: 'k€', q: `La droite de tendance est y = 4,5x + 60, en milliers d'euros. Quelle est la prévision pour l'année 8 ?`, a: 96, h: `Remplace x par 8.`, e: `4,5 × 8 + 60 = 96, soit 96 000 €.` },
+      { t: 'n', u: '€', q: `CA annuel prévu : 120 000 €. Coefficient du 4e trimestre : 1,3. Quel CA prévois-tu pour ce trimestre ?`, a: 39000, h: `Commence par le trimestre moyen : 120 000 / 4.`, e: `30 000 × 1,3 = 39 000 €.` },
+      { t: 'q', q: `Une hausse de prix de 10 % fait baisser les ventes de 4 %. Que peux-tu dire ?`, o: ['La demande est élastique, le CA baisse', 'La demande est peu élastique, le CA augmente', 'L\'élasticité vaut -2,5', 'Le CA ne change pas'], a: 1, e: `e = -4 / 10 = -0,4. Sans le signe, c'est moins de 1. CA : 1,10 × 0,96 = 1,056, donc +5,6 %.` }],
+    excel: { consigne: `Trouve la pente, l'ordonnée à l'origine, la corrélation, puis la prévision de l'année 7.`, lignes: [['Année', 'CA en k€'], [1, 52], [2, 55], [3, 61], [4, 64], [5, 70], [6, 73], ['Pente', ''], ['Ordonnée', ''], ['Corrélation', ''], ['Prévision année 7', '']], corrige: `B8 : <code>=PENTE(B2:B7;A2:A7)</code>. B9 : <code>=ORDONNEE.ORIGINE(B2:B7;A2:A7)</code>. B10 : <code>=COEFFICIENT.CORRELATION(B2:B7;A2:A7)</code>. B11 : <code>=B8*7+B9</code>. Résultats : 4,37, puis 47,20, puis 0,995, et une prévision de 77,8 k€.` } }
+);
+
+GRAMMAIRE.push(
+  { id: 'gr5', titre: 'Leçon 5 : raconter au passé (past simple)', niveau: 'I worked, I went', lecon: `
+      <p>Pour une action finie, à un moment précis : yesterday, last week, in 2024, two days ago.</p>
+      ${tab6('|Régulier|Irrégulier', 'Affirmation|I work<b>ed</b>|I <b>went</b>', 'Négation|I <b>did not</b> work|I <b>did not</b> go', 'Question|<b>Did</b> you work?|<b>Did</b> you go?')}
+      <p>Avec did, le verbe revient à sa forme simple. « Did you went » est une faute.</p>
+      <p><b>Dix verbes à savoir par cœur.</b> be, was / were. have, had. do, did. go, went. make, made. buy, bought. sell, sold. send, sent. meet, met. write, wrote.</p>
+      <p><b>Parler de son stage.</b> I worked in a small company for six weeks. I answered the phone and I sent quotes.</p>`,
+    exos: [
+      { t: 'q', q: `Complète : « Last week, we ___ a new client. »`, o: ['meet', 'met', 'have met', 'meeted'], a: 1, e: `Last week donne un moment précis : past simple. Meet est irrégulier : <b>met</b>.` },
+      { t: 'q', q: `Quelle question est correcte ?`, o: ['Did you sent the email?', 'You did send the email?', 'Did you send the email?', 'Do you sent the email?'], a: 2, e: `Did porte déjà le passé. Le verbe reste simple : <b>send</b>.` },
+      { t: 't', q: `Écris en anglais : « J'ai travaillé hier. »`, a: ['I worked yesterday', 'Yesterday I worked'], h: `Hier donne une date. Ajoute -ed au verbe, sans have.`, e: `<b>I worked yesterday.</b> Le français dit « j'ai travaillé », l'anglais n'utilise pas have avec yesterday.` }] },
+  { id: 'gr6', titre: 'Leçon 6 : le lien avec maintenant (present perfect)', niveau: 'I have worked, she has sent', lecon: `
+      <p><b>Have ou has + participe passé.</b> On s'en sert quand le passé compte encore maintenant. Le moment exact n'est pas dit.</p>
+      ${tab6('Usage|Exemple', 'Un résultat visible|I <b>have sent</b> the invoice. (Elle est partie, c\'est fait.)', 'Une expérience|She <b>has worked</b> in London.', 'Ça dure encore|We <b>have lived</b> here for two years.')}
+      <p><b>For</b> donne une durée : for three months. <b>Since</b> donne un point de départ : since March.</p>
+      <p><b>Le test.</b> La phrase dit quand ? Past simple : I <b>sent</b> it yesterday. Elle ne le dit pas, et le résultat compte ? Present perfect : I <b>have sent</b> it.</p>
+      <p><b>Le piège du français.</b> « J'habite ici depuis 2020 » se dit <b>I have lived</b> here since 2020, jamais « I live here since 2020 ».</p>`,
+    exos: [
+      { t: 'q', q: `Complète : « They ___ the report yesterday. »`, o: ['have finished', 'finished', 'has finished', 'finish'], a: 1, e: `Yesterday donne la date. Donc past simple : <b>finished</b>.` },
+      { t: 'q', q: `Complète : « She has worked here ___ 2023. »`, o: ['for', 'since', 'during', 'ago'], a: 1, e: `2023 est un point de départ : <b>since</b>. On dirait for three years.` },
+      { t: 't', q: `Écris en anglais : « Nous avons perdu un client. » (le résultat compte maintenant)`, a: ['We have lost a client', 'We have lost a customer'], h: `We have + participe passé de lose.`, e: `<b>We have lost a client.</b> Lose, lost, lost.` }] },
+  { id: 'gr7', titre: 'Leçon 7 : been, gone, just, already, yet', niveau: 'Les petits mots qui changent le sens', lecon: `
+      <p><b>Been ou gone ?</b> He has <b>been</b> to Madrid : il y est allé, il est revenu. He has <b>gone</b> to Madrid : il y est encore.</p>
+      ${tab6('Mot|Sens|Place|Exemple', 'just|vient de|avant le participe|I have <b>just</b> called him.', 'already|déjà|avant le participe|We have <b>already</b> paid.', 'yet|encore, déjà|à la fin, avec une négation ou une question|He hasn\'t answered <b>yet</b>.', 'never|jamais|avant le participe|I have <b>never</b> used it.', 'ever|déjà, dans ta vie|dans une question|Have you <b>ever</b> worked abroad?')}
+      <p>Au téléphone, c'est très utile. « I'm sorry, she has just left. » « Have you received our quote yet? »</p>`,
+    exos: [
+      { t: 'q', q: `« Where is Paul? » « He has ___ to the bank. He'll be back at two. »`, o: ['been', 'gone', 'went', 'go'], a: 1, e: `Il n'est pas revenu : <b>gone</b>.` },
+      { t: 'q', q: `Complète : « The supplier hasn't replied ___. »`, o: ['already', 'just', 'yet', 'never'], a: 2, e: `Phrase négative, à la fin : <b>yet</b>.` },
+      { t: 't', q: `Écris en anglais : « J'ai déjà envoyé la facture. »`, a: ['I have already sent the invoice', 'I already sent the invoice', 'I have already sent the bill'], h: `I have + already + participe passé de send.`, e: `<b>I have already sent the invoice.</b> En anglais américain, on entend aussi « I already sent it ».` }] },
+  { id: 'gr8', titre: 'Leçon 8 : comparer', niveau: 'Cheaper, more expensive, the best', lecon: `
+      ${tab6('Adjectif|Plus... que|Le plus...', 'Court : cheap|cheap<b>er than</b>|<b>the</b> cheap<b>est</b>', 'En -y : easy|eas<b>ier than</b>|<b>the</b> eas<b>iest</b>', 'Long : expensive|<b>more</b> expensive <b>than</b>|<b>the most</b> expensive', 'good|<b>better than</b>|<b>the best</b>', 'bad|<b>worse than</b>|<b>the worst</b>')}
+      <p><b>Aussi... que :</b> as fast as. <b>Moins... que :</b> less expensive than, ou not as expensive as.</p>
+      <p><b>Au travail.</b> Supplier A is cheaper than supplier B, but B is faster. In my opinion, B is the best choice because we need the goods this week.</p>
+      <p><b>Le piège.</b> Jamais « more cheaper ». C'est l'un ou l'autre.</p>`,
+    exos: [
+      { t: 'q', q: `Complète : « This offer is ___ than the first one. »`, o: ['more good', 'gooder', 'better', 'the best'], a: 2, e: `Good est irrégulier : <b>better than</b>.` },
+      { t: 'q', q: `Quelle phrase est correcte ?`, o: ['It is more cheap than the other.', 'It is cheaper than the other.', 'It is more cheaper than the other.', 'It is cheaper that the other.'], a: 1, e: `Adjectif court : -er, puis <b>than</b>. That veut dire « que » dans un autre sens.` },
+      { t: 't', q: `Écris en anglais : « Ce produit est plus cher. »`, a: ['This product is more expensive'], h: `Expensive est long : on met more devant.`, e: `<b>This product is more expensive.</b>` }] },
+  { id: 'gr9', titre: 'Leçon 9 : parler de l\'avenir', niveau: 'Will, going to, présent continu', lecon: `
+      ${tab6('Forme|Quand|Exemple', 'will|Décision immédiate, promesse, prévision|I <b>will</b> send it today.', 'be going to|Intention déjà prise|We <b>are going to</b> launch a campaign.', 'be + -ing|Rendez-vous fixé|I <b>am meeting</b> the manager on Monday.')}
+      <p>Négation de will : <b>will not</b>, ou won\'t. Question : Will you be there?</p>
+      <p><b>Dans un e-mail,</b> will rassure : I will call you back tomorrow. You will receive your order on Friday.</p>
+      <p><b>Le piège.</b> Après when et if, pas de will : I will call you <b>when I arrive</b>, jamais « when I will arrive ».</p>`,
+    exos: [
+      { t: 'q', q: `Le téléphone sonne, tu décides de répondre. Que dis-tu ?`, o: ['I answer.', 'I\'ll get it.', 'I\'m going to get it since Monday.', 'I got it yesterday.'], a: 1, e: `Décision prise à l'instant : <b>will</b>, ici en forme courte.` },
+      { t: 'q', q: `Complète : « I'll call you when I ___ the figures. »`, o: ['will have', 'have', 'am going to have', 'had'], a: 1, e: `Après when, on met le présent : <b>when I have</b>.` },
+      { t: 't', q: `Écris en anglais : « Nous allons lancer une campagne. » (c'est décidé)`, a: ['We are going to launch a campaign'], h: `We are going to + verbe.`, e: `<b>We are going to launch a campaign.</b>` }] },
+  { id: 'lec1', lecture: true, titre: 'Texte 1 : clothes we never wear', niveau: 'Consommation, niveau facile', lecon: `
+      <p><b>D'abord ces mots.</b> clothes : vêtements. to throw away : jeter. cheap : pas cher. second-hand : d'occasion. to repair : réparer. waste : gaspillage, déchets.</p>
+      <div lang="en"><p>Emma buys a lot of clothes. They are cheap, and she can order them on her phone. But she wears many of them only once or twice.</p>
+      <p>Last month, she opened her wardrobe and counted forty T-shirts. She was surprised. She gave fifteen to a charity and sold ten online.</p>
+      <p>Now Emma has a rule. Before she buys something, she waits for one week. She also goes to a second-hand shop near her school. The clothes are older, but the quality is often better. "I buy less," she says, "and I like my clothes more."</p></div>
+      <p><b>La méthode.</b> Lis une fois sans t'arrêter. Relève qui, quoi, quand. Écris une idée par paragraphe, en français. Puis résume en 50 mots en anglais.</p>
+      <p><b>Un résumé possible.</b> <span lang="en">The text is about Emma, who buys too many cheap clothes. She gives some to charity and sells others online. Now she waits one week before buying, and she goes to a second-hand shop. She buys less, but she is happier with her clothes.</span></p>`,
+    exos: [
+      { t: 'q', q: `What did Emma do with fifteen T-shirts?`, o: ['She sold them online.', 'She threw them away.', 'She gave them to a charity.', 'She repaired them.'], a: 2, e: `« She gave fifteen to a charity and sold ten online. »` },
+      { t: 'q', q: `What is her new rule?`, o: ['She never buys clothes.', 'She waits a week before buying.', 'She only buys cheap clothes.', 'She orders on her phone.'], a: 1, e: `« Before she buys something, she waits for one week. »` },
+      { t: 't', q: `Écris en anglais : « Elle achète moins. »`, a: ['She buys less'], h: `Avec she, n'oublie pas le -s.`, e: `<b>She buys less.</b>` }] },
+  { id: 'lec2', lecture: true, titre: 'Texte 2 : a SWOT for a small café', niveau: 'Marketing, niveau moyen', lecon: `
+      <p><b>D'abord ces mots.</b> strength : force. weakness : faiblesse. opportunity : occasion. threat : menace. customer : client. rent : loyer. chain : chaîne de magasins.</p>
+      <div lang="en"><p>Green Corner is a small café in Leeds. It opened three years ago. The coffee is excellent, and most customers come back every week. The team is friendly and knows their names.</p>
+      <p>However, the café has some problems. It is quite small, so there are only twenty seats. The website is old, and customers cannot order online.</p>
+      <p>The area is changing. A new office building has just opened across the street, with three hundred workers. That could bring more customers at lunchtime. But a large coffee chain is going to open next spring, and the rent will increase in June.</p></div>
+      ${tab6('Strengths|Weaknesses|Opportunities|Threats', 'Excellent coffee, loyal customers, friendly team|Only twenty seats, old website, no online orders|New office building, three hundred workers|A large chain, a higher rent')}
+      <p><b>À dire à l'oral.</b> <span lang="en">The main strength is the quality of the coffee. The biggest threat is the new chain. I think Green Corner should offer online orders for the office workers, because it does not have enough seats.</span></p>`,
+    exos: [
+      { t: 'q', q: `Which one is an opportunity?`, o: ['The friendly team', 'The new office building', 'The old website', 'The higher rent'], a: 1, e: `Une opportunité vient de l'extérieur. L'équipe est une force, donc interne.` },
+      { t: 'q', q: `Why are online orders a good idea here?`, o: ['The coffee is bad.', 'The café is small and new workers are nearby.', 'The chain has closed.', 'The rent is low.'], a: 1, e: `Peu de places et beaucoup de nouveaux clients possibles : la commande en ligne répond aux deux.` },
+      { t: 't', q: `Écris en anglais : « La principale menace est la nouvelle chaîne. »`, a: ['The main threat is the new chain', 'The biggest threat is the new chain'], h: `The main + menace + is the new + chaîne.`, e: `<b>The main threat is the new chain.</b>` }] },
+  { id: 'lec3', lecture: true, titre: 'Texte 3 : a social media campaign', niveau: 'Présenter un projet, niveau moyen', lecon: `
+      <p><b>D'abord ces mots.</b> to launch : lancer. target audience : public visé. brand awareness : notoriété. budget : budget. post : publication. followers : abonnés. to reach : toucher.</p>
+      <div lang="en"><p>Hello everyone. Today, I am going to present our social media campaign for Rivo, a brand of reusable water bottles.</p>
+      <p>Our target audience is students aged 18 to 25. They use short videos every day, and they care about the environment. Our main goal is to reach 50,000 people in six weeks.</p>
+      <p>First, we will post three short videos a week. Then, we will organise a photo contest with a prize. Finally, two local influencers will test the bottle.</p>
+      <p>The budget is 1,500 euros. Every Monday, we will check the number of views, comments and clicks. If a video does not work, we will change it. Thank you for listening. Do you have any questions?</p></div>
+      <p><b>Le plan à réutiliser.</b> Hello, today I am going to present... Our target audience is... Our main goal is... First, then, finally... The budget is... Do you have any questions?</p>
+      <p>Prépare ta propre campagne avec ce plan, puis va la présenter au <a href="#coach">coach vocal</a>, en mode anglais.</p>`,
+    exos: [
+      { t: 'q', q: `What is the main goal of the campaign?`, o: ['To sell 50,000 bottles', 'To reach 50,000 people in six weeks', 'To spend 1,500 euros', 'To find two influencers'], a: 1, e: `« Our main goal is to reach 50,000 people in six weeks. » Toucher n'est pas vendre.` },
+      { t: 'q', q: `What will they do if a video does not work?`, o: ['Stop the campaign', 'Ask for more money', 'Change it', 'Post it again'], a: 2, e: `« If a video does not work, we will change it. »` },
+      { t: 't', q: `Écris en anglais : « Avez-vous des questions ? »`, a: ['Do you have any questions', 'Have you got any questions'], h: `Do you have + any + questions.`, e: `<b>Do you have any questions?</b> C'est la phrase qui termine tout bon oral.` }] },
+  { id: 'lec4', lecture: true, titre: 'Phrases à trous, format TOEIC', niveau: 'Plus dur, en contexte professionnel', lecon: `
+      <p>Une phrase, un trou, quatre choix. Au TOEIC, on compte environ trente secondes par question. Ne traduis pas tout. Regarde les mots autour du trou et demande-toi s'il manque un nom, un verbe, un adjectif ou un adverbe.</p>
+      ${tab6('Terminaison|Souvent|Exemple', '-tion, -ment, -ness|un nom|the payment', '-ly|un adverbe|quickly', '-ive, -able, -ful|un adjectif|a careful employee')}
+      <p>Après un article et avant un nom, il faut un adjectif. Après une préposition, le verbe prend -ing : before <b>signing</b>.</p>
+      <p>C'est plus difficile que les leçons. Si tu te trompes, lis l'explication et reviens dans trois jours.</p>`,
+    exos: [
+      { t: 'q', q: `« Please read the contract ___ before you sign it. »`, o: ['care', 'careful', 'carefully', 'carefulness'], a: 2, e: `On dit comment lire : il faut un adverbe, <b>carefully</b>.` },
+      { t: 'q', q: `« We look forward to ___ you at the meeting. »`, o: ['see', 'seeing', 'saw', 'seen'], a: 1, e: `Look forward to est suivi de -ing : <b>seeing</b>. C'est aussi une bonne fin d'e-mail.` },
+      { t: 'q', q: `« The delivery was delayed ___ bad weather. »`, o: ['because', 'although', 'due to', 'despite'], a: 2, e: `Devant un nom seul, <b>due to</b>. Because demande une phrase ou « because of ».` },
+      { t: 'q', q: `« The invoice must ___ within thirty days. »`, o: ['pay', 'be paid', 'paying', 'to pay'], a: 1, e: `La facture ne paie pas, elle est payée : passif, <b>must be paid</b>.` },
+      { t: 'q', q: `« Neither the manager ___ the assistant was available. »`, o: ['or', 'and', 'nor', 'but'], a: 2, e: `Neither va avec <b>nor</b>, comme either va avec or.` },
+      { t: 'q', q: `« Ms Reed is responsible ___ the sales team. »`, o: ['of', 'for', 'to', 'with'], a: 1, e: `Responsible <b>for</b>. Le français « responsable de » tend un piège.` }] }
+);
+
+CAS.push(
+  { id: 'cas-fourn', m: 'rcf', titre: 'Étude de cas : trois offres pour des barquettes', duree: '45 min',
+    enonce: `<p>Le traiteur Table d'Anis remplace ses barquettes en plastique. Il lui faut 2 000 barquettes en carton, livrées sous 15 jours. Tu compares les offres pour la gérante.</p>
+      ${tab6('|Verdino|Cartopack|Feuille & Co', 'Prix unitaire HT|0,90 €|0,84 €|1,00 €', 'Remise|10 %|aucune|10 %', 'Port HT|60 €|90 €|offert', 'Commande minimale|aucune|3 000|1 000', 'Délai|10 jours|21 jours|5 jours', 'Paiement|30 jours|à la commande|45 jours', 'Matière|carton recyclé|carton standard|carton certifié, compostable')}
+      <p>Poids choisis par la gérante : prix 40 %, délai 30 %, qualité environnementale 20 %, paiement 10 %.</p>${FICTIF}`,
+    etapes: [
+      { t: '1. Une offre peut-elle être écartée tout de suite ?', g: 'Compare avec le besoin avant de calculer.', c: `Oui, <b>Cartopack</b>. Le délai de 21 jours dépasse les 15 jours demandés, et la commande minimale est de 3 000 alors qu'il en faut 2 000. Son prix unitaire est le plus bas, mais l'offre ne répond pas au besoin.` },
+      { t: '2. Calcule le coût total HT des deux autres', g: 'Brut, remise, port.', c: `Verdino : 2 000 × 0,90 = 1 800 €, remise 180 €, port 60 €. <b>1 680 € HT.</b><br><br>Feuille & Co : 2 000 × 1,00 = 2 000 €, remise 200 €, port offert. <b>1 800 € HT.</b><br><br>Écart : 120 €, soit 7,1 % de plus.` },
+      { t: '3. Construis la grille pondérée', g: 'Note sur 10. Explique tes notes.', c: `Exemple de notes. Verdino : prix 9, délai 6, environnement 6, paiement 6. Feuille & Co : prix 8, délai 9, environnement 9, paiement 8.<br><br>Verdino : 3,6 + 1,8 + 1,2 + 0,6 = <b>7,2</b>. Feuille & Co : 3,2 + 2,7 + 1,8 + 0,8 = <b>8,5</b>.<br><br>Tes notes peuvent être différentes. Ce qui compte, c'est de les justifier et de calculer juste.` },
+      { t: '4. Négocie avant de signer', g: 'Une demande, une contrepartie, un argument.', c: `« Votre offre nous intéresse. Un concurrent est à 1 680 € pour la même quantité. Si nous nous engageons sur trois commandes dans l'année, pouvez-vous passer la remise à 15 % ? »<br><br>Avec 15 %, la commande tombe à 1 700 €. L'écart avec Verdino n'est plus que de 20 €.` },
+      { t: '5. Rédige l\'e-mail au fournisseur non retenu', g: 'Court, poli, porte ouverte.', c: `<b>Objet :</b> votre offre de barquettes en carton<br><br>Madame, Monsieur,<br><br>Nous vous remercions pour votre offre et pour la rapidité de votre réponse. Après étude, nous avons retenu une proposition dont le délai correspond mieux à notre besoin.<br><br>Nous gardons vos coordonnées et vous consulterons lors d'un prochain achat.<br><br>Cordialement,` }] },
+  { id: 'cas-prosp', m: 'rcf', titre: 'Étude de cas : douze nouveaux contrats', duree: '50 min',
+    enonce: `<p>Clair Ouest nettoie les vitres des bureaux et des commerces. L'équipe veut signer 12 nouveaux contrats au prochain trimestre. Tu prépares la prospection par téléphone.</p>
+      ${tab6('Donnée|Valeur', 'Résultat de l\'an dernier|100 appels, 20 rendez-vous, 5 contrats', 'Durée d\'un appel, saisie comprise|6 minutes', 'Durée d\'un rendez-vous, trajet compris|1 h 30', 'Coût d\'une heure de travail|22 €', 'Frais de déplacement par rendez-vous|8 €', 'Marge moyenne d\'un contrat|650 € par an')}${FICTIF}`,
+    etapes: [
+      { t: '1. Combien d\'appels et de rendez-vous faut-il ?', g: 'Pars de l\'objectif et remonte.', c: `5 contrats pour 100 appels, soit 5 %. 12 / 5 % = <b>240 appels</b>. Un appel sur cinq donne un rendez-vous : 240 × 20 % = <b>48 rendez-vous</b>. Contrôle : 48 × 25 % = 12 contrats.` },
+      { t: '2. Est-ce rentable ?', g: 'Temps, coût total, coût par contrat.', c: `Appels : 240 × 6 min = 24 h. Rendez-vous : 48 × 1,5 = 72 h. Total : 96 h.<br><br>96 × 22 = 2 112 €. Déplacements : 48 × 8 = 384 €. <b>Total : 2 496 €</b>, soit <b>208 € par contrat</b>.<br><br>Un contrat rapporte 650 € par an. L'action est rentable dès la première année.` },
+      { t: '3. Quels champs mets-tu dans le fichier ?', g: 'Utile à la prospection, rien de trop.', c: `Société, activité, adresse, nom et fonction du contact, téléphone professionnel, e-mail professionnel, prestataire actuel, date du dernier échange, résultat, prochaine action, refus d'être contacté.<br><br>Pas d'âge, pas de vie privée. On informe les personnes et on respecte les refus.` },
+      { t: '4. Écris le début de l\'appel', g: 'Présentation, raison, deux questions, rendez-vous.', c: `« Bonjour, ici Camille, de Clair Ouest. Nous entretenons les vitres de plusieurs commerces de votre rue. Vous occupez-vous de l'entretien des locaux ?<br><br>Comment faites-vous aujourd'hui ? À quelle fréquence ?<br><br>Je vous propose de passer dix minutes pour voir la surface et vous donner un prix. Mardi à 10 heures ou jeudi à 14 heures ? »` },
+      { t: '5. Analyse les résultats', g: 'Après trois mois : 230 appels, 38 rendez-vous, 10 contrats.', c: `Taux de rendez-vous : 38 / 230 = <b>16,5 %</b>, contre 20 % prévus. Taux de transformation : 10 / 38 = <b>26,3 %</b>, contre 25 %.<br><br>Une fois en face du client, l'équipe vend bien. Le problème est au téléphone. À revoir : l'accroche, les horaires d'appel, la qualité du fichier. Propose un test sur 30 appels avec une nouvelle accroche avant de tout changer.` }] },
+  { id: 'cas-recla', m: 'rcf', titre: 'Étude de cas : deux lampes cassées', duree: '40 min',
+    enonce: `<p>L'Atelier Nacre vend des lampes à des professionnels. Lundi, l'hôtel des Quais t'écrit :</p>
+      <p>« Nous avons reçu ce matin nos huit lampes. Deux ont le pied cassé. Nous ouvrons samedi. C'est inadmissible, je veux une solution tout de suite. »</p>
+      ${tab6('Donnée|Valeur', 'Prix de vente d\'une lampe|155 € HT', 'Coût d\'achat d\'une lampe|70 € HT', 'Stock disponible|3 lampes', 'Livraison normale|5 jours ouvrés, 12 €', 'Livraison express|24 heures, 35 €', 'CA de l\'hôtel sur douze mois|7 400 € HT', 'Réserves sur le bon de livraison|« 2 lampes sur 8, pied cassé, carton enfoncé »')}${FICTIF}`,
+    etapes: [
+      { t: '1. Analyse la demande', g: 'Le fait, l\'enjeu, l\'émotion.', c: `<b>Le fait :</b> deux lampes sur huit sont cassées, et le bon de livraison le prouve avec des réserves précises. <b>L'enjeu :</b> l'hôtel ouvre samedi, il reste quatre jours pleins. <b>L'émotion :</b> de la colère, donc on commence par l'écoute. Ne discute pas la responsabilité : l'hôtel a acheté chez toi, pas au transporteur.` },
+      { t: '2. Compare les solutions', g: 'Coût pour l\'entreprise, intérêt pour le client.', c: `Livraison normale : 2 × 70 + 12 = 152 €, mais elle arrive lundi, trop tard.<br><br>Livraison express : 2 × 70 + 35 = <b>175 €</b>, elle arrive mardi ou mercredi.<br><br>Avoir : 2 × 155 = 310 €, et l'hôtel n'a toujours pas ses lampes.<br><br>L'express coûte 23 € de plus que l'envoi normal, pour un client à 7 400 €. C'est la bonne décision.` },
+      { t: '3. Rédige la réponse', g: 'Excuse, solution, date, suite.', c: `<b>Objet :</b> vos deux lampes, livraison mercredi avant midi<br><br>Madame, Monsieur,<br><br>Je suis désolé·e pour ces deux lampes cassées, à quelques jours de votre ouverture.<br><br>Deux lampes neuves partent aujourd'hui en express, à nos frais. Vous les recevrez mercredi avant midi. Vous pouvez garder les lampes abîmées jusqu'au passage du transporteur, qui les reprendra sans frais.<br><br>Je vous appelle mercredi après-midi pour vérifier que tout est en ordre. Belle ouverture samedi.` },
+      { t: '4. Que fais-tu avec le transporteur ?', g: 'Preuves et délai.', c: `On rassemble le bon de livraison avec les réserves et les photos du carton. Les réserves doivent être confirmées au transporteur par lettre recommandée dans les <b>trois jours</b> qui suivent la réception, sans compter les jours fériés. On demande ensuite à être indemnisé.` },
+      { t: '5. Évite que ça recommence', g: 'Une mesure, une cause, une action.', c: `Enregistre la réclamation : date, client, produit, cause, coût, délai de réponse. Regarde ensuite les trois derniers mois. Si la casse revient avec le même modèle ou le même transporteur, agis dessus : emballage renforcé, consigne « fragile », autre transporteur.<br><br>Indicateur : casses / colis envoyés, avec un seuil d'alerte à 2 %.` }] },
+  { id: 'cas-stc', m: 'grh', titre: 'Étude de cas : deux départs à calculer', duree: '50 min',
+    enonce: `<p>L'imprimerie Sorel emploie 26 personnes. Hugo part fin février, Lina est partie fin décembre. Tu prépares les calculs avant contrôle par le cabinet comptable. On suppose que la convention collective ne prévoit rien de plus favorable.</p>
+      ${tab6('Hugo, CDI, licenciement économique|', 'Ancienneté au départ|8 ans et 6 mois', 'Moyenne des 12 derniers mois|2 160 € brut', 'Moyenne des 3 derniers mois, heures supplémentaires comprises|2 250 € brut', 'Congés restants|22,5 jours ouvrables, acquis de juin à février sur 19 440 € de brut', 'Salaire mensuel actuel|2 160 € brut, 26 jours ouvrables par mois')}
+      ${tab6('Lina, CDD pour surcroît d\'activité|', 'Contrat|du 1er juillet au 30 décembre, 183 jours', 'Salaire|1 900 € brut par mois, 11 400 € au total', 'Congés|aucun jour pris')}${FICTIF}`,
+    etapes: [
+      { t: '1. Quel est le salaire de référence de Hugo ?', g: 'Compare les deux moyennes.', c: `On garde la plus favorable : <b>2 250 €</b>, la moyenne des trois derniers mois.` },
+      { t: '2. Calcule son indemnité légale de licenciement', g: 'Moins de 10 ans : un seul taux.', c: `8 ans et 6 mois = 8,5 ans. 8,5 × 2 250 × ¼ = <b>4 781,25 €</b>.` },
+      { t: '3. Calcule son indemnité de congés payés', g: 'Les deux méthodes, puis la meilleure.', c: `Dixième : 19 440 × 1/10 = 1 944 €, car il n'a pris aucun des 22,5 jours acquis sur cette période.<br><br>Maintien : 2 160 / 26 × 22,5 = 1 869,23 €.<br><br>On verse <b>1 944 €</b>.` },
+      { t: '4. Calcule ce que Lina touche en plus de son dernier salaire', g: 'Fin de contrat, puis congés sur le tout.', c: `Indemnité de fin de contrat : 11 400 × 10 % = <b>1 140 €</b>.<br><br>Congés : (11 400 + 1 140) × 10 % = <b>1 254 €</b>.<br><br>Total : 2 394 € brut.` },
+      { t: '5. Peut-on reprendre quelqu\'un en CDD sur le poste de Lina ?', g: 'Même poste, même motif de surcroît.', c: `Pas tout de suite. Le contrat a duré 183 jours, donc plus de 14 : la carence est du tiers. 183 / 3 = <b>61 jours</b> d'ouverture de l'entreprise.<br><br>Si le besoin est durable, un CDD n'est plus le bon contrat. Il faut proposer un CDI, à Lina par exemple. Dans ce cas, pas de carence, et l'indemnité de fin de contrat n'est pas due.<br><br>Attention aussi au contexte : après un licenciement économique, l'embauche en CDD pour surcroît d'activité est limitée pendant six mois sur les postes concernés, et Hugo peut demander une priorité de réembauche.` },
+      { t: '6. Liste les documents à remettre', g: 'Trois documents, une déclaration.', c: `Certificat de travail, attestation France Travail, reçu pour solde de tout compte. L'employeur signale aussi la fin de contrat dans la DSN et complète le registre unique du personnel.` }] },
+  { id: 'cas-projet', m: 'sfdp', titre: 'Étude de cas : numériser les dossiers clients', duree: '50 min',
+    enonce: `<p>Le cabinet Ormeau classe encore ses dossiers clients dans des armoires. Le projet démarre le lundi 4 janvier 2027. L'équipe travaille du lundi au vendredi.</p>
+      ${tab6('Tâche|Durée|Après', 'A. Inventorier les dossiers|3 j|rien', 'B. Définir le plan de classement|2 j|A', 'C. Choisir le logiciel|4 j|A', 'D. Paramétrer le logiciel|3 j|B, C', 'E. Former l\'équipe|2 j|D', 'F. Numériser les dossiers|5 j|B', 'G. Faire le bilan|1 j|E, F')}
+      <p>Le cabinet prévoit deux tables. CLIENT : NumClient, Nom, Ville. DOSSIER : NumDossier, Titre, DateCreation, NumClient.</p>${FICTIF}`,
+    etapes: [
+      { t: '1. Calcule les dates au plus tôt', g: 'Un jour après l\'autre, en gardant la fin la plus tardive.', c: `A : 0 à 3. B : 3 à 5. C : 3 à 7. D : 7 à 10, car elle attend C. E : 10 à 12. F : 5 à 10. G : 12 à 13.<br><br>Le projet dure <b>13 jours ouvrés</b>. Départ le lundi 4, fin le <b>mercredi 20 janvier</b> au soir.` },
+      { t: '2. Donne le chemin critique et les marges', g: 'Quelles tâches ne peuvent pas glisser ?', c: `Chemin critique : <b>A, C, D, E, G</b>. 3 + 4 + 3 + 2 + 1 = 13.<br><br>F finit au jour 10 alors que G commence au jour 12 : 2 jours de marge. B peut aussi glisser de 2 jours, mais elle partage cette marge avec F.` },
+      { t: '3. La numérisation prend 8 jours au lieu de 5', g: 'Compare avec la marge.', c: `F finirait au jour 13 au lieu de 10. La marge de 2 jours ne suffit pas : G commence au jour 13 et finit au jour 14. Le projet prend <b>1 jour de retard</b>, fin le jeudi 21 janvier.<br><br>Pour l'éviter : numériser à deux, ou commencer par les dossiers actifs et finir les autres après le bilan.` },
+      { t: '4. Trouve les clés et écris la requête', g: 'Tous les dossiers des clients de Nantes, avec le nom du client.', c: `Clés primaires : NumClient dans CLIENT, NumDossier dans DOSSIER. Clé étrangère : NumClient dans DOSSIER.<br><br><code>SELECT Nom, Titre FROM CLIENT, DOSSIER WHERE CLIENT.NumClient = DOSSIER.NumClient AND Ville = 'Nantes';</code>` },
+      { t: '5. Fixe des règles de nommage et de conservation', g: 'Un modèle de nom, un exemple, deux précautions.', c: `Modèle : date à l'envers, numéro de client, type, version. Exemple : <code>2027-01-15_C0412_contrat_v1.pdf</code>.<br><br>Précautions : droits d'accès selon le poste, sauvegarde testée hors du cabinet, durée de conservation par type de document, puis destruction. Les dossiers contiennent des données personnelles : on inscrit le traitement au registre RGPD.` },
+      { t: '6. Une partie de l\'équipe refuse l\'outil', g: 'Cause probable, puis action.', c: `Écoute d'abord : peur de perdre du temps, de se tromper, ou de voir son travail contrôlé. Ensuite, explique le but avec un chiffre (temps passé à chercher un dossier), associe une personne réticente au plan de classement, forme en petit groupe, et garde les armoires accessibles pendant un mois.` }] }
+);
+
+QUIZ_SFDP.push(
+  { t: 'q', q: `Dans la table COMMANDE, à quoi sert NumClient ?`, o: ['C\'est la clé primaire de la table', 'C\'est une clé étrangère qui relie au client', 'C\'est un champ calculé', 'Il ne sert à rien si on a le nom'], a: 1, e: `Elle reprend la clé primaire de la table CLIENT pour relier les deux tables.` },
+  { t: 'q', q: `Quelle partie de la requête choisit les lignes à garder ?`, o: ['SELECT', 'FROM', 'WHERE', 'GROUP BY'], a: 2, e: `SELECT choisit les colonnes, FROM les tables, WHERE les conditions.` },
+  { t: 'q', q: `Quel nom de fichier est le mieux choisi ?`, o: ['Devis final (2).pdf', '2027-01-15_devis_roy_v2.pdf', '15 janvier devis Roy.pdf', 'devis_DERNIER.pdf'], a: 1, e: `La date à l'envers trie les fichiers, et le type, le client et la version sont lisibles.` },
+  { t: 'q', q: `Une tâche du chemin critique prend deux jours de retard. Que se passe-t-il ?`, o: ['Rien, il y a une marge', 'Le projet finit deux jours plus tard', 'Le projet s\'arrête', 'La tâche suivante est annulée'], a: 1, e: `Sur le chemin critique, la marge est nulle. Il faut rattraper ailleurs ou déplacer la date.` },
+  { t: 'q', q: `Tu reçois chaque matin une alerte e-mail sur un mot-clé. C'est une méthode...`, o: ['pull', 'push', 'qualitative', 'secondaire'], a: 1, e: `L'information vient à toi : push. Si tu vas la chercher, c'est pull.` },
+  { t: 'n', u: '%', q: `CA de l'entreprise : 450 000 €. CA du marché : 9 000 000 €. Quelle est sa part de marché ?`, a: 5, e: `450 000 / 9 000 000 = 5 %.` },
+  { t: 'n', u: 'points', q: `Sur 200 réponses : 110 promoteurs, 50 passifs, 40 détracteurs. Quel est le NPS ?`, a: 35, e: `55 % - 20 % = 35. Les passifs ne comptent pas.` },
+  { t: 'q', q: `Une entreprise lance un produit innovant à prix élevé pour peu de clients. Quelle stratégie ?`, o: ['Pénétration', 'Écrémage', 'Alignement', 'Distribution intensive'], a: 1, e: `L'écrémage vise la partie du marché prête à payer plus.` },
+  { t: 'q', q: `Dans un logigramme, que représente le losange ?`, o: ['Une action', 'Le début', 'Une question avec deux réponses', 'Un document'], a: 2, e: `Oui ou non : chaque réponse ouvre un chemin.` });
+QUIZ_GRH.push(
+  { t: 'q', q: `Quand faut-il faire la DPAE ?`, o: ['Dans le mois après l\'embauche', 'Avant la prise de poste, au plus tôt 8 jours avant', 'À la fin de la période d\'essai', 'Au premier bulletin de paie'], a: 1, e: `Toujours avant. L'oubli peut être vu comme du travail dissimulé.` },
+  { t: 'n', u: 'jours', q: `Un CDD a duré 60 jours. Quel délai de carence pour reprendre un CDD sur le même poste ?`, a: 20, e: `14 jours ou plus : le tiers. 60 / 3 = 20 jours d'ouverture.` },
+  { t: 'n', u: '€', q: `Fin de CDD, 8 000 € de brut total. Quel est le montant de l'indemnité de fin de contrat ?`, a: 800, e: `8 000 × 10 % = 800 €.` },
+  { t: 'n', u: 'jours', q: `Combien de jours ouvrables de congés pour 8 mois de travail effectif ?`, a: 20, e: `8 × 2,5 = 20 jours ouvrables.` },
+  { t: 'q', q: `Un salarié est en arrêt maladie ordinaire pendant deux mois. Quels congés acquiert-il ?`, o: ['Aucun', '2 jours ouvrables par mois', '2,5 jours ouvrables par mois', '1 jour par mois'], a: 1, e: `Depuis la loi d'avril 2024 : 2 jours ouvrables par mois, 24 par an au plus. Pour un accident du travail, c'est 2,5.` },
+  { t: 'q', q: `Quelle question peut-on poser à un entretien ?`, o: ['Voulez-vous des enfants ?', 'Avez-vous des problèmes de santé ?', 'Avez-vous déjà utilisé un PGI ?', 'Quelle est votre religion ?'], a: 2, e: `Elle a un lien direct avec l'emploi. Les trois autres sont interdites.` });
+QUIZ_CEJM.push(
+  { t: 'q', q: `Un vendeur cache exprès un défaut pour vendre plus cher. Quel vice du consentement ?`, o: ['L\'erreur', 'Le dol', 'La violence', 'La lésion'], a: 1, e: `Le dol est une tromperie volontaire. Le contrat peut être annulé.` },
+  { t: 'q', q: `La BCE relève ses taux directeurs. Quel effet attends-tu en premier ?`, o: ['Les banques prêtent plus cher', 'Les impôts baissent', 'Le PIB double', 'Les brevets coûtent moins'], a: 0, e: `Le crédit coûte plus cher, donc l'investissement et la consommation ralentissent.` },
+  { t: 'q', q: `Combien de temps une marque est-elle protégée après son dépôt ?`, o: ['5 ans', '10 ans renouvelables', '20 ans au plus', '70 ans'], a: 1, e: `Dix ans, renouvelables sans limite. Vingt ans, c'est le brevet.` },
+  { t: 'q', q: `Une clause de non-concurrence ne prévoit aucune contrepartie financière. Elle est...`, o: ['valable si elle dure moins d\'un an', 'nulle', 'valable pour les cadres', 'réduite de moitié'], a: 1, e: `Les conditions s'additionnent. S'il en manque une, la clause est nulle.` },
+  { t: 'q', q: `Sur le marché du travail, qui offre du travail ?`, o: ['Les entreprises', 'Les ménages', 'L\'État', 'France Travail'], a: 1, e: `Les ménages offrent leur travail, les entreprises en demandent. Une « offre d'emploi » trompe souvent.` },
+  { t: 'q', q: `Vendre un nouveau produit à une nouvelle clientèle, selon Ansoff, c'est...`, o: ['la pénétration', 'l\'extension', 'le développement de produit', 'la diversification'], a: 3, e: `Tout est nouveau : c'est la voie la plus risquée.` },
+  { t: 'n', u: '%', q: `Un atelier passe de 500 à 560 pièces avec le même nombre d'heures. De combien la productivité horaire augmente-t-elle ?`, a: 12, e: `(560 - 500) / 500 = 12 %.` });
+QUIZ_RCF.push(
+  { t: 'n', u: 'contacts', q: `4 % des contacts deviennent clients. Combien de contacts pour 14 nouveaux clients ?`, a: 350, e: `14 / 4 % = 350.` },
+  { t: 'q', q: `Un client reçoit un colis abîmé. Quelle réserve est utile sur le bon de livraison ?`, o: ['« Sous réserve de déballage »', '« Colis reçu »', '« 2 cartons sur 6 écrasés, contenu cassé »', '« Client mécontent »'], a: 2, e: `Une réserve doit être précise : combien, quoi, quel dégât.` },
+  { t: 'n', u: '€', q: `500 pièces à 2,40 € HT, remise de 5 %, port de 45 €. Quel est le coût total HT ?`, a: 1185, e: `1 200 - 60 + 45 = 1 185 €.` },
+  { t: 'q', q: `Tu veux appeler des particuliers pour leur vendre un abonnement. Que faut-il depuis le 11 août 2026 ?`, o: ['Rien de spécial', 'Leur accord avant l\'appel', 'Un numéro masqué', 'Appeler avant 9 heures'], a: 1, e: `L'accord préalable est devenu la règle, sauf si l'appel concerne un contrat en cours.` });
+QUIZ_CGE.push(
+  { t: 'q', q: `Que manque-t-il à un essai qui n'utilise que les documents du corpus ?`, o: ['Des références personnelles', 'Une ouverture', 'Un sommaire', 'Une troisième partie'], a: 0, e: `L'essai attend aussi ta culture : œuvres, films, faits d'actualité.` },
+  { t: 'q', q: `Qu'est-ce que le « mentir-vrai » d'Aragon ?`, o: ['Un mensonge politique', 'Inventer une fiction pour dire quelque chose de juste', 'Une photo retouchée', 'Un témoignage exact'], a: 1, e: `Le roman invente des vies, et dit pourtant une vérité sur les nôtres.` },
+  { t: 'q', q: `Pourquoi un romancier n'est-il pas un menteur ?`, o: ['Il écrit bien', 'Ses histoires sont vraies', 'Le lecteur sait que c\'est une fiction', 'Il est payé pour'], a: 2, e: `Mentir suppose de vouloir tromper. Ici, un accord existe entre l'auteur et le lecteur.` });
+
+/* ---------------------------- Dossiers d'épreuve ----------------------------
+   Parties et dates du plan donné en classe. Rien de personnel n'est écrit ici. */
+const DOSSIER = [
+  { id: 'dA', t: 'Partie A : contexte, objectifs, moyens, contraintes', d: '2026-11-16', l: [
+    'Le titre du projet, en gras, dans l\'introduction', 'Le contexte en entonnoir, jusqu\'à la problématique', 'Les objectifs, chacun expliqué en une phrase', 'Le tableau des moyens : humains, matériels et immatériels, financiers', 'Le tableau des contraintes : organisation, temps, logistique, droit', 'La note de cadrage en annexe'],
+    a: `La problématique est une question. Elle part d'un problème constaté, avec un fait ou un chiffre : « Comment réduire les erreurs de préparation, alors qu'elles touchent une commande sur vingt ? »` },
+  { id: 'dB', t: 'Partie B : préparation et lancement', d: '2027-01-10', l: [
+    'La réunion de départ : date, participants, ordre du jour', 'L\'invitation, en capture', 'Le compte rendu de réunion', 'Le périmètre de la veille et la liste des mots-clés', 'La méthode de collecte : pull, push, sources', 'Les captures des alertes et des articles surlignés', 'La synthèse par grands thèmes', 'La carte mentale, lisible une fois imprimée', 'L\'e-mail qui diffuse la carte aux participants'],
+    a: `Un compte rendu tient sur une page : présents, décisions, qui fait quoi, pour quand. Écris-le le jour même. Pour la carte mentale, quatre ou cinq branches suffisent, une par grand thème.` },
+  { id: 'dC', t: 'Partie C : organisation du projet', d: '2027-02-07', l: [
+    'Le plan d\'actions, en grandes parties puis en sous-parties', 'Le tableau de répartition des tâches : responsable, dates, durée, statut', 'Le rétroplanning en diagramme de Gantt', 'Le tableau Trello au départ, en capture', 'Une carte Trello détaillée, avec sa date et sa liste de tâches', 'Le tableau Trello à la fin, en capture'],
+    a: `Fais la capture du tableau de départ avant de déplacer la première carte. Beaucoup y pensent trop tard. Les tâches doivent porter le même nom dans le plan, le Gantt et Trello.` },
+  { id: 'dD', t: 'Partie D : exécution du projet', d: '2027-03-14', l: [
+    'Le tableau : action et objectif, logiciel, numéro et titre de l\'annexe', 'Une production terminée pour chaque action', 'La validation par le ou la responsable, avec une trace', 'Un retour des utilisateurs, par exemple un questionnaire', 'L\'analyse des résultats, avec un graphique', 'Les améliorations faites après ce retour', 'La numérotation des annexes, vérifiée dans l\'ordre'],
+    a: `Mesure la situation avant de changer quoi que ce soit : temps, erreurs, délai. Sans l'avant, tu ne pourras pas prouver l'après, et le jury posera la question.` }
+];
+const FICHES_E4 = [
+  { id: 'f1', t: 'Communication orale, fiche 1', i: 'Un appel de relance, un accueil difficile, un entretien avec un fournisseur' },
+  { id: 'f2', t: 'Communication orale, fiche 2', i: 'Une situation vraiment différente : autre interlocuteur, autre objectif' },
+  { id: 'f3', t: 'Communication écrite, fiche 1', i: 'Une réponse à une réclamation, un appel d\'offres' },
+  { id: 'f4', t: 'Communication écrite, fiche 2', i: 'Un publipostage, une newsletter, une notice pour les clients' },
+  { id: 'f5', t: 'Clients et fournisseurs, avec Excel avancé', i: 'Un comparatif pondéré, un suivi des impayés avec SI et RECHERCHEV, un tableau croisé dynamique' },
+  { id: 'f6', t: 'Clients et fournisseurs, avec le PGI', i: 'Du devis à la facture, une commande fournisseur, la mise à jour d\'une fiche client' }
+];
+const ETAPES_E4 = ['Situation choisie', 'Fiche rédigée', 'Preuves en annexe', 'Racontée à voix haute'];
+
+/* =====================================================================
    2. ÉTAT ET SAUVEGARDE
    Un seul objet « etat », enregistré dans localStorage à chaque changement.
    ===================================================================== */
@@ -1437,6 +1954,7 @@ const etatVide = () => ({
   rythme: 6,     // séances de 15 minutes prévues par semaine
   semaine: null, // programme de la semaine : { l: lundi, ids: [] }
   oral: [],      // conseils du coach vocal : { d: date, m: mode, v: mots par minute, c: conseil }
+  erreurs: {},   // questions de quiz ratées, à reposer : { sfdp_3: true }
   exporte: '',   // date de la dernière sauvegarde exportée
   reporte: '',   // rappel de sauvegarde masqué jusqu'au lendemain de cette date
   secours: false // déverrouillage manuel de Power BI
@@ -1486,7 +2004,7 @@ function urlYoutube(txt) {
 function nettoyer(src) {
   const e = etatVide();
   if (!estObjet(src)) return e;
-  for (const k of ['etapes', 'revues', 'checks', 'vocab'])
+  for (const k of ['etapes', 'revues', 'checks', 'vocab', 'erreurs'])
     if (estObjet(src[k])) for (const [c, v] of Object.entries(src[k])) if (v === true) e[k][c] = true;
   if (estObjet(src.exos)) for (const [c, r] of Object.entries(src.exos))
     if (estObjet(r)) e.exos[c] = { v: String(r.v ?? ''), s: ['ok', 'ko', 'vu'].includes(r.s) ? r.s : '' };
@@ -1538,7 +2056,7 @@ let etat = charger();
 try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* signalé au premier changement */ }
 
 /* État d'affichage, volontairement non sauvegardé. */
-const uiVide = () => ({ quiz: {}, form: null, angle: 'tous', theme: 'tous', aRevoir: false, corrige: {}, flash: null, flashTheme: 'tous', flashTout: false, qcm: null });
+const uiVide = () => ({ quiz: {}, form: null, angle: 'tous', theme: 'tous', aRevoir: false, corrige: {}, flash: null, flashTheme: 'tous', flashTout: false, qcm: null, mix: 'tout', tour: 0, cherche: '' });
 let ui = uiVide();
 
 /* =====================================================================
@@ -1711,7 +2229,7 @@ function prochaines() {
   const qz = QUIZ_BTS.find(q => !quizReussi(q, 2 / 3) && MATIERES[q].fiches.every(x => etat.revues[x.id]));
   if (qz) r.push({ t: 'Quiz ' + MATIERES[qz].nom, d: 'Deux tiers de bonnes réponses pour le valider.', h: `bts/${qz}/quiz-${qz}` });
   const gr = GRAMMAIRE.find(e => !etat.etapes[e.id]);
-  if (gr) r.push({ t: 'Anglais, ' + minuscule(gr.titre), d: 'Une règle, trois exercices.', h: 'anglais/grammaire/' + gr.id });
+  if (gr) r.push({ t: 'Anglais, ' + minuscule(gr.titre), d: gr.lecture ? 'Un texte court, puis des questions.' : 'Une règle, trois exercices.', h: 'anglais/grammaire/' + gr.id });
   const reste = VOCAB.length - VOCAB.filter(v => etat.vocab[v.id]).length;
   if (reste) r.push({ t: 'Flashcards d\'anglais', d: reste + (reste > 1 ? ' mots restent à maîtriser.' : ' mot reste à maîtriser.'), h: 'anglais/quiz' });
   const pp = POWERPOINT.find(e => !etat.etapes[e.id]);
@@ -1781,21 +2299,34 @@ function exercice(id, x, n) {
 
 /* Quiz complet, corrigé à la fin. */
 const QUIZ = { excel: EXAMEN_EXCEL, grh: QUIZ_GRH, cge: QUIZ_CGE, cejm: QUIZ_CEJM, sfdp: QUIZ_SFDP, rcf: QUIZ_RCF };
+
+/* Entraînement mélangé : dix questions, les ratées d'abord. Une question réussie sort de la liste des erreurs. */
+const QUESTIONS = [...['cge', 'grh', 'cejm', 'sfdp', 'rcf'].flatMap(m => QUIZ[m].map((q, i) => ({ ...q, cle: m + '_' + i, m }))),
+  ...GESTION.flatMap(e => e.exos.map((q, i) => ({ ...q, cle: 'cap_' + e.id + '_' + i, m: 'cap' })))];
+const FILTRES = { tout: 'Tout mélanger', ...Object.fromEntries(Object.entries(MATIERES).map(([k, m]) => [k, m.nom])), cap: 'Contrôle de gestion' };
+const ratees = () => QUESTIONS.filter(q => etat.erreurs[q.cle]);
+function tirer(m) {
+  const l = melange(QUESTIONS.filter(q => m === 'tout' || q.m === m));
+  QUIZ.mix = melange([...l.filter(q => etat.erreurs[q.cle]).slice(0, 5), ...l.filter(q => !etat.erreurs[q.cle])].slice(0, 10));
+  delete ui.quiz.mix; ui.tour++;
+}
+const noterErreur = (cle, juste) => { if (juste) delete etat.erreurs[cle]; else etat.erreurs[cle] = true; };
+const etiquette = q => q.m ? `<span class="petit doux">${q.m === 'cap' ? 'Gestion' : MATIERES[q.m].nom}. </span>` : '';
 function quizComplet(id, seuil) {
   const qs = QUIZ[id], s = ui.quiz[id] || { r: {}, fini: false }, best = etat.quiz[id];
   const score = s.fini ? qs.filter((q, i) => bonneReponse(q, s.r[i])).length : 0;
   const reussi = score / qs.length >= seuil;
   return `<form class="pile" data-form="quiz" data-id="${id}">
-    ${best ? `<p class="petit doux">Meilleur score : ${best.best} sur ${best.total}</p>` : ''}
+    ${best && id !== 'mix' ? `<p class="petit doux">Meilleur score : ${best.best} sur ${best.total}</p>` : ''}
     ${s.fini ? `<div class="retour${reussi ? ' ok' : ''}" id="res-${id}" tabindex="-1"><b>${score} sur ${qs.length} (${pct(score, qs.length)} %)</b>${reussi ? 'C\'est validé.' : `Il faut ${Math.ceil(seuil * qs.length)} bonnes réponses. Lis les corrections, puis recommence.`}</div>` : ''}
     ${qs.map((q, i) => {
-      const nom = `${id}-q${i}`, rep = s.r[i], juste = s.fini && bonneReponse(q, rep);
+      const nom = `${id}${id === 'mix' ? ui.tour : ''}-q${i}`, rep = s.r[i], juste = s.fini && bonneReponse(q, rep);
       return `<div class="exo">${q.t !== 'q'
-        ? `<label for="${nom}" style="font-weight:550">${i + 1}. ${q.q}</label><input type="text" class="formule" id="${nom}" data-quiz="${id}" data-i="${i}" value="${esc(rep)}" placeholder="${q.t === 'n' ? 'Un nombre (' + q.u + ')' : '=...'}" autocomplete="off" autocapitalize="off" spellcheck="false"${s.fini ? ' disabled' : ''}>`
-        : `<fieldset><legend>${i + 1}. ${q.q}</legend>${choixQcm(q, nom, rep, s.fini, `data-quiz="${id}" data-i="${i}"`)}</fieldset>`}
+        ? `<label for="${nom}" style="font-weight:550">${i + 1}. ${etiquette(q)}${q.q}</label><input type="text" class="formule" id="${nom}" data-quiz="${id}" data-i="${i}" value="${esc(rep)}" placeholder="${q.t === 'n' ? 'Un nombre (' + q.u + ')' : '=...'}" autocomplete="off" autocapitalize="off" spellcheck="false"${s.fini ? ' disabled' : ''}>`
+        : `<fieldset><legend>${i + 1}. ${etiquette(q)}${q.q}</legend>${choixQcm(q, nom, rep, s.fini, `data-quiz="${id}" data-i="${i}"`)}</fieldset>`}
         ${s.fini ? `<div class="retour${juste ? ' ok' : ''}"><b>${juste ? 'Juste' : 'À revoir'}</b>${q.e}</div>` : ''}</div>`;
     }).join('')}
-    <div>${s.fini ? `<button type="button" class="btn plein" data-act="quiz-reset" data-id="${id}">Recommencer</button>` : '<button class="btn plein">Valider mes réponses</button>'}</div>
+    <div>${s.fini ? `<button type="button" class="btn plein" data-act="${id === 'mix' ? 'mix-go' : 'quiz-reset'}" data-id="${id}">${id === 'mix' ? 'Dix autres questions' : 'Recommencer'}</button>` : '<button class="btn plein">Valider mes réponses</button>'}</div>
   </form>`;
 }
 
@@ -1873,6 +2404,7 @@ const sousMenu = (base, items, actif) => `<nav class="sous" aria-label="Sous-sec
 function pageAccueil() {
   const p = progres(), ouvert = powerbiOuvert(), suite = prochaines();
   const stat = (nom, v, detail, h, verrou) => `<a class="carte stat" href="#${h}"><div class="ligne entre"><h3>${nom}</h3>${verrou ? `<span class="pastille">${CADENAS}Verrouillé</span>` : `<span class="pct">${v} %</span>`}</div><div class="pile" style="gap:8px">${jauge(v, nom)}<span class="petit doux">${detail}</span></div></a>`;
+  const nbRatees = ratees().length;
   const s = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
   const dus = aRevoir(), suivis = Object.values(etat.rappels).length;
   const rappels = !suivis ? '' : `<section class="section"><h2>À revoir aujourd'hui</h2>${dus.length ? `<p class="petit doux">Essaie d'abord de t'en souvenir sans relire. Chaque réussite espace le rappel suivant : 3, 7, puis 21 jours.</p><div class="mots">${dus.slice(0, 5).map(x => `<div class="rappel"><a href="#${x.h}">${x.t}</a><div class="ligne"><button class="btn" data-act="rappel" data-id="${x.id}" data-ok="0">À retravailler</button><button class="btn plein" data-act="rappel" data-id="${x.id}" data-ok="1">Je m'en souviens</button></div></div>`).join('')}</div>${dus.length > 5 ? `<p class="petit doux">Encore ${dus.length - 5} après ceux-là.</p>` : ''}` : `<div class="carte"><p class="doux">Rien à revoir aujourd'hui. Ce que tu coches revient ici après 3, 7, puis 21 jours.</p></div>`}</section>`;
@@ -1880,27 +2412,97 @@ function pageAccueil() {
   const planning = prochaine ? `<section class="section"><div class="ligne entre"><h2>Cette semaine</h2><a class="petit" href="#planning">Voir mon planning</a></div><p class="doux">${esc(prochaine.n)} : ${minuscule(compteJours(joursAvant(prochaine.d)))}.</p>${listeSemaine()}</section>`
     : `<section class="carte ligne entre"><div><h2>Fixe tes dates d'examen</h2><p class="doux">Tu verras les jours restants et ton programme de la semaine.</p></div><a class="btn" href="#planning">Créer mon planning</a></section>`;
   const rappelSauvegarde = !sauvegardeDue() ? '' : `<section class="carte ligne entre" id="rappel-sauvegarde"><div><h2>Pense à ta sauvegarde</h2><p class="doux">${etat.exporte ? `La dernière date du ${dateFr(etat.exporte)}.` : 'Tu n\'en as pas encore.'} Si ton navigateur est vidé, tout est perdu.</p></div><div class="ligne"><button class="btn plein" data-act="exporter">Télécharger ma sauvegarde</button><button class="btn" data-act="sauvegarde-tard">Demain</button></div></section>`;
-  return entete('Tableau de bord', 'Quinze minutes par jour suffisent pour avancer. Choisis une étape, lance le minuteur, et arrête-toi quand il sonne.') + `
+  return entete('Aujourd\'hui', 'Une chose à la fois. Lance le minuteur, fais quinze minutes, coche.') + `
+  ${blocEcheances()}
   ${suite.length ? `<section class="carte prochaine" aria-label="Prochaine étape recommandée">
       <div><p class="petit doux">Prochaine étape recommandée</p><h2 style="font-size:1.35rem">${suite[0].t}</h2><p class="doux">${suite[0].d}</p></div>
       <div class="ligne"><a class="btn plein" href="#${suite[0].h}">Commencer</a>${suite.slice(1, 3).map(x => `<a class="btn" href="#${x.h}">${x.t}</a>`).join('')}</div>
     </section>` : `<section class="carte prochaine"><h2>Tout est coché</h2><p class="doux">Entretiens tes acquis avec le quiz d'anglais et tes discussions Gemini.</p></section>`}
   ${rappelSauvegarde}
-  ${planning}
   ${rappels}
+  ${planning}
+  <section class="carte ligne entre"><div><h2>Dix questions pour te tester</h2><p class="doux">${nbRatees ? `${nbRatees} question${nbRatees > 1 ? 's ratées' : ' ratée'} à reprendre. Elles reviennent en premier.` : 'Toutes matières mélangées, avec la correction.'}</p></div><a class="btn plein" href="#pratique">M\'entraîner</a></section>
+  <section class="section"><h2>Ma routine 15 minutes du jour</h2><div class="duo">
+    <div class="carte chrono"><span class="petit doux">Minuteur</span><output data-chrono aria-live="off">15:00</output>
+      <div class="ligne" style="justify-content:center"><button class="btn plein" data-act="chrono-go" id="chrono-go">Démarrer</button><button class="btn" data-act="chrono-reset" id="chrono-reset">Réinitialiser</button></div></div>
+    <div class="carte lecon"><h3>Comment l'utiliser</h3><p><b>3 minutes.</b> Rappelle-toi de la veille, sans regarder tes notes.</p><p><b>10 minutes.</b> Une seule leçon, une seule fiche ou dix flashcards.</p><p><b>2 minutes.</b> Dis à voix haute ce que tu as retenu, puis coche.</p></div>
+  </div></section>
   <section class="section"><h2>Ma progression</h2><div class="grille">
     ${stat('Parcours Excel', p.excel, `${s(nbFaites(EXCEL), 'étape')} sur 4, examen ${examenReussi() ? 'réussi' : 'à passer'}`, 'cap/excel')}
     ${stat('Parcours Power BI', p.powerbi, ouvert ? `${s(nbFaites(POWERBI), 'étape')} sur 3` : 'S\'ouvre quand Excel est validé', 'cap/powerbi', !ouvert)}
     ${stat('Module PowerPoint', p.ppt, `${s(nbFaites(POWERPOINT), 'étape')} sur 3`, 'cap/powerpoint')}
     ${stat('Notions de gestion', p.notions, `${s(nbFaites(GESTION), 'notion')} sur ${GESTION.length}`, 'cap/notions')}
     ${stat('BTS GPME et CGE', p.bts, 'Fiches, quiz, études de cas et sujets', 'bts/cge')}
-    ${stat('Anglais A1', p.anglais, `${s(p.mots, 'mot')} sur ${VOCAB.length}, ${s(nbFaites(GRAMMAIRE), 'leçon')} sur ${GRAMMAIRE.length}`, 'anglais/vocabulaire')}
-  </div></section>
-  <section class="section"><h2>Ma routine 15 minutes du jour</h2><div class="duo">
-    <div class="carte chrono"><span class="petit doux">Minuteur</span><output data-chrono aria-live="off">15:00</output>
-      <div class="ligne" style="justify-content:center"><button class="btn plein" data-act="chrono-go" id="chrono-go">Démarrer</button><button class="btn" data-act="chrono-reset" id="chrono-reset">Réinitialiser</button></div></div>
-    <div class="carte lecon"><h3>Comment l'utiliser</h3><p><b>3 minutes.</b> Rappelle-toi de la veille, sans regarder tes notes.</p><p><b>10 minutes.</b> Une seule leçon, une seule fiche ou dix flashcards.</p><p><b>2 minutes.</b> Dis à voix haute ce que tu as retenu, puis coche.</p></div>
-  </div></section>
+    ${stat('Anglais', p.anglais, `${s(p.mots, 'mot')} sur ${VOCAB.length}, ${s(nbFaites(GRAMMAIRE), 'leçon')} sur ${GRAMMAIRE.length}`, 'anglais/vocabulaire')}
+  </div></section>`;
+}
+
+/* ---------- Dossiers E51 et E4 ---------- */
+const faitsDossier = p => p.l.filter((_, i) => etat.checks[p.id + '_' + i]).length;
+function blocEcheances() {
+  const p = DOSSIER.find(x => faitsDossier(x) < x.l.length);
+  if (!p) return '';
+  const j = joursAvant(p.d), n = faitsDossier(p);
+  return `<section class="carte ligne entre"><div><p class="petit doux">Dossier E51, ${j < 0 ? 'date passée' : minuscule(compteJours(j))}</p><h2>${p.t}</h2><p class="doux">${n} point${n > 1 ? 's' : ''} sur ${p.l.length}. ${j < 0 ? 'Coche ce que tu as rendu, la partie suivante s\'affichera.' : `À rendre avant le ${dateFr(p.d)}.`}</p></div><a class="btn" href="#dossier/e51/${p.id}">Voir la liste</a></section>`;
+}
+const casTexte = (k, label, aide, l = 3) => `<label class="champ" for="r-${k}">${label}<textarea id="r-${k}" data-cas="${k}" rows="${l}" placeholder="${aide}">${esc(etat.cas[k])}</textarea></label>`;
+const casCoche = (k, i, texte) => `<label class="coche"><input type="checkbox" id="k-${k}-${i}" data-coche="checks" data-id="${k}_${i}"${etat.checks[k + '_' + i] ? ' checked' : ''}><span>${texte}</span></label>`;
+function pageDossier(sous) {
+  const tete = entete('Mes dossiers', 'Ce qu\'il faut rendre, dans l\'ordre. Ce que tu écris ici reste dans ton navigateur, rien n\'est envoyé.') + sousMenu('dossier', [['e51', 'E51, mon projet'], ['e4', 'E4, mes six fiches']], sous);
+  if (sous === 'e4') {
+    const n = f => ETAPES_E4.filter((_, i) => etat.checks[f.id + '_' + i]).length;
+    return tete + `<p class="doux">Six fiches au minimum. L'une d'elles doit porter sur l'administration des ventes : devis, commandes, facturation, relances. Cette fiche-là demande aussi un PowerPoint et un publipostage. Fais-toi confirmer la forme exacte en classe.</p>
+      ${jauge(pct(FICHES_E4.reduce((t, f) => t + n(f), 0), FICHES_E4.length * ETAPES_E4.length), 'Avancement des fiches E4')}
+      <div class="pile" style="gap:12px">${FICHES_E4.map(f => `<details class="bloc" id="${f.id}"><summary><div class="tt"><h3>${f.t}</h3><small>${etat.cas['e4_' + f.id] ? esc(etat.cas['e4_' + f.id].slice(0, 90)) : f.i}</small></div><span class="pastille${n(f) === 4 ? ' ok' : ''}">${n(f)} sur 4</span></summary>
+        <div class="corps"><p class="lecon"><b>Des idées.</b> ${f.i}. Prends une situation que tu as vraiment vécue ou observée.</p>${casTexte('e4_' + f.id, 'Ma situation', 'Où, quand, avec qui, quel problème, ce que j\'ai fait, le résultat', 5)}
+          <div class="pile" style="gap:10px">${ETAPES_E4.map((x, i) => casCoche(f.id, i, x)).join('')}${casCoche(f.id, 'adv', 'C\'est ma fiche administration des ventes')}</div></div></details>`).join('')}</div>
+      <section class="carte ligne entre"><div><h2>Raconte une fiche à l'oral</h2><p class="doux">Le plan de deux minutes et les questions du jury sont prêts.</p></div><a class="btn" href="#bts/oraux/orl1">Préparer l'oral E4</a></section>`;
+  }
+  const p1 = DOSSIER.find(p => faitsDossier(p) < p.l.length);
+  return tete + `<section class="carte pile"><h2>Mon projet en trois lignes</h2>${casTexte('e51_titre', 'Titre', 'Un verbe et un résultat', 1)}${casTexte('e51_pb', 'Problématique', 'Comment... alors que... ?', 2)}${casTexte('e51_avant', 'La situation avant, avec un chiffre', 'Temps passé, erreurs, délai, coût', 2)}</section>
+    <p class="doux">Les dates et le plan viennent de la consigne donnée en classe. Si ta classe en a reçu une autre, c'est elle qui compte.</p>
+    <div class="pile" style="gap:12px">${DOSSIER.map(p => { const n = faitsDossier(p), j = joursAvant(p.d), fini = n === p.l.length; return `<details class="bloc" id="${p.id}"${p === p1 ? ' open' : ''}><summary><div class="tt"><h3>${p.t}</h3><small>${dateFr(p.d)}${fini ? '' : j < 0 ? ', date passée' : ', ' + minuscule(compteJours(j))}</small></div><span class="pastille${fini ? ' ok' : ''}">${fini ? 'Complet' : `${n} sur ${p.l.length}`}</span></summary>
+      <div class="corps"><p class="lecon">${p.a}</p><div class="pile" style="gap:10px">${p.l.map((x, i) => casCoche(p.id, i, x)).join('')}</div></div></details>`; }).join('')}</div>
+    <section class="section"><h2>Les fiches qui t'aident</h2><div class="mots">${[['sfdp2', 'Gérer les risques'], ['sfdp10', 'Faire une veille'], ['sfdp8', 'Planifier avec Gantt et PERT'], ['sfdp7', 'Résoudre un problème, faire accepter un changement']].map(([i, t]) => `<div class="rappel"><a href="#bts/sfdp/${i}">${t}</a></div>`).join('')}<div class="rappel"><a href="#bts/oraux/orl2">Préparer l'oral E51</a></div></div></section>`;
+}
+
+/* ---------- Entraînement ---------- */
+function pagePratique() {
+  if (!QUIZ.mix) tirer(ui.mix);
+  const n = ratees().length, cas = CAS.filter(c => !etat.revues[c.id]);
+  return entete('M\'entraîner', 'C\'est en faisant qu\'on retient. Dix questions, la correction, et tes erreurs reviennent la fois suivante.') + `
+    <section class="section" id="mix"><div class="ligne entre"><h2>Dix questions</h2><label class="ligne petit">Matière<select id="s-mix" data-ui="mix">${Object.entries(FILTRES).map(([k, t]) => `<option value="${k}"${k === ui.mix ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
+      <p class="petit doux">${QUESTIONS.length} questions en réserve. ${n ? `Tu en as ${n} à reprendre.` : 'Aucune erreur en attente.'}</p>${quizComplet('mix', 0.7)}</section>
+    <section class="section"><h2>Études de cas et sujets</h2><p class="doux">${cas.length ? `Il t'en reste ${cas.length} sur ${CAS.length}. Écris ta réponse avant d'ouvrir le corrigé.` : 'Tu les as tous faits. Reprends celui qui t\'a posé le plus de problèmes.'}</p>
+      <div class="mots">${CAS.map(c => `<div class="rappel"><a href="#bts/${c.m === 'cge' ? 'sujets' : c.m}/${c.id}">${MATIERES[c.m].nom}, ${minuscule(c.titre)}</a><span class="ligne"><span class="petit doux">${c.duree}</span><span class="pastille${etat.revues[c.id] ? ' ok' : ''}">${etat.revues[c.id] ? 'Fait' : 'À faire'}</span></span></div>`).join('')}</div></section>`;
+}
+
+/* ---------- Recherche ---------- */
+const sansAccent = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u00a0/g, ' ');
+let index;
+function resultats(q) {
+  const mots = sansAccent(q).split(/[^a-z0-9]+/).filter(m => m.length > 1);
+  if (!mots.length) return '<p class="doux">Essaie « BFR », « carence », « Gantt » ou « Magritte ».</p>';
+  if (!index) {
+    const source = {};
+    for (const e of [...EXCEL, ...POWERBI, ...POWERPOINT, ...GESTION, ...GRAMMAIRE]) source[e.id] = e.niveau + ' ' + e.lecon;
+    for (const f of FICHES_BTS) source[f.id] = f.s + ' ' + f.c;
+    for (const c of CAS) source[c.id] = c.enonce;
+    for (const o of ORAUX) source[o.id] = o.s + ' ' + o.c;
+    index = [...A_REVOIR.map(x => ({ t: x.t, h: x.h, x: source[x.id] || '' })), ...REFERENCES.map(r => ({ t: 'CGE, ' + r.a, h: 'bts/cge', x: r.o + ' ' + r.i }))]
+      .map(x => { const brut = enTexte(x.x).replace(/\s+/g, ' '); return { ...x, brut, nt: ' ' + sansAccent(x.t), nx: ' ' + sansAccent(brut) }; });
+  }
+  const debut = (t, m) => new RegExp('[^a-z0-9]' + m).test(t);
+  const l = index.map(x => ({ x, n: mots.every(m => debut(x.nt, m) || debut(x.nx, m)) ? mots.reduce((n, m) => n + (debut(x.nt, m) ? 10 : 0) + Math.min(5, x.nx.split(m).length - 1), 1) : 0 })).filter(y => y.n).sort((a, b) => b.n - a.n).slice(0, 12);
+  if (!l.length) return '<p class="doux">Rien trouvé. Essaie un seul mot, ou un mot plus court.</p>';
+  return `<div class="mots">${l.map(({ x }) => { const i = Math.max(0, sansAccent(x.brut).search(mots[0])), d = i > 50 ? x.brut.indexOf(' ', i - 50) + 1 : 0; return `<div class="rappel"><div><a href="#${x.h}">${x.t}</a><p class="petit doux">${d ? '... ' : ''}${esc(x.brut.slice(d, d + 150).replace(/ \S*$/, ''))}...</p></div></div>`; }).join('')}</div>`;
+}
+function pageRecherche() {
+  return entete('Chercher', 'Un mot du cours, et tu tombes sur la bonne fiche.') + `<label class="champ" for="cherche">Mot à chercher<input type="text" id="cherche" value="${esc(ui.cherche)}" autocomplete="off" placeholder="BFR, carence, Gantt"></label><div id="trouves" aria-live="polite">${resultats(ui.cherche)}</div>`;
+}
+
+function pageReglages() {
+  return entete('Sauvegarde et liens', 'Ton travail reste dans ce navigateur. Mets-en une copie à l\'abri une fois par semaine.') + `
   <section class="section"><h2>Mes discussions Gemini épinglées</h2><p class="doux petit">Colle l'adresse de chaque discussion une seule fois. Les prompts de départ sont dans la <a href="#prompts">boîte à prompts</a>.</p>
     <div class="grille">${DISCUSSIONS.map(d => `<div class="carte pile"><h3>${d.n}</h3>${champLien('gem_' + d.id, { label: 'Adresse de la discussion', placeholder: 'https://gemini.google.com/...', enregistrer: 'Enregistrer', ouvrir: 'Ouvrir la discussion' })}</div>`).join('')}</div></section>
   <section class="section"><h2>Ma sauvegarde</h2><div class="carte pile"><p class="doux">Tes données restent dans ce navigateur, sur cet appareil. ${etat.exporte ? `Dernière sauvegarde : ${dateFr(etat.exporte)}.` : 'Tu n\'as pas encore de sauvegarde.'} Garde le fichier ailleurs que sur ce PC, par exemple dans ton Drive.</p>
@@ -1929,11 +2531,11 @@ function pagePlanning() {
 
 function pageCap(sous) {
   const ouvert = powerbiOuvert();
-  const menu = sousMenu('cap', [['excel', 'Excel'], ['powerbi', (ouvert ? '' : CADENAS) + 'Power BI'], ['powerpoint', 'PowerPoint'], ['notions', 'Notions de gestion']], sous);
+  const menu = sousMenu('cap', [['notions', 'Notions de gestion'], ['excel', 'Excel'], ['powerbi', (ouvert ? '' : CADENAS) + 'Power BI'], ['powerpoint', 'PowerPoint']], sous);
   const tete = entete('Cap Contrôle de Gestion', 'Excel d\'abord, Power BI ensuite. PowerPoint est libre, avance quand tu veux.') + menu;
   const etapes = (l, texte) => { const n = l.find(e => !etat.etapes[e.id]); return l.map((e, i) => blocEtape(e, texte(i), e === n)).join(''); };
 
-  if (sous === 'notions') return tete + `<p class="doux">Le fond du métier. Chaque notion a sa fiche, un exemple chiffré, deux exercices et un tableau à refaire dans Excel.</p><div class="pile">${etapes(GESTION, i => `Notion ${i + 1} maîtrisée`)}</div>`;
+  if (sous === 'notions') return tete + `<p class="doux">Le fond du métier. Chaque notion a sa fiche, un exemple chiffré, des exercices et un tableau à refaire dans Excel.</p><div class="pile">${etapes(GESTION, i => `Notion ${i + 1} maîtrisée`)}</div>`;
   if (sous === 'powerpoint') return tete + `<div class="pile">${etapes(POWERPOINT, i => `Étape ${i + 1} terminée`)}</div>`;
 
   if (sous === 'powerbi') {
@@ -2002,16 +2604,13 @@ function pageBts(sous) {
       <div class="grille" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))">${refs.map(r => `<article class="carte pile" style="gap:10px;align-content:start"><div><p class="petit doux">${ANGLES[r.g]}</p><h3>${r.a}</h3><p class="petit"><i>${r.o}</i></p></div><p class="petit"><b>Idée clé.</b> ${r.i}</p><p class="petit"><b>Comment la placer.</b> ${r.p}</p></article>`).join('')}</div></section>`;
   }
   const cas = CAS.filter(c => c.m === sous);
-  if (sous === 'cge') plus = `<section class="carte ligne entre"><div><h2>Passe à la pratique</h2><p class="doux">Trois sujets complets et six essais, avec corrigés.</p></div><a class="btn plein" href="#bts/sujets">Voir les sujets</a></section>` + plus;
+  if (sous === 'cge') plus = `<section class="carte ligne entre"><div><h2>Passe à la pratique</h2><p class="doux">Trois sujets et six essais, avec corrigés.</p></div><a class="btn plein" href="#bts/sujets">Voir les sujets</a></section>` + plus;
   else if (cas.length) plus = `<section class="section"><h2>${cas.length > 1 ? 'Études de cas corrigées' : 'Étude de cas corrigée'}</h2><div class="pile" style="gap:12px">${cas.map(casGuide).join('')}</div></section>`;
   plus += `<section class="section" id="quiz-${sous}"><h2>Quiz ${M.nom}</h2>${quizComplet(sous, 2 / 3)}</section>`;
 
   return tete + `
-    <header class="entete"><h2 style="font-size:1.35rem">${M.titre}</h2><p>${M.intro}</p></header>
-    <section class="carte pile"><h3>Ma discussion Gemini épinglée (PDF et exercices)</h3>
-      ${champLien('gem_' + sous, { label: 'Adresse de la discussion pour cette matière', placeholder: 'https://gemini.google.com/...', enregistrer: 'Enregistrer', ouvrir: 'Ouvrir la discussion' })}
-      <div><button class="btn" data-act="copier-pdf" data-m="${sous}">Copier le prompt d'initialisation PDF</button></div></section>
-    <section class="carte">${blocVideo({ id: sous, yt: RECHERCHES[sous] })}</section>
+    <header class="entete"><h2 style="font-size:1.35rem">${M.titre}</h2><p>${M.intro}</p>
+      <p class="petit">${M.fiches.filter(f => etat.revues[f.id]).length} fiches vues sur ${M.fiches.length}${cas.length && sous !== 'cge' ? `, ${cas.filter(c => etat.revues[c.id]).length} cas faits sur ${cas.length}` : ''}. <a href="#bts/${sous}/quiz-${sous}">Aller au quiz</a></p></header>
     <section class="section"><div class="ligne entre"><h2>Fiches</h2><button class="btn" data-act="fiche-ajouter" id="fiche-ajouter">+ Ajouter une fiche de cours perso</button></div>
       ${ui.form ? formFiche(sous) : ''}
       <div class="pile" style="gap:12px">
@@ -2019,7 +2618,11 @@ function pageBts(sous) {
         <div class="corps"><div class="lecon">${f.c}</div><label class="coche"><input type="checkbox" id="c-${f.id}" data-coche="revues" data-id="${f.id}"${etat.revues[f.id] ? ' checked' : ''}><b>Fiche révisée</b></label></div></details>`).join('')}
       ${perso.map(f => `<details class="bloc" id="${f.id}"><summary><div class="tt"><h3>${esc(f.t)}</h3><small>${esc(f.s)}</small></div><span class="pastille">Perso</span></summary>
         <div class="corps"><div class="brut">${esc(f.c)}</div><div class="ligne"><button class="btn" data-act="fiche-modifier" data-id="${f.id}">Modifier</button><button class="btn" data-act="fiche-supprimer" data-id="${f.id}">Supprimer</button></div></div></details>`).join('')}
-      </div></section>${plus}`;
+      </div></section>${plus}
+    <section class="carte pile"><h3>Ma discussion Gemini épinglée (PDF et exercices)</h3>
+      ${champLien('gem_' + sous, { label: 'Adresse de la discussion pour cette matière', placeholder: 'https://gemini.google.com/...', enregistrer: 'Enregistrer', ouvrir: 'Ouvrir la discussion' })}
+      <div><button class="btn" data-act="copier-pdf" data-m="${sous}">Copier le prompt d'initialisation PDF</button></div></section>
+    <section class="carte">${blocVideo({ id: sous, yt: RECHERCHES[sous] })}</section>`;
 }
 
 /* ---------- Anglais ---------- */
@@ -2040,7 +2643,7 @@ function nouveauQcm() {
 }
 
 function pageAnglais(sous) {
-  const tete = entete('Anglais, niveau A1', 'Des mots simples, des phrases courtes, un peu chaque jour.') + sousMenu('anglais', [['vocabulaire', 'Vocabulaire A1'], ['grammaire', 'Grammaire'], ['quiz', 'Flashcards et quiz'], ['emails', 'Boîte à e-mails']], sous);
+  const tete = entete('Anglais', 'On part du niveau A1 et on monte par petites marches.') + sousMenu('anglais', [['vocabulaire', 'Vocabulaire A1'], ['grammaire', 'Grammaire et lecture'], ['quiz', 'Flashcards et quiz'], ['emails', 'Boîte à e-mails']], sous);
   const videos = id => `<section class="carte">${blocVideo({ id, yt: RECHERCHES[id] })}</section>`;
   if (sous === 'emails') return tete + videos('ang-mail') + `<p class="doux">Remplace les passages entre crochets avant d'envoyer. Tous les destinataires sont fictifs.</p><div class="pile" style="gap:20px">${EMAILS.map((m, i) => `<article class="carte pile">
       <div class="ligne entre"><div><h2>${m.t}</h2><p class="petit doux">À ${m.a}</p></div><button class="btn plein" data-act="copier-mail" data-i="${i}">Copier</button></div>
@@ -2049,7 +2652,8 @@ function pageAnglais(sous) {
 
   if (sous === 'grammaire') {
     const n = GRAMMAIRE.find(e => !etat.etapes[e.id]);
-    return tete + `<div class="pile">${GRAMMAIRE.map((e, i) => blocEtape(e, `Leçon ${i + 1} terminée`, e === n)).join('')}</div>`;
+    const bloc = l => `<div class="pile">${l.map(e => blocEtape(e, e.lecture ? 'Texte terminé' : 'Leçon terminée', e === n)).join('')}</div>`;
+    return tete + `<section class="section"><h2>Les règles</h2>${bloc(GRAMMAIRE.filter(e => !e.lecture))}</section><section class="section"><h2>Lire et répondre</h2><p class="doux">Des textes courts, du plus facile au plus dur. Apprends d'abord les mots, lis ensuite.</p>${bloc(GRAMMAIRE.filter(e => e.lecture))}</section>`;
   }
   if (sous === 'quiz') {
     if (!ui.flash) nouveauPaquet();
@@ -2095,7 +2699,7 @@ function pageVideos() {
 }
 
 function pagePrompts() {
-  return entete('Boîte à prompts et pont Gemini', 'Copie un prompt, ouvre une nouvelle discussion Gemini (ou Gemini Live pour la voix), colle-le et épingle la discussion. Ensuite, enregistre son lien dans le <a href="#accueil">tableau de bord</a>.') + `
+  return entete('Boîte à prompts et pont Gemini', 'Copie un prompt, ouvre une nouvelle discussion Gemini (ou Gemini Live pour la voix), colle-le et épingle la discussion. Ensuite, enregistre son lien dans <a href="#reglages">Sauvegarde et liens</a>.') + `
     <div>${externe('https://gemini.google.com/app', 'Ouvrir Gemini')}</div>
     <div class="pile" style="gap:20px">${PROMPTS.map((p, i) => `<article class="carte pile"><div class="ligne entre"><div><h2>${p.t}</h2><p class="petit doux">${p.s}</p></div><button class="btn plein" data-act="copier-prompt" data-i="${i}">Copier en 1 clic</button></div><pre class="texte long" tabindex="0" aria-label="Texte du prompt">${esc(p.p)}</pre></article>`).join('')}</div>`;
 }
@@ -2105,14 +2709,18 @@ function pagePrompts() {
    L'adresse (#cap/excel/xl2) indique l'onglet, le sous-onglet et le bloc.
    ===================================================================== */
 const PAGES = {
-  accueil: { n: 'Tableau de bord', f: pageAccueil },
+  accueil: { n: 'Aujourd\'hui', f: pageAccueil },
   planning: { n: 'Mon planning', f: pagePlanning },
-  cap: { n: 'Cap Contrôle de Gestion', f: pageCap, s: ['excel', 'powerbi', 'powerpoint', 'notions'] },
-  bts: { n: 'BTS GPME et CGE', f: pageBts, s: ['cge', 'sujets', 'grh', 'cejm', 'sfdp', 'rcf', 'oraux'] },
-  anglais: { n: 'Anglais A1', f: pageAnglais, s: ['vocabulaire', 'grammaire', 'quiz', 'emails'] },
+  dossier: { n: 'Mes dossiers E51 et E4', f: pageDossier, s: ['e51', 'e4'] },
+  recherche: { n: 'Chercher', f: pageRecherche },
+  bts: { g: 'Apprendre', n: 'BTS GPME et CGE', f: pageBts, s: ['cge', 'sujets', 'grh', 'cejm', 'sfdp', 'rcf', 'oraux'] },
+  cap: { n: 'Contrôle de gestion', f: pageCap, s: ['notions', 'excel', 'powerbi', 'powerpoint'] },
+  anglais: { n: 'Anglais', f: pageAnglais, s: ['vocabulaire', 'grammaire', 'quiz', 'emails'] },
+  pratique: { g: 'Pratiquer', n: 'M\'entraîner', f: pagePratique },
   coach: { n: 'Coach vocal', f: pageCoach },
-  videos: { n: 'Vidéos', f: pageVideos },
-  prompts: { n: 'Boîte à prompts et pont Gemini', f: pagePrompts }
+  videos: { g: 'Outils', n: 'Vidéos', f: pageVideos },
+  prompts: { n: 'Boîte à prompts', f: pagePrompts },
+  reglages: { n: 'Sauvegarde et liens', f: pageReglages }
 };
 function route() {
   const [a, b, c] = location.hash.slice(1).split('/');
@@ -2122,9 +2730,9 @@ function route() {
 
 function rendreCote() {
   const p = progres(), r = route();
-  $('#cote').innerHTML = `<div class="marque">QG Révisions BTS & Cap Contrôle de Gestion</div>
+  $('#cote').innerHTML = `<div class="marque">QG Révisions<br><span class="petit doux" style="font-weight:400">BTS GPME et contrôle de gestion</span></div>
     <div class="global pile" style="gap:8px"><div class="ligne entre petit"><span class="doux">Progression globale</span><span class="pct">${p.global} %</span></div>${jauge(p.global, 'Progression globale')}</div>
-    <nav aria-label="Navigation principale">${Object.entries(PAGES).map(([k, x]) => `<a href="#${k}"${k === r.page ? ' aria-current="page"' : ''}>${x.n}</a>`).join('')}</nav>
+    <nav aria-label="Navigation principale">${Object.entries(PAGES).map(([k, x]) => `${x.g ? `<p class="groupe">${x.g}</p>` : ''}<a href="#${k}"${k === r.page ? ' aria-current="page"' : ''}>${x.n}</a>`).join('')}</nav>
     <div class="mini-chrono petit doux" id="mini-chrono" hidden>Minuteur : <span class="pct" data-chrono></span></div>`;
 }
 
@@ -2471,6 +3079,7 @@ const ACTIONS = {
 
   'exo-solution'(b) { etat.exos[b.dataset.id].s = 'vu'; maj(); },
   'exo-reset'(b) { delete etat.exos[b.dataset.id]; const x = document.getElementById(b.dataset.id); if (x) x.value = x.defaultValue; maj(); },
+  'mix-go'() { tirer(ui.mix); rendre(); $('#mix').scrollIntoView({ block: 'start' }); },
   'quiz-reset'(b) { delete ui.quiz[b.dataset.id]; rendre(); document.getElementById(b.dataset.id === 'excel' ? 'examen' : 'quiz-' + b.dataset.id).scrollIntoView(); },
   secours() {
     if (confirm('Ouvrir Power BI sans avoir validé Excel ?\n\nÀ utiliser si tu as déjà validé Excel sur un autre appareil.')) { etat.secours = true; sauver(); location.hash = 'cap/powerbi'; rendre(); toast('Power BI est ouvert.'); }
@@ -2589,7 +3198,8 @@ const FORMULAIRES = {
     if (vides && !confirm(`Il reste ${vides} question${vides > 1 ? 's' : ''} sans réponse. Valider quand même ?`)) return;
     const avant = powerbiOuvert();
     s.fini = true;
-    noterScore(id, qs.filter((q, i) => bonneReponse(q, s.r[i])).length, qs.length);
+    if (id !== 'mix') noterScore(id, qs.filter((q, i) => bonneReponse(q, s.r[i])).length, qs.length);
+    if (id !== 'excel') qs.forEach((q, i) => noterErreur(q.cle || id + '_' + i, bonneReponse(q, s.r[i])));
     maj();
     $('#res-' + id).scrollIntoView({ block: 'center' }); $('#res-' + id).focus({ preventScroll: true });
     if (!avant && powerbiOuvert()) toast('Excel est validé. Power BI est maintenant ouvert.');
@@ -2634,6 +3244,7 @@ document.addEventListener('input', e => {
     etat.exos[d.exo] = { v: x.value, s: '' }; sauver();
     x.closest('form').querySelector('[data-retour]').innerHTML = '';
   } else if (d.quiz) (ui.quiz[d.quiz] ??= { r: {}, fini: false }).r[d.i] = x.value;
+  else if (x.id === 'cherche') { ui.cherche = x.value; $('#trouves').innerHTML = resultats(x.value); }
   else if (d.cas) { etat.cas[d.cas] = x.value; sauver(); }
 });
 document.addEventListener('change', e => {
@@ -2648,6 +3259,7 @@ document.addEventListener('change', e => {
   } else if (d.rythme !== undefined) { etat.rythme = Number(x.value); programmer(); maj();
   } else if (d.ui) {
     ui[d.ui] = x.type === 'checkbox' ? x.checked : x.value;
+    if (d.ui === 'mix') tirer(ui.mix);
     if (d.ui.startsWith('flash')) nouveauPaquet();
     rendre();
   } else if (x.id === 'fichier' && x.files[0]) importerFichier(x);
