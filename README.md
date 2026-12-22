@@ -1,9 +1,21 @@
-# QG Révisions BTS & Cap Contrôle de Gestion
+# QG Révisions
 
-Application de révision pour le BTS GPME, la culture générale (« Le vrai du faux »), Excel, Power BI, PowerPoint et l'anglais. Le menu suit trois temps : aujourd'hui, apprendre, pratiquer.
+Application web pour préparer le BTS GPME et une entrée en contrôle de gestion.
 
-Tout tient dans `index.html`. Ouvre le fichier dans un navigateur, ou publie-le avec GitHub Pages (Settings, Pages, branche `main`, dossier `/ (root)`).
+[Ouvrir le site](https://alioutidianediop-lgtm.github.io/BTS-GPME/) ou [voir un exemple rempli](https://alioutidianediop-lgtm.github.io/BTS-GPME/?demo) avec des données inventées.
 
-La progression reste dans le navigateur. Utilise les boutons d'export et d'import de la page « Sauvegarde et liens » pour changer d'appareil.
+![QG Révisions](partage.png)
 
-Le coach vocal demande une clé Gemini personnelle, enregistrée seulement dans le navigateur. Les enregistrements sont alors envoyés à Google. Ne mets jamais de clé dans ce dépôt.
+## Ce qu'on y fait
+
+On suit son programme sur une feuille de route où chaque case est une fiche, un quiz ou un cas. Les fiches vues reviennent après 3, 7, puis 21 jours. Les questions ratées repassent en premier. Trois examens blancs chronométrés ont leur barème sur 20. Un coach vocal fait travailler l'oral en français et en anglais.
+
+## Technique
+
+HTML, CSS et JavaScript dans `index.html`, sans dépendance ni étape d'installation. `manifest.webmanifest` et `sw.js` permettent d'installer le site et de l'ouvrir hors connexion.
+
+La progression reste dans le navigateur. L'export et l'import de la page « Sauvegarde et liens » servent à changer d'appareil.
+
+La correction des réponses et le coach demandent une clé Gemini personnelle, enregistrée seulement dans le navigateur. Les textes et les enregistrements partent alors chez Google. Ne mets jamais de clé dans ce dépôt.
+
+Polices : Bricolage Grotesque et Instrument Sans, licence SIL Open Font.
