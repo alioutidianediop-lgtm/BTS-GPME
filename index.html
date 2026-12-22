@@ -63,7 +63,7 @@ main { margin-left: var(--barre); padding: 48px 40px 96px; }
 .btn:disabled { color: var(--verrou); cursor: not-allowed; }
 .lien { background: none; border: 0; padding: 4px 0; color: var(--doux); font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .lien:hover { color: var(--texte); }
-input[type=text], input[type=url], textarea, select { width: 100%; min-height: 40px; padding: 8px 12px; background: var(--fond); border: 1px solid var(--bord); border-radius: 8px; font-size: .95rem; }
+input[type=text], input[type=date], textarea, select { width: 100%; min-height: 40px; padding: 8px 12px; background: var(--fond); border: 1px solid var(--bord); border-radius: 8px; font-size: .95rem; }
 input::placeholder, textarea::placeholder { color: var(--doux); }
 input.formule { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 textarea { resize: vertical; min-height: 88px; line-height: 1.55; }
@@ -73,6 +73,8 @@ input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 3px
 .coche { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .saisie { display: flex; gap: 8px; }
 .saisie > input { flex: 1; min-width: 0; }
+.btn.son { min-height: 32px; width: 32px; padding: 0; vertical-align: middle; margin-right: 4px; color: var(--doux); }
+.btn.son:hover { color: var(--accent); }
 .jauge { height: 6px; background: var(--bord); border-radius: 99px; overflow: hidden; }
 .jauge > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
 .jauge.fini > i { background: var(--ok); }
@@ -1236,6 +1238,60 @@ Object.assign(VIDEOS, {
 const RECHERCHES = { 'ang-vocab': 'anglais+debutant+a1+cours+complet+en+francais', 'ang-mail': 'ecrire+email+professionnel+anglais+cours+en+francais', cge: 'bts+culture+generale+le+vrai+du+faux+2027+essai+corpus', grh: 'bts+gpme+grh+heures+supplementaires+rupture+contrat+de+travail', cejm: 'bts+cejm+methode+cas+pratique+juridique', sfdp: 'bts+gpme+gestion+des+risques+qualite+pdca', rcf: 'bts+gpme+relation+clients+fournisseurs+devis+facture+relance' };
 
 /* =====================================================================
+   1 ter. GRAMMAIRE ANGLAISE
+   t:'t' = phrase à écrire (a phrases acceptées ; majuscules, ponctuation et contractions ignorées).
+   ===================================================================== */
+const GRAMMAIRE = [
+  { id: 'gr1', titre: 'Leçon 1 : être (to be)', niveau: 'I am, you are, he is', lecon: `
+      <table class="mini"><tr><th>Affirmation</th><th>Forme courte</th><th>Négation</th><th>Question</th></tr>
+        <tr><td>I am</td><td>I'm</td><td>I'm not</td><td>Am I?</td></tr>
+        <tr><td>He, she, it is</td><td>He's</td><td>He isn't</td><td>Is he?</td></tr>
+        <tr><td>You, we, they are</td><td>You're</td><td>You aren't</td><td>Are you?</td></tr></table>
+      <p>Pour poser une question, on inverse : <b>You are</b> ready devient <b>Are you</b> ready?</p>
+      <p><b>Le piège.</b> L'âge se dit avec être : <b>I am</b> twenty, jamais « I have twenty ». Même chose pour <b>I am hungry</b> (j'ai faim) et <b>I am cold</b> (j'ai froid).</p>`,
+    exos: [
+      { t: 'q', q: `Complète : « They ___ at the office. »`, o: ['is', 'am', 'are', 'be'], a: 2, e: `Avec they, on utilise are. <b>They are at the office.</b>` },
+      { t: 'q', q: `Comment dis-tu « J'ai vingt ans » ?`, o: ['I have twenty years', 'I am twenty', 'I have twenty', 'I am twenty years'], a: 1, e: `<b>I am twenty</b>, ou I am twenty years old. L'âge se dit avec to be.` },
+      { t: 't', q: `Écris en anglais : « Je suis étudiant(e). »`, a: ['I am a student'], h: `Commence par I am. Devant un métier ou un statut, l'anglais ajoute « a ».`, e: `<b>I am a student.</b> N'oublie pas « a » : on dit aussi I am a manager.` }
+    ] },
+  { id: 'gr2', titre: 'Leçon 2 : avoir (to have)', niveau: 'I have, he has', lecon: `
+      <table class="mini"><tr><th>Affirmation</th><th>Négation</th><th>Question</th></tr>
+        <tr><td>I, you, we, they have</td><td>I don't have</td><td>Do you have?</td></tr>
+        <tr><td>He, she, it has</td><td>He doesn't have</td><td>Does he have?</td></tr></table>
+      <p>Have sert à dire ce que l'on possède ou ce qui est prévu : I <b>have</b> a car. We <b>have</b> a meeting today.</p>
+      <p><b>Le piège.</b> Après doesn't ou does, on revient à have : She doesn't <b>have</b> time, jamais « doesn't has ».</p>`,
+    exos: [
+      { t: 'q', q: `Complète : « My manager ___ a new office. »`, o: ['have', 'has', 'is', 'haves'], a: 1, e: `My manager, c'est he ou she. On dit donc has.` },
+      { t: 'q', q: `Quelle phrase est correcte ?`, o: ['She don\'t have a car.', 'She doesn\'t has a car.', 'She doesn\'t have a car.', 'She not have a car.'], a: 2, e: `Le « s » est déjà dans does. Le verbe reprend sa forme simple.` },
+      { t: 't', q: `Écris en anglais : « J'ai une réunion aujourd'hui. »`, a: ['I have a meeting today', 'Today I have a meeting', 'I have got a meeting today'], h: `Je possède : I have. Réunion : meeting. Aujourd'hui se place à la fin.`, e: `<b>I have a meeting today.</b>` }
+    ] },
+  { id: 'gr3', titre: 'Leçon 3 : le présent simple', niveau: 'Dire ce que l\'on fait d\'habitude', lecon: `
+      <p>On l'emploie pour une habitude ou un fait. Une seule règle à retenir : avec <b>he, she, it</b>, on ajoute <b>-s</b>.</p>
+      <table class="mini"><tr><th>I, you, we, they</th><th>He, she, it</th></tr>
+        <tr><td>I work</td><td>She work<b>s</b></td></tr><tr><td>We send</td><td>He send<b>s</b></td></tr><tr><td>You go</td><td>It go<b>es</b></td></tr></table>
+      <p><b>Négation :</b> don't, ou doesn't avec he, she, it, puis le verbe simple. I <b>don't</b> work on Sunday. He <b>doesn't</b> work on Sunday.</p>
+      <p><b>Mots utiles :</b> always (toujours), often (souvent), sometimes (parfois), never (jamais). Ils se placent avant le verbe : I <b>often</b> work late.</p>`,
+    exos: [
+      { t: 'q', q: `Complète : « Sarah ___ in Paris. »`, o: ['work', 'works', 'working', 'is work'], a: 1, e: `Sarah, c'est she. Le verbe prend un -s.` },
+      { t: 'q', q: `Où places-tu « often » ? « I send emails. »`, o: ['I send often emails.', 'Often I am send emails.', 'I often send emails.', 'I send emails often I.'], a: 2, e: `Entre le sujet et le verbe : <b>I often send emails.</b>` },
+      { t: 't', q: `Écris en anglais : « Je ne parle pas espagnol. »`, a: ['I do not speak Spanish'], h: `Utilise don't, puis le verbe speak. Espagnol : Spanish.`, e: `<b>I don't speak Spanish.</b> En anglais, les langues prennent une majuscule.` }
+    ] },
+  { id: 'gr4', titre: 'Leçon 4 : poser une question', niveau: 'Do, does et les mots interrogatifs', lecon: `
+      <p>Avec to be, on inverse : <b>Are you</b> ready? Avec les autres verbes, on commence par <b>do</b> ou <b>does</b>.</p>
+      <table class="mini"><tr><th>Mot</th><th>Sens</th><th>Exemple</th></tr>
+        <tr><td>What</td><td>Que, quoi</td><td>What do you want?</td></tr><tr><td>Where</td><td>Où</td><td>Where do you live?</td></tr>
+        <tr><td>When</td><td>Quand</td><td>When does the train leave?</td></tr><tr><td>Who</td><td>Qui</td><td>Who is your manager?</td></tr>
+        <tr><td>Why</td><td>Pourquoi</td><td>Why are you late?</td></tr><tr><td>How much</td><td>Combien (prix)</td><td>How much is it?</td></tr></table>
+      <p><b>L'ordre :</b> mot interrogatif, do ou does, sujet, verbe. <b>Where do you work?</b></p>
+      <p><b>Répondre court :</b> Yes, I do. No, I don't. C'est plus poli qu'un simple yes.</p>`,
+    exos: [
+      { t: 'q', q: `Complète : « ___ she speak English? »`, o: ['Do', 'Is', 'Does', 'Are'], a: 2, e: `Avec she et un verbe autre que to be : Does.` },
+      { t: 'q', q: `Tu veux connaître un prix. Que demandes-tu ?`, o: ['How much is it?', 'Where is it?', 'Who is it?', 'When is it?'], a: 0, e: `<b>How much is it?</b> Au pluriel : How much are they?` },
+      { t: 't', q: `Écris en anglais : « Où habites-tu ? »`, a: ['Where do you live'], h: `Quatre mots : le mot pour « où », do, le sujet, le verbe live.`, e: `<b>Where do you live?</b>` }
+    ] }
+];
+
+/* =====================================================================
    2. ÉTAT ET SAUVEGARDE
    Un seul objet « etat », enregistré dans localStorage à chaque changement.
    ===================================================================== */
@@ -1254,6 +1310,9 @@ const etatVide = () => ({
   cas: {},       // réponses à l'étude de cas CEJM
   vocab: {},     // mots maîtrisés
   rappels: {},   // révision espacée : { cge1: { n: rappels réussis, d: 'AAAA-MM-JJ' } }
+  examens: [],   // épreuves : { id, n: nom, d: 'AAAA-MM-JJ', m: matière }
+  rythme: 6,     // séances de 15 minutes prévues par semaine
+  semaine: null, // programme de la semaine : { l: lundi, ids: [] }
   secours: false // déverrouillage manuel de Power BI
 });
 
@@ -1265,12 +1324,17 @@ const A_REVOIR = [
   ...EXCEL.map(e => ({ id: e.id, t: 'Excel, ' + minuscule(e.titre), h: 'cap/excel/' + e.id })),
   ...GESTION.map(e => ({ id: e.id, t: 'Contrôle de gestion, ' + minuscule(e.titre), h: 'cap/notions/' + e.id })),
   ...POWERBI.map(e => ({ id: e.id, t: 'Power BI, ' + minuscule(e.titre), h: 'cap/powerbi/' + e.id })),
+  ...GRAMMAIRE.map(e => ({ id: e.id, t: 'Anglais, ' + minuscule(e.titre), h: 'anglais/grammaire/' + e.id })),
   ...POWERPOINT.map(e => ({ id: e.id, t: 'PowerPoint, ' + minuscule(e.titre), h: 'cap/powerpoint/' + e.id })),
   ...Object.entries(MATIERES).flatMap(([m, x]) => x.fiches.map(f => ({ id: f.id, t: x.nom + ', ' + minuscule(f.t), h: `bts/${m}/${f.id}` }))),
   ...CAS.map(c => ({ id: c.id, t: MATIERES[c.m].nom + ', ' + minuscule(c.titre), h: `bts/${c.m === 'cge' ? 'sujets' : c.m}/${c.id}` }))
 ];
 const retard = x => { const p = etat.rappels[x.id]; return p && p.n < DELAIS.length ? Math.round((Date.parse(aujourdhui()) - Date.parse(p.d)) / 864e5) - DELAIS[p.n] : -Infinity; };
 const aRevoir = () => A_REVOIR.filter(x => retard(x) >= 0).sort((a, b) => retard(b) - retard(a));
+
+const dateValide = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
+/* Matières que l'on peut relier à une épreuve du planning. */
+const BLOCS = { cge: 'CGE', cejm: 'CEJM', grh: 'GRH', sfdp: 'SFDP', rcf: 'Clients et fournisseurs', anglais: 'Anglais', cap: 'Excel et contrôle de gestion' };
 
 const estObjet = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 
@@ -1316,6 +1380,11 @@ function nettoyer(src) {
     const l = lus[x.id];
     e.rappels[x.id] = estObjet(l) && Number.isInteger(l.n) && l.n >= 0 && l.n <= DELAIS.length && !Number.isNaN(Date.parse(l.d)) ? { n: l.n, d: String(l.d).slice(0, 10) } : { n: 0, d: aujourdhui() };
   }
+  if (Array.isArray(src.examens)) src.examens.forEach(x => {
+    if (estObjet(x) && x.n && dateValide(x.d)) e.examens.push({ id: nouvelId(), n: String(x.n).slice(0, 80), d: x.d, m: Object.hasOwn(BLOCS, x.m) ? x.m : '' });
+  });
+  if (Number.isInteger(src.rythme) && src.rythme >= 1 && src.rythme <= 40) e.rythme = src.rythme;
+  if (estObjet(src.semaine) && dateValide(src.semaine.l) && Array.isArray(src.semaine.ids)) e.semaine = { l: src.semaine.l, ids: src.semaine.ids.filter(i => typeof i === 'string') };
   e.secours = src.secours === true;
   return e;
 }
@@ -1402,7 +1471,9 @@ function nombre(txt) {
   s = s.replace(',', '.');
   return /^[+-]?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
 }
-const bonneReponse = (q, r) => q.t === 'f' ? verifier(r ?? '', q).ok : q.t === 'n' ? Math.abs(nombre(r) - q.a) < 0.006 : Number(r) === q.a && r !== undefined && r !== '';
+/* Compare deux phrases anglaises sans tenir compte des majuscules, de la ponctuation et des contractions. */
+const phrase = t => String(t ?? '').toLowerCase().replace(/[’`]/g, "'").replace(/\bcan't\b/g, 'cannot').replace(/n't\b/g, ' not').replace(/'m\b/g, ' am').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const bonneReponse = (q, r) => q.t === 't' ? q.a.some(a => phrase(a) === phrase(r)) : q.t === 'f' ? verifier(r ?? '', q).ok : q.t === 'n' ? Math.abs(nombre(r) - q.a) < 0.006 : Number(r) === q.a && r !== undefined && r !== '';
 
 /* =====================================================================
    4. CALCUL DES PROGRESSIONS
@@ -1424,12 +1495,68 @@ function progres() {
     ppt: pct(nbFaites(POWERPOINT), POWERPOINT.length),
     notions: pct(nbFaites(GESTION), GESTION.length),
     bts: pct(bts, FICHES_BTS.length + CAS.length + QUIZ_BTS.length),
-    vocab: pct(mots, VOCAB.length),
+    anglais: Math.round((pct(mots, VOCAB.length) + pct(nbFaites(GRAMMAIRE), GRAMMAIRE.length)) / 2),
     mots
   };
-  p.global = Math.round((p.excel + p.powerbi + p.ppt + p.notions + p.bts + p.vocab) / 6);
+  p.global = Math.round((p.excel + p.powerbi + p.ppt + p.notions + p.bts + p.anglais) / 6);
   return p;
 }
+
+/* ---------- Planning ----------
+   Chaque élément du site est une tâche, avec un poids en séances de 15 minutes. */
+const TACHES = (() => {
+  const fait = i => () => !!(etat.etapes[i] || etat.revues[i]);
+  const fiches = m => MATIERES[m].fiches.map(f => ({ id: f.id, t: MATIERES[m].nom + ', ' + minuscule(f.t), h: `bts/${m}/${f.id}`, w: 1, f: fait(f.id) }));
+  const quiz = m => ({ id: 'quiz:' + m, t: 'Quiz ' + MATIERES[m].nom, h: `bts/${m}/quiz-${m}`, w: 1, f: () => quizReussi(m, 2 / 3) });
+  const cas = m => CAS.filter(c => c.m === m).map(c => ({ id: c.id, t: MATIERES[m].nom + ', ' + minuscule(c.titre), h: `bts/${m === 'cge' ? 'sujets' : m}/${c.id}`, w: c.sujet ? 12 : c.id === 'cge-ech' ? 4 : c.id === 'cas-rcf' ? 2 : 3, f: fait(c.id) }));
+  const etapes = (l, nom, h, w) => l.map(e => ({ id: e.id, t: nom + ', ' + minuscule(e.titre), h: h + e.id, w, f: fait(e.id) }));
+  const b = {};
+  for (const m of Object.keys(MATIERES)) b[m] = [...fiches(m), quiz(m), ...cas(m)];
+  const mots = [];
+  for (let n = 10; n < VOCAB.length + 10; n += 10) { const c = Math.min(n, VOCAB.length); mots.push({ id: 'mots:' + c, t: `Anglais, atteindre ${c} mots maîtrisés`, h: 'anglais/quiz', w: 1, f: () => VOCAB.filter(v => etat.vocab[v.id]).length >= c }); }
+  b.anglais = [...etapes(GRAMMAIRE, 'Anglais', 'anglais/grammaire/', 1), ...mots];
+  b.cap = [...etapes(EXCEL, 'Excel', 'cap/excel/', 3), { id: 'quiz:excel', t: 'Examen final Excel', h: 'cap/excel/examen', w: 2, f: examenReussi }, ...etapes(GESTION, 'Contrôle de gestion', 'cap/notions/', 3)];
+  return b;
+})();
+const TACHE = Object.fromEntries(Object.values(TACHES).flat().map(t => [t.id, t]));
+const joursAvant = d => Math.round((Date.parse(d) - Date.parse(aujourdhui())) / 864e5);
+const lundi = () => { const t = Date.parse(aujourdhui()), j = (new Date(t).getUTCDay() + 6) % 7; return new Date(t - j * 864e5).toISOString().slice(0, 10); };
+const aVenir = () => etat.examens.filter(x => joursAvant(x.d) >= 0).sort((a, b) => a.d.localeCompare(b.d));
+
+/* Rythme nécessaire : pour chaque date, tout le travail à finir avant, divisé par les semaines restantes.
+   La dernière semaine reste libre pour relire. */
+function bilan() {
+  const vus = new Set(); let total = 0, besoin = 0;
+  const lignes = aVenir().map(x => {
+    const reste = (TACHES[x.m] || []).filter(t => !t.f());
+    reste.forEach(t => { if (!vus.has(t.id)) { vus.add(t.id); total += t.w; } });
+    const semaines = Math.max(1, (joursAvant(x.d) - 7) / 7);
+    besoin = Math.max(besoin, total / semaines);
+    const tout = TACHES[x.m] || [];
+    return { x, reste: reste.length, seances: reste.reduce((n, t) => n + t.w, 0), pct: pct(tout.length - reste.length, tout.length) };
+  });
+  return { lignes, besoin: Math.ceil(besoin - 1e-9), total };
+}
+/* Programme de la semaine : une tâche par matière à tour de rôle, la date la plus proche d'abord.
+   Il reste fixe jusqu'au lundi suivant, sauf si on change les dates ou le rythme. */
+function programmer() {
+  const files = [...new Set(aVenir().map(x => x.m).filter(Boolean))].map(m => TACHES[m].filter(t => !t.f()));
+  const ids = []; let w = 0;
+  while (files.some(f => f.length) && w < etat.rythme)
+    for (const f of files) { const t = f[0]; if (!t) continue; if (w && w + t.w > etat.rythme) { f.length = 0; continue; } f.shift(); ids.push(t.id); w += t.w; }
+  etat.semaine = { l: lundi(), ids };
+}
+function assurerSemaine() {
+  if (!aVenir().length) { etat.semaine = null; return; }
+  if (etat.semaine?.l !== lundi()) { programmer(); sauver(); }
+}
+const listeSemaine = () => {
+  const l = (etat.semaine?.ids || []).map(i => TACHE[i]).filter(Boolean);
+  if (!l.length) return `<div class="carte"><p class="doux">${aVenir().some(x => x.m) ? 'Tout est fait pour ces épreuves. Garde le rythme avec les rappels et les sujets.' : 'Relie au moins une épreuve à une matière pour avoir un programme.'}</p></div>`;
+  return `<div class="mots">${l.map(t => `<div class="rappel"><a href="#${t.h}">${t.t}</a><span class="ligne"><span class="petit doux">${t.w > 1 ? `${t.w} séances` : '1 séance'}</span><span class="pastille${t.f() ? ' ok' : ''}">${t.f() ? 'Fait' : 'À faire'}</span></span></div>`).join('')}</div>`;
+};
+const compteJours = n => n === 0 ? 'Aujourd\'hui' : n === 1 ? 'Demain' : `Dans ${n} jours`;
+const dateFr = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /* Une prochaine étape par bloc, la bureautique d'abord. */
 function prochaines() {
@@ -1449,6 +1576,8 @@ function prochaines() {
   if (cas) r.push({ t: MATIERES[cas.m].nom + ', ' + minuscule(cas.titre), d: 'Tes fiches sont révisées, place à la pratique.', h: `bts/${cas.m === 'cge' ? 'sujets' : cas.m}/${cas.id}` });
   const qz = QUIZ_BTS.find(q => !quizReussi(q, 2 / 3) && MATIERES[q].fiches.every(x => etat.revues[x.id]));
   if (qz) r.push({ t: 'Quiz ' + MATIERES[qz].nom, d: 'Deux tiers de bonnes réponses pour le valider.', h: `bts/${qz}/quiz-${qz}` });
+  const gr = GRAMMAIRE.find(e => !etat.etapes[e.id]);
+  if (gr) r.push({ t: 'Anglais, ' + minuscule(gr.titre), d: 'Une règle, trois exercices.', h: 'anglais/grammaire/' + gr.id });
   const reste = VOCAB.length - VOCAB.filter(v => etat.vocab[v.id]).length;
   if (reste) r.push({ t: 'Flashcards d\'anglais', d: reste + (reste > 1 ? ' mots restent à maîtriser.' : ' mot reste à maîtriser.'), h: 'anglais/quiz' });
   const pp = POWERPOINT.find(e => !etat.etapes[e.id]);
@@ -1482,6 +1611,8 @@ function integrer(u) {
     return /^[\w-]+$/.test(l || '') ? 'videoseries?list=' + l + '&' : '';
   } catch { return ''; }
 }
+const HP = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6v4h3l3.5 3V3L5 6zM11 6a3 3 0 0 1 0 4M13 4a6 6 0 0 1 0 8"/></svg>';
+const boutonSon = (t, nom = '') => `<button type="button" class="btn${nom ? '' : ' son'}" data-act="dire" data-dire="${esc(t)}"${nom ? '' : ` aria-label="Écouter : ${esc(t)}" title="Écouter"`}>${HP}${nom}</button>`;
 const LECTURE = '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1v10l9-5z"/></svg>';
 const boutonVideo = (u, t, cls = '') => `<button type="button" class="btn ${cls}" data-act="video" data-u="${esc(u)}" data-t="${esc(t)}">${LECTURE}${esc(t)}</button>`;
 const blocVideo = e => `<section class="pile" style="gap:12px"><h3>Cours vidéo</h3>
@@ -1502,12 +1633,12 @@ function exercice(id, x, n) {
   let retour = '';
   if (r.s === 'ok') retour = `<div class="retour ok"><b>Bonne réponse</b>${x.e}</div>`;
   else if (r.s === 'vu') retour = `<div class="retour"><b>Solution</b>${x.e}</div>`;
-  else if (r.s === 'ko') retour = `<div class="retour"><b>Pas encore</b>${x.t === 'f' ? esc(verifier(r.v, x).msg) : x.t === 'n' ? (Number.isNaN(nombre(r.v)) ? 'Écris seulement un nombre, par exemple 1250 ou 7,5.' : x.h) : 'Relis la leçon et réessaie.'}</div>`;
+  else if (r.s === 'ko') retour = `<div class="retour"><b>Pas encore</b>${x.t === 'f' ? esc(verifier(r.v, x).msg) : x.t === 'n' ? (Number.isNaN(nombre(r.v)) ? 'Écris seulement un nombre, par exemple 1250 ou 7,5.' : x.h) : x.h || 'Relis la leçon et réessaie.'}</div>`;
   const fin = r.s === 'ok' || (x.t === 'q' && r.s === 'vu');
   return `<form class="exo" data-form="exo" data-id="${id}">
     ${x.t !== 'q'
       ? `<label for="${id}" style="font-weight:550">Exercice ${n}. ${x.q}</label>
-         <div class="saisie"><input type="text" class="formule" id="${id}" data-exo="${id}" value="${esc(r.v)}" placeholder="${x.t === 'n' ? 'Ta réponse, en ' + x.u : x.dax ? 'Nom = ...' : '=...'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn plein">Vérifier</button></div>`
+         <div class="saisie"><input type="text" class="formule" id="${id}" data-exo="${id}" value="${esc(r.v)}" placeholder="${x.t === 't' ? 'Ta phrase en anglais' : x.t === 'n' ? 'Ta réponse, en ' + x.u : x.dax ? 'Nom = ...' : '=...'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn plein">Vérifier</button></div>`
       : `<fieldset><legend>Question ${n}. ${x.q}</legend>${choixQcm(x, id, r.v, fin, `data-exo="${id}"`)}</fieldset>${fin ? '' : '<div><button class="btn plein">Vérifier</button></div>'}`}
     <div aria-live="polite" data-retour>${retour}</div>
     <div class="ligne">${r.s === 'ko' ? `<button type="button" class="lien" data-act="exo-solution" data-id="${id}">Voir la solution</button>` : ''}${r.s ? `<button type="button" class="lien" data-act="exo-reset" data-id="${id}">Recommencer</button>` : ''}</div>
@@ -1537,12 +1668,48 @@ function quizComplet(id, seuil) {
 const boutonCorrige = k => `<button type="button" class="btn" data-act="corrige" data-i="${k}" id="cor-${k}" aria-expanded="${!!ui.corrige[k]}">${ui.corrige[k] ? 'Masquer le corrigé' : 'Afficher le corrigé'}</button>`;
 
 /* Étude de cas ou sujet d'examen : documents, réponses à rédiger, corrigés masqués. */
+const enTexte = html => {
+  const d = document.createElement('div');
+  d.innerHTML = html.replace(/<br\s*\/?>/g, '\n').replace(/<\/(p|h4|tr|figcaption)>/g, '\n').replace(/<\/(td|th)>/g, ' | ');
+  return d.textContent.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+};
+function promptCorrection({ matiere, documents, question, consigne, corrige, reponse, essai }) {
+  const points = /\((\d+) points\)/.exec(question);
+  const grille = essai ? `Note sur 10, avec cette grille d'entraînement :
+- compréhension du sujet et problématique : 2 points
+- arguments et organisation : 4 points
+- exemples et références, bien expliqués : 2 points
+- expression, orthographe, syntaxe : 2 points` : `Note sur ${points ? points[1] : 10} selon trois critères : exactitude, appui précis sur les documents, clarté de la rédaction.`;
+  return `Tu es correcteur au BTS GPME, matière : ${matiere}. Corrige ma réponse avec exigence et bienveillance.
+
+${documents ? `=== DOCUMENTS ===\n${documents}\n\n` : ''}=== QUESTION ===
+${question}
+${consigne ? `Consigne : ${consigne}\n` : ''}
+=== MA RÉPONSE ===
+${reponse}
+
+=== ÉLÉMENTS DE CORRIGÉ (d'autres bonnes réponses sont possibles) ===
+${corrige}
+
+=== CE QUE J'ATTENDS DE TOI ===
+1. ${grille}
+Justifie la note en deux phrases. Ne me surnote pas.
+2. Cite deux passages réussis de ma réponse et explique pourquoi.
+3. Donne mes trois erreurs les plus importantes. Pour chacune : cite le passage, explique le problème, montre comment le corriger.
+4. Corrige les fautes de langue, avec la règle en une ligne.
+5. Réécris une seule phrase de ma copie en mieux, pas tout le texte.
+6. Donne-moi un conseil précis, puis demande-moi de réécrire le passage le plus faible.
+
+Si ma réponse est incomplète, dis-le et note seulement ce qui est écrit. N'invente aucune citation ni aucun article de loi.`;
+}
+const boutonsCorrection = (attrs, m) => `<button type="button" class="btn" data-act="faire-corriger" ${attrs}>Copier pour faire corriger</button><a class="petit" href="${esc(etat.liens['gem_' + m] || 'https://gemini.google.com/app')}" target="_blank" rel="noopener noreferrer">Ouvrir Gemini</a>`;
+
 function casGuide(c) {
   const cle = i => c.id === 'cas' ? String(i) : `${c.id}_${i}`;
   return `<details class="bloc" id="${c.id}"><summary><div class="tt"><h3>${c.titre}</h3><small>${c.duree}</small></div><span class="pastille${etat.revues[c.id] ? ' ok' : ''}">${etat.revues[c.id] ? 'Fait' : 'À faire'}</span></summary>
     <div class="corps"><div class="lecon">${c.enonce}</div>
       ${c.etapes.map((e, i) => `<div class="exo"><label for="r-${cle(i)}"><b>${e.t}</b><br><span class="petit doux">${e.g}</span></label><textarea id="r-${cle(i)}" data-cas="${cle(i)}" rows="${c.sujet ? 7 : 4}" placeholder="Ta réponse">${esc(etat.cas[cle(i)])}</textarea>
-        <div>${boutonCorrige(cle(i))}</div>${ui.corrige[cle(i)] ? `<div class="retour">${e.c}</div>` : ''}</div>`).join('')}
+        <div class="ligne">${boutonsCorrection(`data-c="${c.id}" data-i="${i}" data-cle="${cle(i)}"`, c.m)}${boutonCorrige(cle(i))}</div>${ui.corrige[cle(i)] ? `<div class="retour">${e.c}</div>` : ''}</div>`).join('')}
       <label class="coche"><input type="checkbox" id="c-${c.id}" data-coche="revues" data-id="${c.id}"${etat.revues[c.id] ? ' checked' : ''}><b>${c.sujet ? 'J\'ai travaillé ce sujet' : 'J\'ai travaillé ce cas'}</b></label>
     </div></details>`;
 }
@@ -1555,7 +1722,7 @@ function blocEtape(e, texteCoche, ouvert) {
     <summary><div class="tt"><h2>${e.titre}</h2><small>${e.niveau}</small></div><span class="pastille${fait ? ' ok' : ''}">${fait ? 'Terminée' : 'À faire'}</span></summary>
     <div class="corps">
       <div class="lecon">${e.lecon}</div>
-      ${blocVideo(e)}
+      ${e.yt ? blocVideo(e) : ''}
       ${e.exos ? `<section class="pile" style="gap:12px"><h3>À toi de jouer</h3>${e.exos.map((x, i) => exercice(`${e.id}_${i}`, x, i + 1)).join('')}</section>` : ''}
       ${e.checks ? `<section class="pile" style="gap:10px"><h3>Checklist pratique</h3>${e.checks.map((c, i) => `<label class="coche"><input type="checkbox" id="k-${e.id}-${i}" data-coche="checks" data-id="${e.id}_${i}"${etat.checks[`${e.id}_${i}`] ? ' checked' : ''}><span>${c}</span></label>`).join('')}</section>` : ''}
       ${e.excel ? `<section class="pile" style="gap:12px"><h3>À refaire dans Excel</h3><p class="lecon">${e.excel.consigne}</p>${feuille('Copie ces données, puis colle-les dans la cellule A1 d\'une feuille vide', e.excel.lignes.map(l => l.map(c => typeof c === 'number' ? c.toLocaleString('fr-FR') : c)))}
@@ -1575,11 +1742,15 @@ function pageAccueil() {
   const s = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
   const dus = aRevoir(), suivis = Object.values(etat.rappels).length;
   const rappels = !suivis ? '' : `<section class="section"><h2>À revoir aujourd'hui</h2>${dus.length ? `<p class="petit doux">Essaie d'abord de t'en souvenir sans relire. Chaque réussite espace le rappel suivant : 3, 7, puis 21 jours.</p><div class="mots">${dus.slice(0, 5).map(x => `<div class="rappel"><a href="#${x.h}">${x.t}</a><div class="ligne"><button class="btn" data-act="rappel" data-id="${x.id}" data-ok="0">À retravailler</button><button class="btn plein" data-act="rappel" data-id="${x.id}" data-ok="1">Je m'en souviens</button></div></div>`).join('')}</div>${dus.length > 5 ? `<p class="petit doux">Encore ${dus.length - 5} après ceux-là.</p>` : ''}` : `<div class="carte"><p class="doux">Rien à revoir aujourd'hui. Ce que tu coches revient ici après 3, 7, puis 21 jours.</p></div>`}</section>`;
+  const prochaine = aVenir()[0];
+  const planning = prochaine ? `<section class="section"><div class="ligne entre"><h2>Cette semaine</h2><a class="petit" href="#planning">Voir mon planning</a></div><p class="doux">${esc(prochaine.n)} : ${minuscule(compteJours(joursAvant(prochaine.d)))}.</p>${listeSemaine()}</section>`
+    : `<section class="carte ligne entre"><div><h2>Fixe tes dates d'examen</h2><p class="doux">Tu verras les jours restants et ton programme de la semaine.</p></div><a class="btn" href="#planning">Créer mon planning</a></section>`;
   return entete('Tableau de bord', 'Quinze minutes par jour suffisent pour avancer. Choisis une étape, lance le minuteur, et arrête-toi quand il sonne.') + `
   ${suite.length ? `<section class="carte prochaine" aria-label="Prochaine étape recommandée">
       <div><p class="petit doux">Prochaine étape recommandée</p><h2 style="font-size:1.35rem">${suite[0].t}</h2><p class="doux">${suite[0].d}</p></div>
       <div class="ligne"><a class="btn plein" href="#${suite[0].h}">Commencer</a>${suite.slice(1, 3).map(x => `<a class="btn" href="#${x.h}">${x.t}</a>`).join('')}</div>
     </section>` : `<section class="carte prochaine"><h2>Tout est coché</h2><p class="doux">Entretiens tes acquis avec le quiz d'anglais et tes discussions Gemini.</p></section>`}
+  ${planning}
   ${rappels}
   <section class="section"><h2>Ma progression</h2><div class="grille">
     ${stat('Parcours Excel', p.excel, `${s(nbFaites(EXCEL), 'étape')} sur 4, examen ${examenReussi() ? 'réussi' : 'à passer'}`, 'cap/excel')}
@@ -1587,7 +1758,7 @@ function pageAccueil() {
     ${stat('Module PowerPoint', p.ppt, `${s(nbFaites(POWERPOINT), 'étape')} sur 3`, 'cap/powerpoint')}
     ${stat('Notions de gestion', p.notions, `${s(nbFaites(GESTION), 'notion')} sur ${GESTION.length}`, 'cap/notions')}
     ${stat('BTS GPME et CGE', p.bts, 'Fiches, quiz, études de cas et sujets', 'bts/cge')}
-    ${stat('Vocabulaire anglais A1', p.vocab, `${s(p.mots, 'mot')} sur ${VOCAB.length}`, 'anglais/vocabulaire')}
+    ${stat('Anglais A1', p.anglais, `${s(p.mots, 'mot')} sur ${VOCAB.length}, ${s(nbFaites(GRAMMAIRE), 'leçon')} sur ${GRAMMAIRE.length}`, 'anglais/vocabulaire')}
   </div></section>
   <section class="section"><h2>Ma routine 15 minutes du jour</h2><div class="duo">
     <div class="carte chrono"><span class="petit doux">Minuteur</span><output data-chrono aria-live="off">15:00</output>
@@ -1599,6 +1770,25 @@ function pageAccueil() {
   <section class="section"><h2>Ma sauvegarde</h2><div class="carte pile"><p class="doux">Tes données restent dans ce navigateur, sur cet appareil. Exporte-les de temps en temps, et avant de changer de PC.</p>
     <div class="ligne"><button class="btn" data-act="exporter">Exporter ma sauvegarde (.json)</button><button class="btn" data-act="importer">Importer une sauvegarde (.json)</button></div>
     <div><button class="lien" data-act="reinitialiser">Réinitialiser les données</button></div></div></section>`;
+}
+
+function pagePlanning() {
+  const { lignes, besoin, total } = bilan(), passes = etat.examens.filter(x => joursAvant(x.d) < 0);
+  const ok = besoin <= etat.rythme, heures = n => { const m = n * 15; return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 : ''); };
+  const ligne = (x, corps) => `<div class="carte pile" style="gap:10px"><div class="ligne entre"><div><h3>${esc(x.n)}</h3><p class="petit doux">${dateFr(x.d)}${x.m ? ', ' + BLOCS[x.m] : ''}</p></div><span class="pct">${joursAvant(x.d) < 0 ? 'Passée' : compteJours(joursAvant(x.d))}</span></div>${corps}<div><button class="lien" data-act="examen-suppr" data-id="${x.id}">Retirer cette épreuve</button></div></div>`;
+  return entete('Mon planning', 'Entre tes dates, le site calcule le reste : ce qu\'il te reste à voir, le rythme à tenir et le programme de la semaine.') + `
+    <form class="carte pile" data-form="examen"><h2>Ajouter une épreuve</h2><div class="grille">
+      <label class="champ">Nom<input type="text" id="ex-n" required maxlength="80" placeholder="CGE, écrit"></label>
+      <label class="champ">Date<input type="date" id="ex-d" required min="${aujourdhui()}"></label>
+      <label class="champ">Matière à réviser<select id="ex-m" style="width:100%">${Object.entries(BLOCS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}<option value="">Autre, compte à rebours seulement</option></select></label></div>
+      <p class="petit doux">Prends les dates sur ta convocation ou auprès de ton établissement. Compte aussi les oraux et les examens blancs.</p>
+      <div><button class="btn plein">Ajouter</button></div></form>
+    ${lignes.length ? `<section class="section"><h2>Est-ce que je suis dans les temps ?</h2><div class="carte pile"><div class="retour${ok ? ' ok' : ''}"><b>${!total ? 'Tout est vu' : ok ? 'Oui, tu es dans les temps' : 'Pas encore, il faut accélérer'}</b>${!total ? 'Il te reste à entretenir avec les rappels.' : `Il te faut environ ${besoin} séance${besoin > 1 ? 's' : ''} de 15 minutes par semaine, soit ${heures(besoin)}. Tu en as prévu ${etat.rythme}.${ok ? '' : ' Augmente ton rythme, ou commence par les fiches et les quiz avant les sujets de 3 heures.'}`}</div>
+      <label class="ligne">Séances de 15 minutes par semaine<select id="s-rythme" data-rythme>${[...new Set([3, 5, 6, 7, 10, 14, 21, 28, etat.rythme])].sort((a, b) => a - b).map(n => `<option value="${n}"${n === etat.rythme ? ' selected' : ''}>${n} (${heures(n)})</option>`).join('')}</select></label>
+      <p class="petit doux">Le calcul garde la dernière semaine avant chaque épreuve pour relire. Un sujet complet de CGE compte pour 12 séances.</p></div></section>
+    <section class="section"><div class="ligne entre"><h2>Cette semaine</h2><button class="btn" data-act="reprogrammer">Refaire le programme</button></div>${listeSemaine()}</section>
+    <section class="section"><h2>Mes épreuves</h2><div class="pile" style="gap:12px">${lignes.map(l => ligne(l.x, l.x.m ? `${jauge(l.pct, l.x.n)}<p class="petit doux">${l.reste ? `${l.pct} % vu. Il reste ${l.reste} élément${l.reste > 1 ? 's' : ''}, environ ${heures(l.seances)} de travail.` : 'Tout est vu.'}</p>` : '')).join('')}</div></section>` : ''}
+    ${passes.length ? `<section class="section"><h2>Épreuves passées</h2><div class="pile" style="gap:12px">${passes.map(x => ligne(x, '')).join('')}</div></section>` : ''}`;
 }
 
 function pageCap(sous) {
@@ -1646,7 +1836,7 @@ function formFiche(m) {
 function pageSujets() {
   return `<header class="entete"><h2 style="font-size:1.35rem">Sujets de CGE corrigés</h2><p>Des entraînements au format de l'épreuve : un corpus, trois questions, deux essais au choix. Écris d'abord, ouvre le corrigé ensuite, puis réécris ta réponse. Ce sont des sujets d'entraînement, pas des annales officielles.</p></header>
     <section class="section"><h2>Échauffement et sujets complets</h2><div class="pile" style="gap:12px">${CAS.filter(c => c.m === 'cge').map(casGuide).join('')}</div></section>
-    <section class="section"><h2>Six autres sujets d'essai</h2><p class="doux">Donne-toi quinze minutes pour trouver une problématique et un plan au brouillon, puis compare. D'autres plans sont possibles.</p><div class="pile" style="gap:12px">${ESSAIS.map((x, i) => `<div class="exo"><h3>${x.q}</h3><div>${boutonCorrige('essai' + i).replace('Afficher le corrigé', 'Afficher le plan').replace('Masquer le corrigé', 'Masquer le plan')}</div>${ui.corrige['essai' + i] ? `<div class="retour"><b>Problématique</b>${x.p}<br><br>${x.l.map(([a, c], j) => `<b>${j + 1}. ${a}</b> ${c}`).join('<br><br>')}</div>` : ''}</div>`).join('')}</div></section>`;
+    <section class="section"><h2>Six autres sujets d'essai</h2><p class="doux">Donne-toi quinze minutes pour trouver une problématique et un plan au brouillon, puis compare. D'autres plans sont possibles.</p><div class="pile" style="gap:12px">${ESSAIS.map((x, i) => `<div class="exo"><label for="r-essai${i}"><b>${x.q}</b></label><textarea id="r-essai${i}" data-cas="essai${i}" rows="5" placeholder="Ta problématique et ton plan, ou ton essai complet">${esc(etat.cas['essai' + i])}</textarea><div class="ligne">${boutonsCorrection(`data-c="essai" data-i="${i}" data-cle="essai${i}"`, 'cge')}${boutonCorrige('essai' + i).replace('Afficher le corrigé', 'Afficher le plan').replace('Masquer le corrigé', 'Masquer le plan')}</div>${ui.corrige['essai' + i] ? `<div class="retour"><b>Problématique</b>${x.p}<br><br>${x.l.map(([a, c], j) => `<b>${j + 1}. ${a}</b> ${c}`).join('<br><br>')}</div>` : ''}</div>`).join('')}</div></section>`;
 }
 function pageBts(sous) {
   const items = Object.entries(MATIERES).map(([k, m]) => [k, k === 'cge' ? 'CGE « Le vrai du faux »' : m.nom]);
@@ -1700,13 +1890,17 @@ function nouveauQcm() {
 }
 
 function pageAnglais(sous) {
-  const tete = entete('Anglais, niveau A1', 'Des mots simples, des phrases courtes, un peu chaque jour.') + sousMenu('anglais', [['vocabulaire', 'Vocabulaire A1'], ['quiz', 'Flashcards et quiz'], ['emails', 'Boîte à e-mails']], sous);
+  const tete = entete('Anglais, niveau A1', 'Des mots simples, des phrases courtes, un peu chaque jour.') + sousMenu('anglais', [['vocabulaire', 'Vocabulaire A1'], ['grammaire', 'Grammaire'], ['quiz', 'Flashcards et quiz'], ['emails', 'Boîte à e-mails']], sous);
   const videos = id => `<section class="carte">${blocVideo({ id, yt: RECHERCHES[id] })}</section>`;
   if (sous === 'emails') return tete + videos('ang-mail') + `<p class="doux">Remplace les passages entre crochets avant d'envoyer. Tous les destinataires sont fictifs.</p><div class="pile" style="gap:20px">${EMAILS.map((m, i) => `<article class="carte pile">
       <div class="ligne entre"><div><h2>${m.t}</h2><p class="petit doux">À ${m.a}</p></div><button class="btn plein" data-act="copier-mail" data-i="${i}">Copier</button></div>
       <pre class="texte"><b>Subject:</b> ${m.obj}\n\n${m.corps}</pre>
-      <div class="pile" style="gap:10px"><h3>Trois phrases clés</h3><dl class="cles">${m.k.map(([a, b]) => `<div><dt lang="en">${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></article>`).join('')}</div>`;
+      <div class="pile" style="gap:10px"><h3>Trois phrases clés</h3><dl class="cles">${m.k.map(([a, b]) => `<div><dt>${boutonSon(a)} <span lang="en">${a}</span></dt><dd>${b}</dd></div>`).join('')}</dl></div></article>`).join('')}</div>`;
 
+  if (sous === 'grammaire') {
+    const n = GRAMMAIRE.find(e => !etat.etapes[e.id]);
+    return tete + `<div class="pile">${GRAMMAIRE.map((e, i) => blocEtape(e, `Leçon ${i + 1} terminée`, e === n)).join('')}</div>`;
+  }
   if (sous === 'quiz') {
     if (!ui.flash) nouveauPaquet();
     const f = ui.flash, mot = VOCAB.find(v => v.id === f.l[f.i]);
@@ -1718,20 +1912,20 @@ function pageAnglais(sous) {
       const c = q.qs[q.i], vu = q.pris !== null;
       qcm = `<div class="exo"><p class="petit doux">Question ${q.i + 1} sur ${q.qs.length}. Score : ${q.score}</p><h3>Comment dit-on « ${esc(c.versEn ? c.m.fr : c.m.en)} » en ${c.versEn ? 'anglais' : 'français'} ?</h3>
         ${c.o.map((o, i) => `<button class="choix${vu ? (i === c.a ? ' bon' : i === q.pris ? ' raye' : '') : ''}" style="background:${vu && i === c.a ? 'var(--ok-fond)' : 'var(--fond)'};text-align:left" data-act="qcm-rep" data-i="${i}" id="qr-${i}"${vu ? ' disabled' : ''}>${esc(o)}</button>`).join('')}
-        <div aria-live="polite">${vu ? `<div class="retour${q.pris === c.a ? ' ok' : ''}"><b>${q.pris === c.a ? 'Juste' : 'Non, la réponse est : ' + esc(c.o[c.a])}</b><span lang="en">${c.m.ex}</span></div>` : ''}</div>
+        <div aria-live="polite">${vu ? `<div class="retour${q.pris === c.a ? ' ok' : ''}"><b>${q.pris === c.a ? 'Juste' : 'Non, la réponse est : ' + esc(c.o[c.a])}</b>${boutonSon(c.m.ex)} <span lang="en">${c.m.ex}</span></div>` : ''}</div>
         ${vu ? `<div><button class="btn plein" data-act="qcm-suite" id="qcm-suite">${q.i + 1 < q.qs.length ? 'Question suivante' : 'Voir mon score'}</button></div>` : ''}</div>`;
     }
     return tete + `<section class="section"><div class="ligne entre"><h2>Flashcards</h2><div class="ligne"><label class="sr" for="s-ft">Thème</label><select id="s-ft" data-ui="flashTheme">${optionsTheme(ui.flashTheme)}</select><label class="coche petit"><input type="checkbox" id="s-fa" data-ui="flashTout"${ui.flashTout ? ' checked' : ''}>Inclure les mots maîtrisés</label></div></div>
       <div class="etroit pile">${mot ? `<p class="petit doux">Carte ${f.i + 1} sur ${f.l.length}</p>
         <button class="flash" data-act="flash-tourner" id="flash">${f.dos ? `<strong>${mot.fr}</strong><span lang="en">${mot.ex}</span>` : `<strong lang="en">${mot.en}</strong><span class="doux">[${mot.pr}]</span><span class="petit doux">Clique pour voir la traduction</span>`}</button>
-        <div class="ligne" style="justify-content:center"><button class="btn" data-act="flash-rep" data-ok="0" id="fl-non">À revoir</button><button class="btn plein" data-act="flash-rep" data-ok="1" id="fl-oui">Je connais</button></div>`
+        <div class="ligne" style="justify-content:center"><button class="btn" data-act="flash-rep" data-ok="0" id="fl-non">À revoir</button>${boutonSon(f.dos ? mot.ex : mot.en, 'Écouter')}<button class="btn plein" data-act="flash-rep" data-ok="1" id="fl-oui">Je connais</button></div>`
       : `<div class="carte pile"><h3>${f.l.length ? 'Paquet terminé' : 'Aucune carte à réviser ici'}</h3><p class="doux">${f.l.length ? `Tu connais ${f.sus} carte${f.sus > 1 ? 's' : ''} sur ${f.l.length}.` : 'Tous les mots de ce thème sont maîtrisés. Coche « Inclure les mots maîtrisés » pour les revoir.'}</p><div><button class="btn plein" data-act="flash-new">Nouveau paquet</button></div></div>`}</div></section>
       <section class="section"><div class="ligne entre"><h2>Quiz rapide</h2>${best ? `<span class="petit doux">Meilleur score : ${best.best} sur ${best.total}</span>` : ''}</div><div class="etroit">${qcm}</div></section>`;
   }
 
   const l = VOCAB.filter(v => (ui.theme === 'tous' || v.t === Number(ui.theme)) && (!ui.aRevoir || !etat.vocab[v.id]));
   return tete + videos('ang-vocab') + `<section class="section"><div class="ligne entre"><div class="ligne"><label class="sr" for="s-th">Thème</label><select id="s-th" data-ui="theme">${optionsTheme(ui.theme)}</select><label class="coche petit"><input type="checkbox" id="s-ar" data-ui="aRevoir"${ui.aRevoir ? ' checked' : ''}>À réviser uniquement</label></div><span class="petit doux">${progres().mots} maîtrisés sur ${VOCAB.length}</span></div>
-    ${THEMES_EN.map((t, i) => { const g = l.filter(v => v.t === i); return g.length ? `<h3 style="margin-top:10px">${t}</h3><div class="mots">${g.map(v => `<div class="mot"><div><b lang="en">${v.en}</b> <span class="petit doux">[${v.pr}]</span></div><div>${v.fr}</div><div class="petit doux" lang="en">${v.ex}</div><label class="coche petit"><input type="checkbox" id="v-${v.id}" data-coche="vocab" data-id="${v.id}"${etat.vocab[v.id] ? ' checked' : ''}>Maîtrisé<span class="sr"> : ${v.en}</span></label></div>`).join('')}</div>` : ''; }).join('') || '<div class="carte"><p>Rien à réviser ici, tous les mots sont maîtrisés.</p></div>'}</section>`;
+    ${THEMES_EN.map((t, i) => { const g = l.filter(v => v.t === i); return g.length ? `<h3 style="margin-top:10px">${t}</h3><div class="mots">${g.map(v => `<div class="mot"><div>${boutonSon(v.en)} <b lang="en">${v.en}</b> <span class="petit doux">[${v.pr}]</span></div><div>${v.fr}</div><div class="petit doux">${boutonSon(v.ex)} <span lang="en">${v.ex}</span></div><label class="coche petit"><input type="checkbox" id="v-${v.id}" data-coche="vocab" data-id="${v.id}"${etat.vocab[v.id] ? ' checked' : ''}>Maîtrisé<span class="sr"> : ${v.en}</span></label></div>`).join('')}</div>` : ''; }).join('') || '<div class="carte"><p>Rien à réviser ici, tous les mots sont maîtrisés.</p></div>'}</section>`;
 }
 
 /* Toutes les vidéos au même endroit, y compris celles ajoutées par l'utilisateur. */
@@ -1762,9 +1956,10 @@ function pagePrompts() {
    ===================================================================== */
 const PAGES = {
   accueil: { n: 'Tableau de bord', f: pageAccueil },
+  planning: { n: 'Mon planning', f: pagePlanning },
   cap: { n: 'Cap Contrôle de Gestion', f: pageCap, s: ['excel', 'powerbi', 'powerpoint', 'notions'] },
   bts: { n: 'BTS GPME et CGE', f: pageBts, s: ['cge', 'sujets', 'grh', 'cejm', 'sfdp', 'rcf'] },
-  anglais: { n: 'Anglais A1', f: pageAnglais, s: ['vocabulaire', 'quiz', 'emails'] },
+  anglais: { n: 'Anglais A1', f: pageAnglais, s: ['vocabulaire', 'grammaire', 'quiz', 'emails'] },
   videos: { n: 'Vidéos', f: pageVideos },
   prompts: { n: 'Boîte à prompts et pont Gemini', f: pagePrompts }
 };
@@ -1786,10 +1981,11 @@ function rendreCote() {
 function rendre(garder = true) {
   const vue = $('#vue'), focus = document.activeElement?.id, brouillons = [], blocs = [];
   if (garder) {
-    vue.querySelectorAll('input[type=text][id], textarea[id]').forEach(x => { if (x.value !== x.defaultValue) brouillons.push([x.id, x.value]); });
+    vue.querySelectorAll('input[type=text][id], input[type=date][id], textarea[id]').forEach(x => { if (x.value !== x.defaultValue) brouillons.push([x.id, x.value]); });
     vue.querySelectorAll('details[id]').forEach(d => blocs.push([d.id, d.open]));
   }
   const r = route();
+  assurerSemaine();
   rendreCote();
   vue.innerHTML = PAGES[r.page].f(r.sous);
   for (const [id, v] of brouillons) { const x = document.getElementById(id); if (x) x.value = v; }
@@ -1838,6 +2034,21 @@ function sonner() {
 /* =====================================================================
    9. ACTIONS (clics, formulaires, saisies)
    ===================================================================== */
+/* Voix anglaise du navigateur : aucun fichier audio, aucun service externe. */
+const synthese = window.speechSynthesis;
+synthese?.getVoices(); // lance le chargement des voix
+function parler(texte) {
+  if (!synthese) return toast('Ce navigateur ne sait pas lire à voix haute. Essaie avec Chrome.');
+  const voix = synthese.getVoices(), en = voix.filter(v => /^en[-_]/i.test(v.lang));
+  if (voix.length && !en.length) return toast('Aucune voix anglaise sur cet appareil. Ajoute-la dans les réglages de synthèse vocale.');
+  const u = new SpeechSynthesisUtterance(texte);
+  u.lang = 'en-GB'; u.rate = .85;
+  const v = en.find(x => /^en[-_]GB/i.test(x.lang)) || en[0];
+  if (v) { u.voice = v; u.lang = v.lang; }
+  u.onerror = e => { if (!['canceled', 'interrupted'].includes(e.error)) toast('La lecture a échoué. Vérifie le son de ton appareil.'); };
+  synthese.cancel(); synthese.speak(u);
+}
+
 /* Lecteur vidéo : il vit hors de la page, donc il continue quand on change d'onglet. */
 function lire(u, titre) {
   const src = integrer(u);
@@ -1878,6 +2089,23 @@ const ACTIONS = {
     if (ui.form?.id === f.id) ui.form = null;
     maj(); toast('Fiche supprimée.');
   },
+  'faire-corriger'(b) {
+    const { c, i, cle } = b.dataset, reponse = (etat.cas[cle] || '').trim();
+    if (reponse.length < 20) { document.getElementById('r-' + cle).focus(); return toast('Écris d\'abord ta réponse, même courte.'); }
+    if (c === 'essai') {
+      const x = ESSAIS[i];
+      return copier(promptCorrection({ matiere: 'culture générale et expression, thème « Le vrai du faux »', question: 'Essai : ' + x.q, corrige: `Problématique possible : ${x.p}\n` + x.l.map(([a, d], j) => `${j + 1}. ${a} ${d}`).join('\n'), reponse, essai: true }), b);
+    }
+    const k = CAS.find(x => x.id === c), e = k.etapes[i];
+    copier(promptCorrection({ matiere: MATIERES[k.m].long.toLowerCase(), documents: enTexte(k.enonce), question: e.t, consigne: e.g, corrige: enTexte(e.c), reponse, essai: e.t.startsWith('Essai') }), b);
+  },
+  dire(b) { parler(b.dataset.dire); },
+  'examen-suppr'(b) {
+    const x = etat.examens.find(y => y.id === b.dataset.id);
+    if (!confirm(`Retirer « ${x.n} » du planning ?`)) return;
+    etat.examens = etat.examens.filter(y => y !== x); programmer(); maj();
+  },
+  reprogrammer() { programmer(); maj(); toast('Programme mis à jour.'); },
   rappel(b) {
     const p = etat.rappels[b.dataset.id];
     p.n = b.dataset.ok === '1' ? p.n + 1 : 0; p.d = aujourdhui();
@@ -1939,7 +2167,7 @@ const FORMULAIRES = {
   },
   exo(f) {
     const id = f.dataset.id, [e, i] = id.split('_');
-    const x = [...EXCEL, ...POWERBI, ...GESTION].find(z => z.id === e).exos[i];
+    const x = [...EXCEL, ...POWERBI, ...GESTION, ...GRAMMAIRE].find(z => z.id === e).exos[i];
     const v = x.t !== 'q' ? f.querySelector('input').value : f.querySelector('input:checked')?.value;
     if (v === undefined || !String(v).trim()) return toast('Donne une réponse avant de vérifier.');
     etat.exos[id] = { v, s: bonneReponse(x, v) ? 'ok' : 'ko' };
@@ -1955,6 +2183,14 @@ const FORMULAIRES = {
     maj();
     $('#res-' + id).scrollIntoView({ block: 'center' }); $('#res-' + id).focus({ preventScroll: true });
     if (!avant && powerbiOuvert()) toast('Excel est validé. Power BI est maintenant ouvert.');
+  },
+  examen() {
+    const n = $('#ex-n').value.trim(), d = $('#ex-d').value, m = $('#ex-m').value;
+    if (!n || !dateValide(d)) return toast('Il faut un nom et une date.');
+    if (joursAvant(d) < 0) return toast('Cette date est déjà passée.');
+    etat.examens.push({ id: nouvelId(), n, d, m });
+    $('#ex-n').value = ''; $('#ex-d').value = '';
+    programmer(); maj(); toast('Épreuve ajoutée.');
   },
   fiche(f) {
     const t = $('#fi-t').value.trim(), s = $('#fi-s').value.trim(), c = $('#fi-c').value.trim();
@@ -1991,6 +2227,7 @@ document.addEventListener('change', e => {
     if (d.coche === 'etapes' || d.coche === 'revues') { if (x.checked) etat.rappels[d.id] = { n: 0, d: aujourdhui() }; else delete etat.rappels[d.id]; }
     maj();
     if (!avant && powerbiOuvert()) toast('Excel est validé. Power BI est maintenant ouvert.');
+  } else if (d.rythme !== undefined) { etat.rythme = Number(x.value); programmer(); maj();
   } else if (d.ui) {
     ui[d.ui] = x.type === 'checkbox' ? x.checked : x.value;
     if (d.ui.startsWith('flash')) nouveauPaquet();
