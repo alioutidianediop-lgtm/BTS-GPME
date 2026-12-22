@@ -1229,7 +1229,11 @@ const VIDEOS = {
   sfdp: [['_sleDNLGT4Q', 'Réussir l\'épreuve E6'], ['IQINvznuDp4', 'Gestion des risques et démarche qualité']],
   rcf: [['5ulKyQuwe78', 'Analyser le processus commercial'], ['W7pacpeOU-8', 'Recherche et choix des fournisseurs'], ['m2HnwebLbFY', 'Comparer les fournisseurs']]
 };
-const RECHERCHES = { cge: 'bts+culture+generale+le+vrai+du+faux+2027+essai+corpus', grh: 'bts+gpme+grh+heures+supplementaires+rupture+contrat+de+travail', cejm: 'bts+cejm+methode+cas+pratique+juridique', sfdp: 'bts+gpme+gestion+des+risques+qualite+pdca', rcf: 'bts+gpme+relation+clients+fournisseurs+devis+facture+relance' };
+Object.assign(VIDEOS, {
+  'ang-vocab': [['pPhZ4EbCQjo', '40 mots clés pour débutants (7 min)'], ['bqJzkcMwDOY', '50 verbes importants (35 min)'], ['5hcct6hPcOI', 'Écoute et compréhension A1 (20 min)'], ['KmktQwRQh2g', 'Cours complet depuis zéro (2 h)']],
+  'ang-mail': [['jYyUHjwAGbY', 'Rédiger un e-mail en anglais'], ['oeShJXIOXCA', 'Phrases pour parler anglais au travail (7 min)'], ['Ttswwoky4Cg', '40 formules pour le travail (38 min)']]
+});
+const RECHERCHES = { 'ang-vocab': 'anglais+debutant+a1+cours+complet+en+francais', 'ang-mail': 'ecrire+email+professionnel+anglais+cours+en+francais', cge: 'bts+culture+generale+le+vrai+du+faux+2027+essai+corpus', grh: 'bts+gpme+grh+heures+supplementaires+rupture+contrat+de+travail', cejm: 'bts+cejm+methode+cas+pratique+juridique', sfdp: 'bts+gpme+gestion+des+risques+qualite+pdca', rcf: 'bts+gpme+relation+clients+fournisseurs+devis+facture+relance' };
 
 /* =====================================================================
    2. ÉTAT ET SAUVEGARDE
@@ -1697,7 +1701,8 @@ function nouveauQcm() {
 
 function pageAnglais(sous) {
   const tete = entete('Anglais, niveau A1', 'Des mots simples, des phrases courtes, un peu chaque jour.') + sousMenu('anglais', [['vocabulaire', 'Vocabulaire A1'], ['quiz', 'Flashcards et quiz'], ['emails', 'Boîte à e-mails']], sous);
-  if (sous === 'emails') return tete + `<p class="doux">Remplace les passages entre crochets avant d'envoyer. Tous les destinataires sont fictifs.</p><div class="pile" style="gap:20px">${EMAILS.map((m, i) => `<article class="carte pile">
+  const videos = id => `<section class="carte">${blocVideo({ id, yt: RECHERCHES[id] })}</section>`;
+  if (sous === 'emails') return tete + videos('ang-mail') + `<p class="doux">Remplace les passages entre crochets avant d'envoyer. Tous les destinataires sont fictifs.</p><div class="pile" style="gap:20px">${EMAILS.map((m, i) => `<article class="carte pile">
       <div class="ligne entre"><div><h2>${m.t}</h2><p class="petit doux">À ${m.a}</p></div><button class="btn plein" data-act="copier-mail" data-i="${i}">Copier</button></div>
       <pre class="texte"><b>Subject:</b> ${m.obj}\n\n${m.corps}</pre>
       <div class="pile" style="gap:10px"><h3>Trois phrases clés</h3><dl class="cles">${m.k.map(([a, b]) => `<div><dt lang="en">${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></article>`).join('')}</div>`;
@@ -1725,8 +1730,24 @@ function pageAnglais(sous) {
   }
 
   const l = VOCAB.filter(v => (ui.theme === 'tous' || v.t === Number(ui.theme)) && (!ui.aRevoir || !etat.vocab[v.id]));
-  return tete + `<section class="section"><div class="ligne entre"><div class="ligne"><label class="sr" for="s-th">Thème</label><select id="s-th" data-ui="theme">${optionsTheme(ui.theme)}</select><label class="coche petit"><input type="checkbox" id="s-ar" data-ui="aRevoir"${ui.aRevoir ? ' checked' : ''}>À réviser uniquement</label></div><span class="petit doux">${progres().mots} maîtrisés sur ${VOCAB.length}</span></div>
+  return tete + videos('ang-vocab') + `<section class="section"><div class="ligne entre"><div class="ligne"><label class="sr" for="s-th">Thème</label><select id="s-th" data-ui="theme">${optionsTheme(ui.theme)}</select><label class="coche petit"><input type="checkbox" id="s-ar" data-ui="aRevoir"${ui.aRevoir ? ' checked' : ''}>À réviser uniquement</label></div><span class="petit doux">${progres().mots} maîtrisés sur ${VOCAB.length}</span></div>
     ${THEMES_EN.map((t, i) => { const g = l.filter(v => v.t === i); return g.length ? `<h3 style="margin-top:10px">${t}</h3><div class="mots">${g.map(v => `<div class="mot"><div><b lang="en">${v.en}</b> <span class="petit doux">[${v.pr}]</span></div><div>${v.fr}</div><div class="petit doux" lang="en">${v.ex}</div><label class="coche petit"><input type="checkbox" id="v-${v.id}" data-coche="vocab" data-id="${v.id}"${etat.vocab[v.id] ? ' checked' : ''}>Maîtrisé<span class="sr"> : ${v.en}</span></label></div>`).join('')}</div>` : ''; }).join('') || '<div class="carte"><p>Rien à réviser ici, tous les mots sont maîtrisés.</p></div>'}</section>`;
+}
+
+/* Toutes les vidéos au même endroit, y compris celles ajoutées par l'utilisateur. */
+function pageVideos() {
+  const groupe = (nom, l) => `<section class="section"><h2>${nom}</h2><div class="mots">${l.map(x => {
+    const u = etat.liens['yt_' + x.id];
+    return `<div class="rappel"><a href="#${x.h}">${x.t}</a><div class="ligne" style="flex:1.6 1 320px">${(VIDEOS[x.id] || []).map(([v, t]) => boutonVideo('https://www.youtube.com/watch?v=' + v, t)).join('')}${u ? (integrer(u) ? boutonVideo(u, 'Ma vidéo', 'plein') : externe(u, 'Ma vidéo', 'plein')) : ''}</div></div>`;
+  }).join('')}</div></section>`;
+  const etapes = (l, s) => l.map(e => ({ id: e.id, t: e.titre, h: `cap/${s}/${e.id}` }));
+  return entete('Vidéos', 'Clique sur un bouton ▶ pour lancer la vidéo ici. Le lien souligné mène à la leçon, où tu peux ajouter ta propre vidéo.')
+    + groupe('Excel', etapes(EXCEL, 'excel'))
+    + groupe('Contrôle de gestion', etapes(GESTION, 'notions'))
+    + groupe('BTS GPME et CGE', Object.entries(MATIERES).map(([id, m]) => ({ id, t: m.nom, h: 'bts/' + id })))
+    + groupe('Anglais', [{ id: 'ang-vocab', t: 'Vocabulaire et écoute', h: 'anglais/vocabulaire' }, { id: 'ang-mail', t: 'E-mails et anglais au travail', h: 'anglais/emails' }])
+    + groupe('PowerPoint', etapes(POWERPOINT, 'powerpoint'))
+    + (powerbiOuvert() ? groupe('Power BI', etapes(POWERBI, 'powerbi')) : '<p class="petit doux">Les vidéos Power BI apparaîtront ici quand Excel sera validé.</p>');
 }
 
 function pagePrompts() {
@@ -1744,6 +1765,7 @@ const PAGES = {
   cap: { n: 'Cap Contrôle de Gestion', f: pageCap, s: ['excel', 'powerbi', 'powerpoint', 'notions'] },
   bts: { n: 'BTS GPME et CGE', f: pageBts, s: ['cge', 'sujets', 'grh', 'cejm', 'sfdp', 'rcf'] },
   anglais: { n: 'Anglais A1', f: pageAnglais, s: ['vocabulaire', 'quiz', 'emails'] },
+  videos: { n: 'Vidéos', f: pageVideos },
   prompts: { n: 'Boîte à prompts et pont Gemini', f: pagePrompts }
 };
 function route() {
