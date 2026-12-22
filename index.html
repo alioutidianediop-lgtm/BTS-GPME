@@ -2207,10 +2207,10 @@ function parler(texte) {
    L'audio part directement du navigateur vers l'API de Google, sans autre serveur.
    ===================================================================== */
 const CLE_IA = 'qg-cle-gemini', API = 'https://generativelanguage.googleapis.com/v1beta/';
-const lireIa = () => { try { const x = JSON.parse(localStorage.getItem(CLE_IA)); return estObjet(x) && x.k && x.m ? { k: x.k, m: x.m, l: Array.isArray(x.l) ? x.l : null } : null; } catch { return null; } };
+const lireIa = () => { try { const x = JSON.parse(localStorage.getItem(CLE_IA)); return estObjet(x) && x.k && x.m ? { k: x.k, m: x.m, l: x.v === 2 && Array.isArray(x.l) ? x.l : null } : null; } catch { return null; } };
 const MAX_PRISE = 120; // secondes
 /* phase : repos, ecoute, reflechit, parle. tour : { audio, url, sec, r (réponse du coach) } */
-const coach = { mode: 'pro', sujet: COACH.pro.sujets[0], oral: null, phase: 'repos', tours: [], libre: false, essai: 0, serie: 0, prise: null, attente: null, erreur: '', modele: '', delai: 22000, envoi: null, arret: null, info: '' };
+const coach = { mode: 'pro', sujet: COACH.pro.sujets[0], oral: null, phase: 'repos', tours: [], libre: false, essai: 0, serie: 0, prise: null, attente: null, erreur: '', modele: '', delai: 22000, pause: 4000, envoi: null, arret: null, info: '' };
 
 async function appelIa(chemin, cle, corps, delai = 20000) {
   const arret = new AbortController(), minuterie = setTimeout(() => { arret.lent = true; arret.abort(); }, delai);
@@ -2229,7 +2229,7 @@ async function appelIa(chemin, cle, corps, delai = 20000) {
     : 'Google a refusé la demande : ' + (m.slice(0, 160) || 'erreur ' + r.status));
   err.code = r.status; err.detail = m; throw err;
 }
-/* Modèles à essayer, dans l'ordre : le Flash stable le plus récent, le Flash-Lite le plus récent, puis le Flash précédent.
+/* Modèles à essayer, dans l'ordre : Flash et Flash-Lite stables, du plus récent au plus ancien.
    La liste vient de Google, pour ne pas dépendre de noms qui seront retirés un jour. */
 async function choisirModeles(cle) {
   const l = []; let page = '';
@@ -2237,11 +2237,11 @@ async function choisirModeles(cle) {
   const lus = l.map(m => ({ n: m.name, v: /^models\/gemini-(\d+)(?:\.(\d+))?-flash(-lite)?$/.exec(m.name), ok: (m.supportedGenerationMethods || []).includes('generateContent') })).filter(m => m.v && m.ok)
     .sort((a, b) => b.v[1] - a.v[1] || (b.v[2] || 0) - (a.v[2] || 0));
   const flash = lus.filter(m => !m.v[3]), lite = lus.filter(m => m.v[3]);
-  const choix = [flash[0], lite[0], flash[1]].filter(Boolean).map(m => m.n);
+  const choix = [flash[0], lite[0], flash[1], lite[1], flash[2]].filter(Boolean).map(m => m.n);
   if (!choix.length) throw new Error('Cette clé ne donne accès à aucun modèle Gemini Flash.');
   return choix;
 }
-const garderIa = ia => { try { if (localStorage.getItem(CLE_IA)) localStorage.setItem(CLE_IA, JSON.stringify(ia)); } catch { /* rien */ } };
+const garderIa = ia => { try { if (localStorage.getItem(CLE_IA)) localStorage.setItem(CLE_IA, JSON.stringify({ ...ia, v: 2 })); } catch { /* rien */ } };
 
 /* Convertit la prise en WAV mono 16 kHz, un format accepté par Gemini quel que soit le navigateur. */
 async function enWav(blob) {
@@ -2267,25 +2267,38 @@ async function demanderIa(wav, moi) {
   const corps = { systemInstruction: { parts: [{ text: consigneActuelle(true) }] }, contents,
     generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: Object.fromEntries(CHAMPS_IA.map(c => [c, { type: 'STRING' }])), required: CHAMPS_IA, propertyOrdering: CHAMPS_IA }, thinkingConfig: { thinkingLevel: 'MINIMAL' } } };
   if (!ia.l) { ia.l = await choisirModeles(ia.k); ia.m = ia.l[0]; garderIa(ia); }
-  /* Un modèle lent, saturé ou retiré est remplacé par le suivant. Celui qui a répondu passe en premier pour la suite. */
-  const ordre = [...new Set([coach.modele, ...ia.l].filter(m => ia.l.includes(m)))], delai = coach.delai + wav.size / 60; // une connexion lente a plus de temps
-  let d, derniere;
-  for (const m of ordre) {
-    if (coach.envoi !== moi) return null;
-    try {
-      try { d = await appelIa(m + ':generateContent', ia.k, corps, delai); } catch (e) {
-        if (e.code !== 400 || !/thinking/i.test(e.detail)) throw e;
-        delete corps.generationConfig.thinkingConfig; d = await appelIa(m + ':generateContent', ia.k, corps, delai);
-      }
-      coach.modele = m; break;
-    } catch (e) {
-      if (e.code === 404) garderIa({ k: ia.k, m: ia.m }); // la liste sera relue au prochain envoi
-      if (!(e.code === 'lent' || e.code === 404 || e.code === 429 || e.code >= 500)) throw e;
-      derniere = e; coach.info = 'Ce modèle est occupé, j\'en essaie un autre.'; majAttente(moi);
+  /* Premier tour avec la demande complète. Si Google échoue partout, second tour avec une demande simplifiée,
+     au cas où une option poserait problème. Le modèle qui a répondu passe en premier pour la suite. */
+  let ordre = [...new Set([coach.modele, ...ia.l].filter(m => ia.l.includes(m)))], d, derniere;
+  const delai = coach.delai + wav.size / 60, essais = []; // une connexion lente a plus de temps
+  for (let tour = 1; tour <= 2 && ordre.length && !d; tour++) {
+    if (tour === 2) {
+      coach.info = 'Google est chargé. Je réessaie dans un instant.'; majAttente(moi);
+      await new Promise(ok => setTimeout(ok, coach.pause));
+      corps.generationConfig = { responseMimeType: 'application/json' };
+      corps.systemInstruction.parts.push({ text: 'Réponds uniquement avec un objet JSON contenant ces champs de texte, dans cet ordre : ' + CHAMPS_IA.join(', ') + '.' });
     }
+    const encore = [];
+    for (const m of ordre) {
+      if (coach.envoi !== moi) return null;
+      if (essais.length && Date.now() - moi.debut > coach.delai * 4) break;
+      try {
+        try { d = await appelIa(m + ':generateContent', ia.k, corps, delai); } catch (e) {
+          if (e.code !== 400 || !/thinking/i.test(e.detail) || !corps.generationConfig.thinkingConfig) throw e;
+          delete corps.generationConfig.thinkingConfig; d = await appelIa(m + ':generateContent', ia.k, corps, delai);
+        }
+        coach.modele = m; break;
+      } catch (e) {
+        if (e.code === 404) garderIa({ k: ia.k, m: ia.m }); // la liste sera relue au prochain envoi
+        if (!(e.code === 'lent' || e.code === 404 || e.code === 429 || e.code >= 500)) throw e;
+        essais.push(m.replace('models/gemini-', '') + ' ' + e.code); if (e.code >= 500) encore.push(m);
+        derniere = e; coach.info = 'Ce modèle est occupé, j\'en essaie un autre.'; majAttente(moi);
+      }
+    }
+    ordre = encore;
   }
-  if (!d) throw derniere;
-  const brut = (d.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+  if (!d) throw Object.assign(derniere, { message: derniere.message + ' Détail : ' + essais.join(', ') + '.' + (derniere.detail ? ' Google dit : ' + derniere.detail.slice(0, 200) : '') });
+  const brut = (d.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').replace(/^[^{]*|[^}]*$/g, '');
   let r; try { r = JSON.parse(brut); } catch { throw new Error('Gemini n\'a pas donné de réponse lisible. Réessaie, ou reformule.'); }
   r = Object.fromEntries(CHAMPS_IA.map(c => [c, typeof r?.[c] === 'string' ? r[c].trim() : '']));
   if (!r.transcription) throw new Error('Le coach n\'a pas entendu de parole. Rapproche-toi du micro.');
@@ -2584,7 +2597,7 @@ const FORMULAIRES = {
   async 'cle-ia'() {
     const k = $('#cle-ia').value.trim(), b = $('#cle-ia-ok'); if (!k) return;
     b.disabled = true; b.textContent = 'Je vérifie';
-    try { const l = await choisirModeles(k); localStorage.setItem(CLE_IA, JSON.stringify({ k, m: l[0], l })); coach.modele = ''; }
+    try { const l = await choisirModeles(k); localStorage.setItem(CLE_IA, JSON.stringify({ k, m: l[0], l, v: 2 })); coach.modele = ''; }
     catch (e) { b.disabled = false; b.textContent = 'Activer le coach'; return toast(e.message); }
     nouveauDialogue(coach.mode, coach.sujet, coach.oral); if (surCoach()) rendre(); toast('Le coach est prêt.');
   },
