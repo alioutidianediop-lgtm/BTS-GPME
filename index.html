@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Révisions BTS GPME, Excel, Power BI, PowerPoint et anglais A1.">
+<title>QG Révisions BTS & Cap Contrôle de Gestion</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231D4ED8'/%3E%3Cpath d='M9 21v-5M16 21V10M23 21v-8' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* ---------- Base ---------- */
+:root {
+  --fond: #FFFFFF; --carte: #F7F8FA; --bord: #E2E6EC;
+  --texte: #1F2937; --doux: #6B7280; --accent: #1D4ED8;
+  --ok: #15803D; --ok-fond: #DCFCE7; --verrou: #9CA3AF;
+  --rayon: 10px; --barre: 272px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.6 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+h1, h2, h3, h4, p { margin: 0; }
+h1 { font-size: 1.75rem; line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 1.2rem; line-height: 1.35; letter-spacing: -.01em; }
+h3 { font-size: 1rem; line-height: 1.4; }
+h4 { font-size: .95rem; margin-top: 1.6rem; }
+a { color: var(--accent); }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font: .88em/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; background: var(--fond); border: 1px solid var(--bord); border-radius: 5px; padding: .1em .35em; overflow-wrap: anywhere; }
+kbd { font: .82em/1.4 inherit; font-family: inherit; background: var(--fond); border: 1px solid var(--bord); border-bottom-width: 2px; border-radius: 5px; padding: .05em .4em; }
+.doux { color: var(--doux); } .petit { font-size: .875rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+svg { flex: none; }
+
+/* ---------- Structure ---------- */
+.cote { position: fixed; inset: 0 auto 0 0; width: var(--barre); background: var(--carte); border-right: 1px solid var(--bord); padding: 24px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; z-index: 20; }
+.cote .marque { font-weight: 650; line-height: 1.35; padding: 0 8px; }
+.cote .global { padding: 0 8px; }
+.cote nav { display: grid; gap: 4px; }
+.cote nav a { display: block; padding: 9px 12px; border: 1px solid transparent; border-radius: 8px; text-decoration: none; color: var(--texte); font-size: .94rem; line-height: 1.35; }
+.cote nav a:hover { background: var(--fond); }
+.cote nav a[aria-current] { background: var(--fond); border-color: var(--bord); color: var(--accent); font-weight: 600; }
+.cote .mini-chrono { margin-top: auto; padding: 0 8px; }
+main { margin-left: var(--barre); padding: 48px 40px 96px; }
+.page { max-width: 960px; margin: 0 auto; display: grid; gap: 32px; }
+.page > *, .pile > *, .grille > * { min-width: 0; }
+.entete { display: grid; gap: 8px; }
+.entete p { color: var(--doux); max-width: 68ch; }
+.pile { display: grid; gap: 16px; }
+.section { display: grid; gap: 14px; }
+.topbar { display: none; }
+.voile { display: none; }
+
+/* ---------- Composants ---------- */
+.carte { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 20px; }
+.grille { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.ligne { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.entre { justify-content: space-between; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--bord); background: var(--fond); color: var(--texte); font-size: .92rem; font-weight: 550; line-height: 1.3; text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--verrou); }
+.btn.plein { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.plein:hover { filter: brightness(.92); }
+.btn.fait { background: var(--ok-fond); border-color: var(--ok); color: var(--ok); }
+.btn:disabled { color: var(--verrou); cursor: not-allowed; }
+.lien { background: none; border: 0; padding: 4px 0; color: var(--doux); font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lien:hover { color: var(--texte); }
+input[type=text], input[type=url], textarea, select { width: 100%; min-height: 40px; padding: 8px 12px; background: var(--fond); border: 1px solid var(--bord); border-radius: 8px; font-size: .95rem; }
+input::placeholder, textarea::placeholder { color: var(--doux); }
+input.formule { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+textarea { resize: vertical; min-height: 88px; line-height: 1.55; }
+select { width: auto; max-width: 100%; }
+label.champ { display: grid; gap: 5px; font-size: .9rem; font-weight: 550; }
+input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); flex: none; cursor: pointer; }
+.coche { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.saisie { display: flex; gap: 8px; }
+.saisie > input { flex: 1; min-width: 0; }
+.jauge { height: 6px; background: var(--bord); border-radius: 99px; overflow: hidden; }
+.jauge > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
+.jauge.fini > i { background: var(--ok); }
+.pct { font-variant-numeric: tabular-nums; font-weight: 600; }
+.pastille { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; font-weight: 550; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--bord); background: var(--fond); color: var(--doux); white-space: nowrap; }
+.pastille.ok { background: var(--ok-fond); border-color: transparent; color: var(--ok); }
+.sous { display: flex; gap: 4px; border-bottom: 1px solid var(--bord); overflow-x: auto; }
+.sous a { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; color: var(--doux); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; font-size: .95rem; }
+.sous a:hover { color: var(--texte); }
+.sous a[aria-current] { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.sous a:focus-visible { outline-offset: -2px; }
+
+/* ---------- Leçons et fiches dépliables ---------- */
+details.bloc { border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--carte); scroll-margin-top: 80px; }
+details.bloc > summary { list-style: none; cursor: pointer; padding: 16px 20px; display: flex; gap: 12px; align-items: center; border-radius: var(--rayon); }
+details.bloc > summary::-webkit-details-marker { display: none; }
+details.bloc > summary::before { content: ""; width: 7px; height: 7px; border: solid var(--doux); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; flex: none; }
+details.bloc[open] > summary::before { transform: rotate(45deg); }
+summary .tt { flex: 1; min-width: 0; }
+summary .tt small { display: block; color: var(--doux); font-size: .86rem; font-weight: 400; }
+.corps { padding: 4px 20px 22px; display: grid; gap: 22px; }
+.corps > * { min-width: 0; }
+.lecon { max-width: 74ch; overflow-wrap: break-word; }
+.carte.lecon { max-width: none; }
+.lecon > p { margin-top: .75rem; } .lecon > p:first-child, .lecon > h4:first-child { margin-top: 0; }
+.brut { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 74ch; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .9rem; }
+table.mini { margin-top: .9rem; width: 100%; background: var(--fond); border: 1px solid var(--bord); }
+.mini th, .mini td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--bord); }
+.mini th { color: var(--doux); font-weight: 550; font-size: .84rem; }
+.mini tr:last-child td { border-bottom: 0; }
+.feuille { margin: 1rem 0 0; } .feuille figcaption { font-size: .86rem; color: var(--doux); margin-bottom: 6px; }
+.feuille table { background: var(--fond); font-variant-numeric: tabular-nums; }
+.feuille th, .feuille td { border: 1px solid var(--bord); padding: 5px 12px; white-space: nowrap; height: 32px; }
+.feuille th { background: var(--carte); color: var(--doux); font-weight: 500; text-align: center; font-size: .82rem; }
+.feuille tr:nth-child(2) td { font-weight: 600; }
+
+/* ---------- Exercices ---------- */
+.exo { background: var(--fond); border: 1px solid var(--bord); border-radius: 8px; padding: 16px; display: grid; gap: 12px; }
+.exo > * { min-width: 0; }
+.exo fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 8px; }
+.exo legend { padding: 0; margin-bottom: 10px; font-weight: 550; }
+.choix { display: flex; gap: 10px; padding: 8px 12px; border: 1px solid var(--bord); border-radius: 8px; cursor: pointer; }
+.choix:hover { border-color: var(--verrou); }
+.choix.bon { background: var(--ok-fond); border-color: var(--ok); }
+.choix.raye { border-color: var(--doux); }
+.retour { padding: 10px 14px; border-radius: 8px; background: var(--carte); border: 1px solid var(--bord); font-size: .94rem; }
+.retour.ok { background: var(--ok-fond); border-color: transparent; }
+.retour b:first-child { display: block; }
+
+/* ---------- Tableau de bord ---------- */
+.stat { display: grid; gap: 12px; align-content: space-between; text-decoration: none; color: inherit; }
+a.stat:hover { border-color: var(--verrou); }
+.prochaine { border-color: var(--accent); display: grid; gap: 14px; }
+.chrono { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.chrono output { font-size: 3.6rem; line-height: 1; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.duo { display: grid; gap: 14px; grid-template-columns: 1fr 1.4fr; }
+
+/* ---------- Anglais ---------- */
+.mots { border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--carte); }
+.mot { display: grid; grid-template-columns: 1.1fr 1.1fr 1.7fr auto; gap: 4px 16px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--bord); }
+.mot:last-child { border-bottom: 0; }
+.mot > * { min-width: 0; }
+.flash { width: 100%; min-height: 240px; display: grid; place-content: center; gap: 10px; text-align: center; background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); cursor: pointer; padding: 28px; }
+.flash:hover { border-color: var(--verrou); }
+.flash strong { font-size: 2rem; line-height: 1.2; letter-spacing: -.02em; }
+.etroit { max-width: 620px; width: 100%; margin: 0 auto; }
+pre.texte { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .93rem; background: var(--fond); border: 1px solid var(--bord); border-radius: 8px; padding: 16px; }
+pre.texte.long { max-height: 220px; overflow-y: auto; }
+.cles { margin: 0; display: grid; gap: 8px; font-size: .93rem; } .cles dt { font-weight: 550; } .cles dd { margin: 0; color: var(--doux); }
+
+/* ---------- Message temporaire ---------- */
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--texte); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: .92rem; opacity: 0; pointer-events: none; transition: .2s; z-index: 50; max-width: calc(100vw - 32px); }
+#toast.vu { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 900px) {
+  .topbar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; background: var(--fond); border-bottom: 1px solid var(--bord); padding: 8px 16px; font-weight: 600; font-size: .95rem; }
+  .cote { transform: translateX(-100%); visibility: hidden; transition: transform .2s, visibility .2s; width: min(300px, 86vw); }
+  .menu-ouvert .cote { transform: none; visibility: visible; }
+  .menu-ouvert .voile { display: block; position: fixed; inset: 0; background: rgb(31 41 55 / .35); z-index: 15; }
+  main { margin-left: 0; padding: 28px 16px 80px; }
+  .duo { grid-template-columns: 1fr; }
+  h1 { font-size: 1.45rem; }
+  .corps { padding: 4px 16px 18px; } details.bloc > summary { padding: 14px 16px; }
+  table.mini { display: block; overflow-x: auto; }
+  .mot { grid-template-columns: 1fr auto; } .mot > :nth-child(2), .mot > :nth-child(3) { grid-column: 1; } .mot > :nth-child(4) { grid-column: 2; grid-row: 1 / span 3; }
+}
+@media (max-width: 520px) { .saisie { flex-wrap: wrap; } .saisie > input { flex-basis: 100%; } summary .pastille { display: none; } summary .pastille.ok { display: inline-flex; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="btn" data-act="menu" aria-label="Ouvrir le menu" aria-expanded="false" id="btn-menu"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 4h14M2 9h14M2 14h14"/></svg></button>
+  <span>QG Révisions BTS</span>
+</header>
+<div class="voile" data-act="menu"></div>
+<aside class="cote" id="cote"></aside>
+<main id="main" tabindex="-1" style="outline:0"><div class="page" id="vue"></div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fichier" accept=".json,application/json" hidden>
+<noscript>Cette application a besoin de JavaScript pour fonctionner.</noscript>
+<script>
+'use strict';
+/* =====================================================================
+   1. CONTENU PÉDAGOGIQUE
+   Tout le texte des cours est ici. Pour corriger une leçon, une question
+   ou un mot de vocabulaire, c'est la seule partie à modifier.
+   ===================================================================== */
+
+/* Dessine un petit extrait de feuille Excel (lettres de colonnes + numéros de lignes). */
+function feuille(titre, lignes) {
+  const lettres = lignes[0].map((_, i) => String.fromCharCode(65 + i));
+  return `<figure class="feuille"><figcaption>${titre}</figcaption><div class="scroll"><table>
+    <tr><th></th>${lettres.map(l => `<th>${l}</th>`).join('')}</tr>
+    ${lignes.map((r, i) => `<tr><th>${i + 1}</th>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}
+  </table></div></figure>`;
+}
+
+/* Types d'exercices :
+   t:'q' = QCM      (q question, o options, a index de la bonne réponse, e explication)
+   t:'f' = formule  (q question, a formules acceptées, h indice, e explication, dax:true pour Power BI) */
+
+const EXCEL = [
+  {
+    id: 'xl1', titre: 'Étape 1 : les bases absolues', niveau: 'Niveau 0',
+    yt: 'formation+excel+debutant+complet+francais',
+    lecon: `
+      <h4>L'interface en deux minutes</h4>
+      <p>Un fichier Excel s'appelle un <b>classeur</b>. Il contient des <b>feuilles</b>, visibles en bas. Chaque feuille est une grille : les colonnes portent des lettres, les lignes des numéros. En haut, le <b>ruban</b> regroupe les commandes. Juste au-dessus de la grille, la <b>barre de formule</b> montre ce que contient vraiment la cellule sélectionnée.</p>
+      <h4>Cellules et plages</h4>
+      <p>Une cellule se nomme par sa colonne puis sa ligne : <code>B2</code>. Une plage regroupe plusieurs cellules : <code>B2:B10</code> va de B2 à B10 incluses. Le deux-points veut dire « jusqu'à ».</p>
+      <h4>Les formats</h4>
+      <p>Le format change l'affichage, jamais la valeur. Une cellule qui affiche 15 % contient en réalité 0,15. Dans l'onglet Accueil, groupe Nombre, choisis Nombre, Monétaire, Pourcentage ou Date. Raccourci à retenir : <kbd>Ctrl</kbd> + <kbd>1</kbd> ouvre la fenêtre complète.</p>
+      <h4>Trier, filtrer, figer</h4>
+      <p>Clique dans ton tableau puis Données, Trier ou Filtrer. Le tri change l'ordre des lignes. Le filtre masque celles qui ne t'intéressent pas, sans rien supprimer. Pour garder les titres visibles quand tu descends : Affichage, Figer les volets, Figer la ligne supérieure.</p>
+      <h4>Les cinq premières formules</h4>
+      <p>Une formule commence toujours par <code>=</code>. Les arguments se séparent par un point-virgule dans Excel en français.</p>
+      <table class="mini"><tr><th>Formule</th><th>Ce qu'elle fait</th></tr>
+        <tr><td><code>=SOMME(B2:B5)</code></td><td>Additionne la plage</td></tr>
+        <tr><td><code>=MOYENNE(B2:B5)</code></td><td>Calcule la moyenne</td></tr>
+        <tr><td><code>=MIN(B2:B5)</code></td><td>Trouve la plus petite valeur</td></tr>
+        <tr><td><code>=MAX(B2:B5)</code></td><td>Trouve la plus grande valeur</td></tr>
+        <tr><td><code>=NB(B2:B5)</code></td><td>Compte les cellules qui contiennent un nombre</td></tr></table>
+      <h4>Exemple : le suivi des dépenses mensuelles</h4>
+      ${feuille('Dépenses du premier trimestre, en euros', [
+        ['Poste', 'Janvier', 'Février', 'Mars'],
+        ['Loyer', '1 200', '1 200', '1 200'],
+        ['Énergie', '310', '295', '260'],
+        ['Fournitures', '140', '85', '120'],
+        ['Déplacements', '420', '380', '515'],
+        ['Total', '2 070', '1 960', '2 095']])}
+      <p>Ce que voit un contrôleur de gestion : le loyer est fixe, l'énergie baisse, et la hausse de mars vient des déplacements (+135 € par rapport à février). Le total dit <i>combien</i>. Le détail dit <i>pourquoi</i>.</p>`,
+    exos: [
+      { t: 'f', q: `Dans le tableau ci-dessus, quelle formule écris-tu en B6 pour obtenir le total de janvier ?`, a: ['=SOMME(B2:B5)', '=B2+B3+B4+B5'], h: `La fonction est SOMME et la plage va de la première dépense (B2) à la dernière (B5).`, e: `<code>=SOMME(B2:B5)</code> donne 2 070 €. On s'arrête à B5 : inclure B6 ferait boucler la formule sur elle-même (référence circulaire).` },
+      { t: 'f', q: `Quelle formule donne la dépense moyenne de déplacements sur les trois mois ?`, a: ['=MOYENNE(B5:D5)', '=SOMME(B5:D5)/3', '=SOMME(B5:D5)/NB(B5:D5)'], h: `Cette fois la plage est horizontale : une seule ligne, de la colonne B à la colonne D.`, e: `<code>=MOYENNE(B5:D5)</code> donne 438,33 €. Une plage peut être horizontale, verticale ou rectangulaire.` }
+    ]
+  },
+  {
+    id: 'xl2', titre: 'Étape 2 : logique et calculs professionnels', niveau: 'Intermédiaire',
+    yt: 'excel+formule+si+somme+si+reference+absolue+francais',
+    lecon: `
+      <h4>Références relatives et absolues</h4>
+      <p>Quand tu recopies une formule vers le bas, Excel décale les références. <code>=D2</code> devient <code>=D3</code>. C'est pratique, sauf quand une cellule doit rester fixe, comme un taux ou un total. Le signe <code>$</code> bloque ce qui le suit.</p>
+      <table class="mini"><tr><th>Écriture</th><th>Ce qui est bloqué</th></tr>
+        <tr><td><code>A1</code></td><td>Rien</td></tr><tr><td><code>$A$1</code></td><td>La colonne et la ligne</td></tr>
+        <tr><td><code>$A1</code></td><td>La colonne seulement</td></tr><tr><td><code>A$1</code></td><td>La ligne seulement</td></tr></table>
+      <p>La touche <kbd>F4</kbd> fait défiler ces quatre versions pendant la saisie.</p>
+      <h4>Le tableau de travail</h4>
+      ${feuille('Chiffre d\'affaires par commercial, en euros', [
+        ['Commercial', 'Région', 'CA N-1', 'CA N', 'Objectif', 'Variation'],
+        ['Amine', 'Nord', '42 000', '48 300', '45 000', '15 %'],
+        ['Claire', 'Sud', '51 000', '47 940', '50 000', '-6 %'],
+        ['Hugo', 'Nord', '38 000', '41 800', '40 000', '10 %'],
+        ['Inès', 'Sud', '29 500', '33 040', '35 000', '12 %']])}
+      <h4>Les formules conditionnelles</h4>
+      <table class="mini"><tr><th>Formule</th><th>Lecture</th></tr>
+        <tr><td><code>=SI(D2>=E2;"Atteint";"À revoir")</code></td><td>Si le CA atteint l'objectif, affiche Atteint, sinon À revoir</td></tr>
+        <tr><td><code>=SI(ET(D2>=E2;D2>C2);"Prime";"")</code></td><td>Les deux conditions doivent être vraies</td></tr>
+        <tr><td><code>=SI(OU(D2&lt;E2;D2&lt;C2);"Alerte";"")</code></td><td>Une seule condition suffit</td></tr>
+        <tr><td><code>=SOMME.SI(B2:B5;"Sud";D2:D5)</code></td><td>Additionne le CA des lignes Sud</td></tr>
+        <tr><td><code>=SOMME.SI.ENS(D2:D5;B2:B5;"Nord";D2:D5;">45000")</code></td><td>Plusieurs critères. La plage à additionner passe en premier</td></tr>
+        <tr><td><code>=NB.SI(B2:B5;"Nord")</code></td><td>Compte les lignes Nord</td></tr></table>
+      <h4>Variations et marges</h4>
+      <p>Variation en % : <code>(N - N-1) / N-1</code>. On divise toujours par le point de départ. Entre deux pourcentages, on parle en <b>points</b> : passer de 20 % à 25 % de marge, c'est +5 points.</p>
+      <p>Marge commerciale = prix de vente HT moins coût d'achat HT. Le <b>taux de marge</b> divise cette marge par le coût d'achat. Le <b>taux de marque</b> la divise par le prix de vente. Acheté 60 €, vendu 100 € : marge de 40 €, taux de marge de 66,7 %, taux de marque de 40 %. Les confondre est un piège classique.</p>`,
+    exos: [
+      { t: 'f', q: `En F2, quelle formule calcule la variation du CA d'Amine entre N-1 (C2) et N (D2) ?`, a: ['=(D2-C2)/C2', '=D2/C2-1', '=(D2/C2)-1'], h: `Valeur d'arrivée moins valeur de départ, le tout divisé par la valeur de départ. Attention aux parenthèses.`, e: `<code>=(D2-C2)/C2</code> donne 0,15, soit 15 % une fois le format Pourcentage appliqué. Sans parenthèses, Excel ferait la division avant la soustraction.` },
+      { t: 'f', q: `Quelle formule calcule le CA N total de la région Nord (régions en B2:B5, CA en D2:D5) ?`, a: ['=SOMME.SI(B2:B5;"Nord";D2:D5)', '=SOMME.SI.ENS(D2:D5;B2:B5;"Nord")', '=SOMME.SI(B2:B5;"=Nord";D2:D5)'], h: `SOMME.SI attend trois arguments : où chercher, quoi chercher (entre guillemets), quoi additionner.`, e: `<code>=SOMME.SI(B2:B5;"Nord";D2:D5)</code> donne 90 100 €. Les deux plages doivent avoir la même taille.` }
+    ]
+  },
+  {
+    id: 'xl3', titre: 'Étape 3 : recherche, croisement et nettoyage', niveau: 'Confirmé',
+    yt: 'excel+recherchev+recherchex+index+equiv+complet+francais',
+    lecon: `
+      <h4>Le besoin</h4>
+      <p>Tu as une liste de commandes avec des références, et un catalogue avec les prix. Tu veux ramener le prix dans les commandes sans rien retaper. C'est le travail des fonctions de recherche.</p>
+      ${feuille('Catalogue (A à C) et recherche (E et F)', [
+        ['Réf', 'Désignation', 'Prix HT', '', 'Réf cherchée', 'Résultat'],
+        ['P100', 'Chaise', '45', '', 'P200', '180'],
+        ['P200', 'Bureau', '180', '', '', ''],
+        ['P300', 'Lampe', '32', '', '', '']])}
+      <h4>Trois façons d'y arriver</h4>
+      <table class="mini"><tr><th>Formule</th><th>À savoir</th></tr>
+        <tr><td><code>=RECHERCHEV(E2;A2:C4;3;FAUX)</code></td><td>Cherche dans la première colonne et renvoie la 3e. <code>FAUX</code> impose une correspondance exacte. Ne sait pas regarder à gauche</td></tr>
+        <tr><td><code>=RECHERCHEX(E2;A2:A4;C2:C4;"Introuvable")</code></td><td>Plus lisible, cherche dans tous les sens, gère l'absence de résultat. Disponible dans Excel 2021 et Microsoft 365</td></tr>
+        <tr><td><code>=INDEX(C2:C4;EQUIV(E2;A2:A4;0))</code></td><td><code>EQUIV</code> trouve la position, <code>INDEX</code> renvoie la valeur. Marche dans toutes les versions</td></tr></table>
+      <p>Pense à bloquer le catalogue (<code>$A$2:$C$4</code>) avant de recopier la formule vers le bas.</p>
+      <h4>Gérer les erreurs</h4>
+      <p><code>#N/A</code> signifie « valeur introuvable ». <code>=SIERREUR(formule;"Introuvable")</code> affiche un texte propre à la place. À utiliser une fois la formule testée, sinon tu caches aussi tes vraies erreurs.</p>
+      <h4>Nettoyer les données</h4>
+      <p><b>Doublons :</b> repère-les d'abord avec Accueil, Mise en forme conditionnelle, Valeurs en double. Fais une copie avant Données, Supprimer les doublons. <b>Espaces parasites :</b> <code>=SUPPRESPACE(A2)</code> règle la plupart des recherches qui échouent sans raison visible.</p>
+      <h4>Tableaux structurés</h4>
+      <p>Sélectionne tes données puis <kbd>Ctrl</kbd> + <kbd>L</kbd>. Le tableau s'agrandit tout seul, les formules se recopient, et tu peux écrire <code>=SOMME(Ventes[Montant])</code>, bien plus lisible qu'une plage.</p>
+      <h4>Mise en forme conditionnelle</h4>
+      <p>Elle colore une cellule selon sa valeur. En contrôle de gestion, sers-t'en pour faire ressortir les écarts qui dépassent un seuil, par exemple 5 %. Deux couleurs suffisent.</p>`,
+    exos: [
+      { t: 'f', q: `Avec RECHERCHEV, quelle formule ramène le prix de la référence saisie en E2 (catalogue en A2:C4, correspondance exacte) ?`, a: ['=RECHERCHEV(E2;A2:C4;3;FAUX)', '=RECHERCHEV(E2;A2:C4;3;0)'], h: `Quatre arguments : la valeur cherchée, le tableau, le numéro de la colonne à renvoyer, puis FAUX.`, e: `<code>=RECHERCHEV(E2;A2:C4;3;FAUX)</code> renvoie 180. Le 3 compte à partir de la première colonne du tableau choisi, pas de la feuille.` },
+      { t: 'f', q: `Même recherche avec RECHERCHEX, en affichant "Introuvable" si la référence n'existe pas. Références en A2:A4, prix en C2:C4.`, a: ['=RECHERCHEX(E2;A2:A4;C2:C4;"Introuvable")', '=RECHERCHEX(E2;A2:A4;C2:C4;"Introuvable";0)', '=SIERREUR(RECHERCHEX(E2;A2:A4;C2:C4);"Introuvable")'], h: `Dans l'ordre : quoi chercher, où chercher, quoi renvoyer, et le texte en cas d'échec.`, e: `<code>=RECHERCHEX(E2;A2:A4;C2:C4;"Introuvable")</code>. Pas de numéro de colonne à compter, donc la formule résiste si on insère une colonne.` }
+    ]
+  },
+  {
+    id: 'xl4', titre: 'Étape 4 : tableaux croisés dynamiques et reporting', niveau: 'Avancé',
+    yt: 'excel+tableau+croise+dynamique+tableau+de+bord+francais',
+    lecon: `
+      <h4>Préparer la source</h4>
+      <p>Un bon TCD commence par une source propre : une ligne d'en-têtes, une ligne par opération, aucune ligne vide, aucune cellule fusionnée, aucun sous-total. Transforme-la en tableau structuré avec <kbd>Ctrl</kbd> + <kbd>L</kbd>.</p>
+      <h4>Créer le TCD</h4>
+      <p>Clique dans la source, puis Insertion, Tableau croisé dynamique, Nouvelle feuille. Tu places ensuite tes champs dans quatre zones :</p>
+      <table class="mini"><tr><th>Zone</th><th>Rôle</th><th>Exemple</th></tr>
+        <tr><td>Lignes</td><td>Ce que tu compares</td><td>Région</td></tr>
+        <tr><td>Colonnes</td><td>Le deuxième axe</td><td>Mois</td></tr>
+        <tr><td>Valeurs</td><td>Ce que tu mesures</td><td>Somme du CA</td></tr>
+        <tr><td>Filtres</td><td>Ce que tu isoles</td><td>Année</td></tr></table>
+      <p>Clic droit sur une valeur, puis Afficher les valeurs, pour passer en % du total ou en écart par rapport au mois précédent. Aucun calcul à écrire.</p>
+      <h4>Actualiser</h4>
+      <p>Un TCD ne suit pas toujours la source en direct. Clic droit, Actualiser, ou <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F5</kbd> pour tout rafraîchir. C'est l'oubli le plus fréquent.</p>
+      <h4>Champs calculés</h4>
+      <p>Analyse du tableau croisé dynamique, Champs, éléments et jeux, Champ calculé. Exemple : <code>=Marge/CA</code>. Le calcul se fait sur les <b>totaux</b> de chaque groupe, donc le taux obtenu est bien pondéré.</p>
+      <h4>Segments et graphiques croisés</h4>
+      <p>Insérer un segment ajoute des boutons de filtre. Un clic droit puis Connexions de rapport relie un même segment à plusieurs TCD. Un graphique croisé dynamique suit les mêmes filtres.</p>
+      <h4>Structure d'un mini-tableau de bord</h4>
+      <p>Garde trois feuilles : <b>Données</b>, <b>Calculs</b> (les TCD) et <b>Tableau de bord</b>. Sur la dernière, place en haut 3 ou 4 chiffres clés (CA, marge, écart à l'objectif), au centre l'évolution mensuelle, en bas le détail par région ou produit, sur le côté les segments. Termine par une phrase de commentaire : le constat, la cause, l'action proposée.</p>`,
+    exos: [
+      { t: 'q', q: `Tu ajoutes 50 ventes sous ta source. Le TCD affiche toujours l'ancien total. Quelle est la bonne méthode ?`, o: ['Supprimer le TCD et le refaire', 'Mettre la source en tableau structuré, puis actualiser le TCD', 'Taper le nouveau total directement dans le TCD', 'Changer le format des cellules'], a: 1, e: `Le tableau structuré s'étend aux nouvelles lignes et l'actualisation relit la source. Si la source est une plage fixe, actualiser ne suffit pas : les lignes ajoutées restent dehors.` },
+      { t: 'q', q: `Tu veux le taux de marge par région, avec des ventes de montants très différents. Que fais-tu ?`, o: ['La moyenne des taux de marge de chaque vente', 'La somme des taux de marge', 'Un champ calculé qui divise la marge par le CA', 'Un filtre sur la colonne marge'], a: 2, e: `Le champ calculé divise la marge totale par le CA total de la région. Une moyenne simple donnerait le même poids à une vente de 10 € et à une vente de 10 000 €.` }
+    ]
+  }
+];
+
+const EXAMEN_EXCEL = [
+  { t: 'f', q: `Écris la formule qui calcule la moyenne des ventes de C2 à C13.`, a: ['=MOYENNE(C2:C13)', '=SOMME(C2:C13)/NB(C2:C13)', '=SOMME(C2:C13)/12'], e: `<code>=MOYENNE(C2:C13)</code>.` },
+  { t: 'q', q: `Ton tableau fait 400 lignes et tu perds les titres de colonnes en descendant. Quelle commande utilises-tu ?`, o: ['Fusionner et centrer', 'Figer les volets', 'Trier de A à Z', 'Protéger la feuille'], a: 1, e: `Affichage, Figer les volets garde la ligne de titres à l'écran.` },
+  { t: 'f', q: `En D2, affiche "OK" si C2 est supérieur ou égal à 1000, sinon "Alerte".`, a: ['=SI(C2>=1000;"OK";"Alerte")', '=SI(C2<1000;"Alerte";"OK")'], e: `<code>=SI(C2>=1000;"OK";"Alerte")</code>. Les textes vont entre guillemets, le nombre non.` },
+  { t: 'q', q: `Tu recopies vers le bas <code>=A2*$B$1</code>, saisie en C2. Que contient C5 ?`, o: ['<code>=A5*$B$4</code>', '<code>=A2*$B$1</code>', '<code>=A5*$B$1</code>', '<code>=$A$5*B1</code>'], a: 2, e: `A2 est relative, elle descend de trois lignes. <code>$B$1</code> est absolue, elle ne bouge pas.` },
+  { t: 'f', q: `B2 contient le CA N-1 et C2 le CA N. Écris la formule de la variation relative.`, a: ['=(C2-B2)/B2', '=C2/B2-1', '=(C2/B2)-1'], e: `<code>=(C2-B2)/B2</code>, puis format Pourcentage.` },
+  { t: 'q', q: `Tu veux le CA total de la région Sud, uniquement pour le mois de mars. Quelle fonction choisis-tu ?`, o: ['<code>NB.SI</code>', '<code>SOMME.SI.ENS</code>', '<code>RECHERCHEV</code>', '<code>MOYENNE</code>'], a: 1, e: `Il y a une somme et deux critères, donc <code>SOMME.SI.ENS</code>. <code>NB.SI</code> compterait les lignes.` },
+  { t: 'f', q: `Avec RECHERCHEV, cherche la valeur de A2 dans la plage G2:J50 et renvoie la 4e colonne, en correspondance exacte.`, a: ['=RECHERCHEV(A2;G2:J50;4;FAUX)', '=RECHERCHEV(A2;G2:J50;4;0)'], e: `<code>=RECHERCHEV(A2;G2:J50;4;FAUX)</code>. En pratique, bloque la plage avec des $ avant de recopier.` },
+  { t: 'q', q: `Quel est l'avantage de RECHERCHEX sur RECHERCHEV ?`, o: ['Elle fonctionne dans toutes les versions d\'Excel', 'Elle peut renvoyer une colonne située à gauche', 'Elle additionne les résultats', 'Elle supprime les doublons'], a: 1, e: `RECHERCHEX cherche dans tous les sens. En revanche, elle n'existe pas dans les versions anciennes d'Excel.` },
+  { t: 'q', q: `Ton responsable veut filtrer un tableau de bord en cliquant sur des boutons. Qu'ajoutes-tu ?`, o: ['Un segment', 'Un commentaire', 'Une validation de données', 'Un saut de page'], a: 0, e: `Le segment filtre un ou plusieurs TCD en un clic.` },
+  { t: 'q', q: `Une RECHERCHEV affiche <code>#N/A</code>. Qu'est-ce que ça veut dire ?`, o: ['La colonne est trop étroite', 'Il y a une division par zéro', 'Le nom de la fonction est mal écrit', 'La valeur cherchée n\'a pas été trouvée'], a: 3, e: `<code>#N/A</code> signale une valeur introuvable. Colonne trop étroite : <code>#####</code>. Division par zéro : <code>#DIV/0!</code>. Fonction mal écrite : <code>#NOM?</code>.` }
+];
+
+const POWERBI = [
+  {
+    id: 'pb1', titre: 'Étape 1 : Power Query', niveau: 'Importer et nettoyer', yt: 'power+query+power+bi+debutant+complet+francais',
+    lecon: `
+      <h4>À quoi ça sert</h4>
+      <p>Power BI Desktop est gratuit et tourne sous Windows. Power Query en est la porte d'entrée : il importe tes données, les nettoie, et <b>enregistre chaque étape</b>. Le mois suivant, tu cliques sur Actualiser et tout se rejoue.</p>
+      <h4>Importer</h4>
+      <p>Accueil, Obtenir les données, puis Excel, CSV ou Dossier. Choisis <b>Transformer les données</b> plutôt que Charger, pour nettoyer avant.</p>
+      <h4>Les gestes de nettoyage</h4>
+      <table class="mini"><tr><th>Problème</th><th>Solution</th></tr>
+        <tr><td>Les titres sont dans la première ligne</td><td>Utiliser la première ligne pour les en-têtes</td></tr>
+        <tr><td>Une date est lue comme du texte</td><td>Changer le type de la colonne</td></tr>
+        <tr><td>Il y a des espaces en trop</td><td>Transformer, Format, Supprimer les espaces</td></tr>
+        <tr><td>Nom et prénom sont collés</td><td>Fractionner la colonne par délimiteur</td></tr>
+        <tr><td>Les mois sont en colonnes</td><td>Dépivoter les colonnes</td></tr></table>
+      <h4>Ajouter ou fusionner</h4>
+      <p><b>Ajouter</b> empile des tables de même structure (janvier sous décembre). <b>Fusionner</b> rapproche deux tables avec une clé commune, comme une RECHERCHEV.</p>`,
+    exos: [
+      { t: 'q', q: `Tu reçois douze fichiers mensuels avec les mêmes colonnes. Comment obtenir une seule table ?`, o: ['Fusionner les requêtes', 'Ajouter les requêtes', 'Dépivoter les colonnes', 'Fractionner la colonne'], a: 1, e: `Ajouter empile les lignes. Fusionner ajouterait des colonnes à partir d'une clé.` },
+      { t: 'q', q: `Ta table a une colonne Produit puis douze colonnes, de Janvier à Décembre. Que fais-tu avant de l'analyser ?`, o: ['Je dépivote les colonnes de mois', 'Je supprime onze colonnes', 'Je trie par produit', 'Je ne change rien'], a: 0, e: `Dépivoter donne trois colonnes : Produit, Mois, Montant. C'est le format attendu par Power BI.` }
+    ]
+  },
+  {
+    id: 'pb2', titre: 'Étape 2 : modélisation en étoile', niveau: 'Relier les tables', yt: 'power+bi+modele+en+etoile+relations+table+de+faits+dimensions+francais',
+    lecon: `
+      <h4>Faits et dimensions</h4>
+      <p>Une <b>table de faits</b> enregistre ce qui se passe : une ligne par vente, avec un montant et des clés. Une <b>table de dimension</b> décrit : les clients, les produits, le calendrier. Les faits répondent à « combien », les dimensions à « qui, quoi, quand, où ».</p>
+      <table class="mini"><tr><th>Table</th><th>Type</th><th>Colonnes</th></tr>
+        <tr><td>Ventes</td><td>Faits</td><td>Date, ID_Client, ID_Produit, Quantité, Montant</td></tr>
+        <tr><td>Clients</td><td>Dimension</td><td>ID_Client, Nom, Région</td></tr>
+        <tr><td>Produits</td><td>Dimension</td><td>ID_Produit, Libellé, Catégorie</td></tr>
+        <tr><td>Calendrier</td><td>Dimension</td><td>Date, Mois, Trimestre, Année</td></tr></table>
+      <h4>La relation 1 à plusieurs</h4>
+      <p>Un client apparaît une seule fois dans Clients (côté <b>1</b>) et plusieurs fois dans Ventes (côté <b>*</b>). Dans la vue Modèle, tu glisses la clé d'une table vers l'autre. Le filtre circule de la dimension vers les faits.</p>
+      <h4>Pourquoi une étoile</h4>
+      <p>La table de faits au centre, les dimensions autour. Les mesures restent simples et les filtres prévisibles. Évite de relier deux tables de faits entre elles : passe par une dimension commune.</p>`,
+    exos: [
+      { t: 'q', q: `Laquelle de ces tables est une table de faits ?`, o: ['Liste des clients', 'Calendrier', 'Lignes de factures', 'Catalogue produits'], a: 2, e: `Les lignes de factures enregistrent des événements mesurables. Les trois autres décrivent.` },
+      { t: 'q', q: `Entre Clients et Ventes, où se trouve le côté « 1 » de la relation ?`, o: ['Du côté Ventes', 'Du côté Clients', 'Des deux côtés', 'Aucun des deux'], a: 1, e: `Chaque client est unique dans Clients. Si Power BI propose « plusieurs à plusieurs », cherche des doublons dans ta dimension.` }
+    ]
+  },
+  {
+    id: 'pb3', titre: 'Étape 3 : mesures DAX et tableau de bord', niveau: 'Calculer et décider', yt: 'power+bi+dax+calculate+divide+tableau+de+bord+debutant+francais',
+    lecon: `
+      <h4>Mesure ou colonne calculée</h4>
+      <p>Une <b>colonne calculée</b> se calcule ligne par ligne et se stocke. Une <b>mesure</b> se calcule à la demande, selon les filtres actifs. Pour un indicateur, choisis presque toujours une mesure.</p>
+      <h4>Trois fonctions pour commencer</h4>
+      <table class="mini"><tr><th>Mesure</th><th>Rôle</th></tr>
+        <tr><td><code>CA = SUM(Ventes[Montant])</code></td><td>Additionne une colonne</td></tr>
+        <tr><td><code>CA Nord = CALCULATE([CA];Clients[Région]="Nord")</code></td><td>Recalcule une mesure en changeant le filtre</td></tr>
+        <tr><td><code>Taux de marge = DIVIDE([Marge];[CA])</code></td><td>Divise sans planter quand le dénominateur vaut zéro</td></tr></table>
+      <p>Selon tes réglages, Power BI attend une virgule ou un point-virgule entre les arguments. Le vérificateur ci-dessous accepte les deux.</p>
+      <h4>Concevoir pour décider</h4>
+      <p>Pars d'une question : « Quelles régions sont sous l'objectif, et pourquoi ? » Mets les indicateurs clés en haut à gauche, là où l'œil commence. Une courbe pour le temps, des barres pour comparer, une matrice pour le détail. Quatre à six visuels par page, pas plus. Un chiffre seul ne dit rien : compare-le à l'objectif ou à N-1.</p>`,
+    exos: [
+      { t: 'f', dax: true, q: `Écris la mesure CA qui additionne la colonne Montant de la table Ventes.`, a: ['SUM(Ventes[Montant])'], h: `La syntaxe est : nom = SUM(Table[Colonne]). La colonne va entre crochets.`, e: `<code>CA = SUM(Ventes[Montant])</code>.` },
+      { t: 'f', dax: true, q: `Les mesures [Marge] et [CA] existent. Écris la mesure du taux de marge sans risque de division par zéro.`, a: ['DIVIDE([Marge];[CA])', 'DIVIDE([Marge];[CA];0)', 'DIVIDE([Marge];[CA];BLANK())'], h: `Utilise DIVIDE avec le numérateur, puis le dénominateur.`, e: `<code>Taux de marge = DIVIDE([Marge];[CA])</code>. Si le CA vaut zéro, le résultat est vide au lieu d'une erreur.` }
+    ]
+  }
+];
+
+const POWERPOINT = [
+  {
+    id: 'pp1', titre: 'Étape 1 : structure et hiérarchie visuelle', niveau: 'Clarifier le message', yt: 'powerpoint+presentation+professionnelle+structure+hierarchie+visuelle+francais',
+    lecon: `
+      <h4>Une idée, une diapositive</h4>
+      <p>Si tu as besoin du mot « et » pour résumer une slide, coupe-la en deux. Le public lit ou t'écoute, rarement les deux. Moins il lit, mieux il t'entend.</p>
+      <h4>Des titres d'action</h4>
+      <p>Un titre d'action énonce la conclusion. Le public doit comprendre l'exposé en lisant seulement les titres.</p>
+      <table class="mini"><tr><th>Titre vague</th><th>Titre d'action</th></tr>
+        <tr><td>Résultats du trimestre</td><td>Le CA progresse de 12 %, porté par la région Nord</td></tr>
+        <tr><td>Problèmes de livraison</td><td>Un seul transporteur cause 70 % des retards</td></tr></table>
+      <h4>Guider l'œil</h4>
+      <p>Le plus important est le plus gros, le plus contrasté ou le plus isolé. Reste sur trois tailles de texte : titre (28 à 36 points), texte (18 à 24), source (12 à 14). Le vide sert à séparer, garde-le.</p>
+      <h4>Le plan simple qui marche</h4>
+      <p>Situation, problème, proposition, preuve, demande. Commence sur papier, ouvre PowerPoint ensuite.</p>`,
+    checks: ['Chaque slide porte une seule idée', 'Chaque titre énonce une conclusion', 'Les titres lus à la suite racontent l\'exposé', 'Aucun texte sous 18 points, hors sources', 'La dernière slide dit ce que j\'attends du public']
+  },
+  {
+    id: 'pp2', titre: 'Étape 2 : masques, grilles et cohérence', niveau: 'Gagner du temps', yt: 'powerpoint+masque+des+diapositives+alignement+grille+repere+francais',
+    lecon: `
+      <h4>Le masque des diapositives</h4>
+      <p>Affichage, Masque des diapositives. Tu y règles une fois les polices, les couleurs, le logo et le numéro de page. La diapositive du haut commande tout. Celles du dessous sont des <b>dispositions</b> : titre, texte et image, chiffre clé. Utilise les espaces réservés au lieu de zones de texte libres, et chaque modification suivra partout.</p>
+      <h4>Aligner sans tricher</h4>
+      <p>Sélectionne plusieurs objets, puis Format de forme, Aligner. « Distribuer horizontalement » égalise les espaces. Affichage, Repères crée des lignes de référence. Fixe des marges identiques sur toutes les slides et tiens-t'y.</p>
+      <h4>La cohérence graphique</h4>
+      <p>Une police, deux au maximum. Une couleur d'accent pour attirer l'œil, des gris pour le reste. Un seul style d'icônes. Pour copier une mise en forme : <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>C</kbd> puis <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>V</kbd>.</p>
+      <h4>Vérifier</h4>
+      <p>Affichage, Trieuse de diapositives. Vues en miniature, les slides doivent avoir l'air de la même famille. Celle qui dépasse saute aux yeux.</p>`,
+    checks: ['Polices et couleurs réglées dans le masque', 'Mêmes marges sur toutes les slides', 'Objets alignés avec l\'outil Aligner', 'Une seule couleur d\'accent', 'Contrôle fait dans la trieuse de diapositives']
+  },
+  {
+    id: 'pp3', titre: 'Étape 3 : présenter des chiffres en réunion', niveau: 'Convaincre', yt: 'powerpoint+presenter+chiffres+graphiques+data+storytelling+francais',
+    lecon: `
+      <h4>Choisir le bon graphique</h4>
+      <table class="mini"><tr><th>Tu veux montrer</th><th>Utilise</th></tr>
+        <tr><td>Une évolution</td><td>Une courbe</td></tr>
+        <tr><td>Une comparaison</td><td>Des barres, triées</td></tr>
+        <tr><td>Une répartition, 2 ou 3 parts</td><td>Un anneau, ou des barres si les parts sont proches</td></tr>
+        <tr><td>Le passage du budget au réel</td><td>Un graphique en cascade</td></tr>
+        <tr><td>Un seul résultat</td><td>Le chiffre, en très grand</td></tr></table>
+      <h4>Nettoyer le graphique</h4>
+      <p>Retire la 3D, le quadrillage lourd et la légende si tu peux nommer les séries directement. Mets tout en gris, sauf la donnée dont tu parles. Des barres partent toujours de zéro.</p>
+      <h4>Raconter le chiffre</h4>
+      <p>Quatre temps : <b>le constat</b> (« La marge perd 3 points »), <b>la cause</b> (« Le prix du bois a augmenté de 18 % »), <b>la conséquence</b> (« Soit 24 000 € sur l'année »), <b>la décision</b> (« Je propose d'augmenter nos prix de 4 % en mars »).</p>
+      <h4>À l'oral</h4>
+      <p>Annonce ce que montre l'axe avant de commenter. Laisse trois secondes de silence. Arrondis : « presque 2,1 millions » passe mieux que « 2 087 412 euros ». Garde les tableaux détaillés en annexe pour les questions.</p>`,
+    checks: ['Le graphique correspond à mon message', 'Une seule donnée est mise en couleur', 'La source et l\'unité sont indiquées', 'Je peux donner la cause et la décision en deux phrases', 'J\'ai répété à voix haute, chronomètre en main']
+  }
+];
+
+/* ---------------------------- BTS GPME & CGE ---------------------------- */
+const MATIERES = {
+  cge: {
+    nom: 'CGE', titre: 'CGE : « Le vrai du faux »', long: 'Culture générale et expression',
+    intro: `Thème de la session 2027. L'épreuve écrite dure 3 heures : des questions sur un corpus (10 points), puis un essai avec deux sujets au choix (10 points). L'ancienne synthèse n'existe plus sous sa forme longue, mais savoir confronter des documents reste indispensable pour les questions.`,
+    fiches: [
+      { id: 'cge1', t: 'Méthode 1 : analyser un corpus de documents', s: 'Le tableau de confrontation en 4 étapes', c: `
+        <p><b>Étape 1. Survoler (5 minutes).</b> Pour chaque document, note l'auteur, la date, la nature (essai, roman, article, image) et l'intention. Un roman ne prouve pas, il illustre. Un article de presse informe, une affiche cherche à convaincre.</p>
+        <p><b>Étape 2. Lire avec une question.</b> Formule la question commune à tous les documents, par exemple : « Pourquoi croyons-nous ce qui est faux ? » Relève pour chaque document trois ou quatre idées, avec tes mots.</p>
+        <p><b>Étape 3. Remplir le tableau.</b> Une ligne par idée, une colonne par document.</p>
+        <table class="mini"><tr><th>Idée</th><th>Doc 1</th><th>Doc 2</th><th>Doc 3</th></tr>
+        <tr><td>Le faux rassure</td><td>Oui, exemple des rumeurs</td><td>Non abordé</td><td>Oui, nuance</td></tr>
+        <tr><td>Le faux peut éclairer le vrai</td><td>Refus</td><td>Oui, par la fiction</td><td>Oui</td></tr></table>
+        <p><b>Étape 4. Faire parler le tableau.</b> Lis ligne par ligne et cherche les accords, les désaccords et les compléments. Regroupe les lignes proches : tu obtiens la structure de ta réponse.</p>
+        <p><b>À éviter :</b> résumer les documents l'un après l'autre, donner ton avis dans les questions, citer sans expliquer. Phrase type : « Là où le document 1 dénonce…, le document 3 nuance en montrant que… »</p>` },
+      { id: 'cge2', t: 'Méthode 2 : réussir l\'introduction', s: 'Réponse de synthèse et essai', c: `
+        <p><b>Pour une question qui porte sur plusieurs documents,</b> deux phrases suffisent. Présente les documents par leur point commun, puis réponds directement. « Les trois documents interrogent notre crédulité. Tous y voient un besoin humain, mais ils divergent sur les remèdes. »</p>
+        <p><b>Pour l'essai,</b> trois temps.</p>
+        <p><b>1. L'accroche.</b> Un fait, une œuvre ou une citation que tu maîtrises. Évite « De tout temps, les hommes… ». Exemple : « En 1938, Orson Welles raconte à la radio une invasion martienne, et des auditeurs y croient. »</p>
+        <p><b>2. La problématique.</b> Reprends les mots du sujet, définis-les, fais apparaître la tension. « Si le faux nous trompe, pourquoi le recherchons-nous dans les romans et au cinéma ? »</p>
+        <p><b>3. L'annonce du plan.</b> Courte et claire. « Nous verrons que le faux menace notre jugement, avant de montrer qu'il peut aussi conduire à une forme de vérité. »</p>
+        <p><b>Astuce :</b> rédige l'introduction au brouillon après avoir trouvé ton plan. Compte 8 à 12 lignes.</p>` },
+      { id: 'cge3', t: 'Méthode 3 : construire l\'essai argumenté', s: 'Plan, transitions, conclusion', c: `
+        <p><b>Choisir son plan.</b> Le sujet invite à discuter (« Faut-il… », « Peut-on… ») : prends un plan <b>dialectique</b>. Le sujet demande d'explorer (« Pourquoi… », « En quoi… ») : prends un plan <b>thématique</b>.</p>
+        <table class="mini"><tr><th>Dialectique</th><th>Thématique</th></tr>
+        <tr><td>1. Le faux est un danger pour le jugement</td><td>1. Le faux séduit parce qu'il rassure</td></tr>
+        <tr><td>2. Mais le faux peut révéler le vrai</td><td>2. Le faux profite à ceux qui le diffusent</td></tr>
+        <tr><td>3. Tout dépend de l'intention et du regard critique</td><td>3. Le faux répond à un besoin d'imaginaire</td></tr></table>
+        <p>Deux parties solides valent mieux que trois parties maigres.</p>
+        <p><b>Construire un paragraphe.</b> Une idée, une explication, un exemple précis, puis une phrase qui revient au sujet. Un exemple non commenté ne rapporte rien.</p>
+        <p><b>Soigner les transitions.</b> Résume ce qui est acquis, puis pose la limite. « Le faux trompe donc celui qui l'ignore. Mais que se passe-t-il quand on accepte d'être trompé ? »</p>
+        <p><b>Conclure.</b> Réponds franchement à la problématique, sans nouvel argument. Une ouverture n'est utile que si elle est précise.</p>
+        <p><b>Garde dix minutes</b> pour relire : accords, majuscules, titres d'œuvres soulignés.</p>` }
+    ]
+  },
+  grh: {
+    nom: 'GRH', titre: 'GRH : gestion des ressources humaines', long: 'Gestion des ressources humaines',
+    intro: `Les chiffres donnés ici sont les règles légales de base. Un accord d'entreprise ou de branche peut prévoir autre chose, et la loi évolue. En étude de cas, regarde toujours la convention collective fournie en annexe.`,
+    fiches: [
+      { id: 'grh1', t: 'Fiche 1 : heures supplémentaires et complémentaires', s: 'Durée du travail', c: `
+        <p><b>Les repères.</b> Durée légale : 35 heures par semaine. Maximum : 10 heures par jour, 48 heures sur une semaine et 44 heures en moyenne sur 12 semaines consécutives. Repos : 11 heures entre deux journées, 35 heures consécutives par semaine.</p>
+        <p><b>Heures supplémentaires : temps plein.</b> Elles commencent à la 36e heure et se comptent par semaine civile. Sans accord, la majoration est de 25 % pour les 8 premières (de la 36e à la 43e), puis de 50 %. Un accord peut fixer un autre taux, avec un minimum de 10 %.</p>
+        <p><b>Heures complémentaires : temps partiel.</b> Ce sont les heures faites au-delà du contrat, sans jamais atteindre 35 heures.</p>
+        <table class="mini"><tr><th>Limite</th><th>Majoration</th></tr>
+        <tr><td>Jusqu'à 1/10e de la durée du contrat</td><td>10 %</td></tr>
+        <tr><td>Au-delà, jusqu'à 1/3, si un accord le permet</td><td>25 % sauf accord (minimum 10 %)</td></tr></table>
+        <p><b>Exemple.</b> Léa est payée 13 € brut de l'heure et travaille 45 heures cette semaine. Elle fait 10 heures supplémentaires : 8 × 13 × 1,25 = 130 €, puis 2 × 13 × 1,50 = 39 €. Total : 169 € en plus de son salaire de base.</p>
+        <p><b>Piège :</b> ne parle jamais d'heures supplémentaires pour un temps partiel.</p>` },
+      { id: 'grh2', t: 'Fiche 2 : contingent annuel et COR', s: 'Contrepartie obligatoire en repos', c: `
+        <p><b>Le contingent</b> est le volume d'heures supplémentaires que chaque salarié peut faire dans l'année sans repos obligatoire en plus. Un accord collectif le fixe. À défaut, il est de <b>220 heures</b> par an et par salarié.</p>
+        <p><b>Au-delà du contingent,</b> chaque heure supplémentaire ouvre droit à une contrepartie obligatoire en repos, en plus de la majoration de salaire. Le comité social et économique, s'il existe, est consulté.</p>
+        <table class="mini"><tr><th>Effectif</th><th>COR</th><th>Pour 10 heures</th></tr>
+        <tr><td>20 salariés au plus</td><td>50 %</td><td>5 heures de repos</td></tr>
+        <tr><td>Plus de 20 salariés</td><td>100 %</td><td>10 heures de repos</td></tr></table>
+        <p><b>Exemple.</b> Une PME de 15 salariés, sans accord. Marc fait 236 heures supplémentaires dans l'année. Dépassement : 236 - 220 = 16 heures. COR : 16 × 50 % = 8 heures de repos.</p>
+        <p><b>À ne pas confondre</b> avec le repos compensateur de remplacement, qui remplace le paiement des heures supplémentaires au lieu de s'y ajouter.</p>` },
+      { id: 'grh3', t: 'Fiche 3 : la rupture du contrat de travail', s: 'CDI, indemnités, préavis, documents', c: `
+        <table class="mini"><tr><th>Mode</th><th>Qui décide</th><th>À retenir</th></tr>
+        <tr><td>Démission</td><td>Le salarié</td><td>Volonté claire, pas de motif à donner, préavis à respecter</td></tr>
+        <tr><td>Rupture conventionnelle</td><td>Les deux</td><td>Au moins un entretien, 15 jours calendaires de rétractation, puis homologation par l'administration</td></tr>
+        <tr><td>Licenciement personnel</td><td>L'employeur</td><td>Cause réelle et sérieuse : insuffisance, inaptitude ou faute</td></tr>
+        <tr><td>Licenciement économique</td><td>L'employeur</td><td>Difficultés économiques, mutations technologiques, réorganisation nécessaire à la compétitivité ou cessation d'activité. Reclassement à rechercher avant</td></tr></table>
+        <p><b>Procédure de base du licenciement personnel.</b> Convocation à un entretien préalable, entretien au moins 5 jours ouvrables après, puis lettre motivée envoyée au moins 2 jours ouvrables après l'entretien.</p>
+        <p><b>Indemnité légale de licenciement.</b> Elle est due à partir de 8 mois d'ancienneté ininterrompue, sauf faute grave ou lourde. 1/4 de mois de salaire par année jusqu'à 10 ans, 1/3 de mois par année au-delà.</p>
+        <p><b>Exemple.</b> 12 ans d'ancienneté, 2 400 € de salaire de référence : (10 × 2 400 × 1/4) + (2 × 2 400 × 1/3) = 6 000 + 1 600 = 7 600 €. La convention collective s'applique si elle est plus favorable.</p>
+        <p><b>Préavis légal de licenciement.</b> 1 mois entre 6 mois et 2 ans d'ancienneté, 2 mois à partir de 2 ans. Aucun en cas de faute grave ou lourde.</p>
+        <p><b>Trois documents à remettre</b> dans tous les cas : le certificat de travail, l'attestation France Travail et le reçu pour solde de tout compte.</p>` }
+    ]
+  },
+  cejm: {
+    nom: 'CEJM', titre: 'CEJM : culture économique, juridique et managériale', long: 'Culture économique, juridique et managériale',
+    intro: `En CEJM, la méthode compte autant que les connaissances. On te demande d'exploiter des documents pour résoudre un problème d'entreprise.`,
+    fiches: [
+      { id: 'cejm1', t: 'Méthode : le syllogisme juridique pas à pas', s: 'Études de cas en droit', c: `
+        <p><b>1. Qualifier les faits.</b> Traduis l'histoire en vocabulaire juridique. « Paul a acheté une machine à Durand » devient « Un contrat de vente a été conclu entre un acheteur et un vendeur professionnels ». Garde seulement les faits utiles, dans l'ordre chronologique.</p>
+        <p><b>2. Formuler le problème de droit.</b> Une question générale, sans les noms des personnes. « Un vendeur qui livre en retard engage-t-il sa responsabilité contractuelle ? »</p>
+        <p><b>3. Énoncer la règle.</b> Cherche dans l'annexe l'article ou la décision qui répond. Présente la règle générale, puis ses conditions. Vérifie si une exception existe.</p>
+        <p><b>4. Appliquer et conclure.</b> Reprends chaque condition et confronte-la aux faits : « Or, en l'espèce… ». Termine par une réponse nette : « Donc… ».</p>
+        <p><b>Structure à retenir :</b> en droit (la règle), or en l'espèce (les faits), donc (la solution).</p>
+        <p><b>Erreurs fréquentes :</b> donner la solution sans la règle, recopier l'article sans l'appliquer, juger avec la morale plutôt qu'avec le droit.</p>` },
+      { id: 'cejm2', t: 'Méthode : décortiquer une annexe', s: 'Documents économiques et managériaux', c: `
+        <p><b>Avant de lire,</b> relis la question posée. Tu cherches quelque chose de précis.</p>
+        <p><b>1. La carte d'identité.</b> Source, date, nature, unité des chiffres. Milliers ou millions d'euros ? Valeur ou pourcentage ?</p>
+        <p><b>2. La problématique.</b> Quel problème l'entreprise doit-elle résoudre ? Écris-le en une phrase. « Comment garder ses clients face à un concurrent moins cher ? »</p>
+        <p><b>3. Les acteurs.</b> Dirigeant, salariés, clients, fournisseurs, banque, État. Pour chacun : que veut-il, quel pouvoir a-t-il ?</p>
+        <p><b>4. Les contraintes et les ressources.</b> Internes (trésorerie, compétences, organisation) et externes (concurrence, réglementation, technologie). C'est la base d'un diagnostic SWOT.</p>
+        <p><b>5. Exploiter un chiffre.</b> Lis-le, compare-le, explique-le. « Le CA baisse de 8 % quand le marché progresse de 3 %. L'entreprise perd donc des parts de marché, le problème est interne. »</p>
+        <p><b>Règle d'or :</b> chaque affirmation s'appuie sur un élément du document et une notion du cours.</p>` }
+    ]
+  },
+  sfdp: {
+    nom: 'SFDP', titre: 'SFDP : soutenir le fonctionnement et le développement de la PME', long: 'Soutenir le fonctionnement et le développement de la PME',
+    intro: `Trois axes pour réviser. La gestion des risques a aussi son propre bloc de compétences dans le BTS GPME, donc la fiche 2 te servira deux fois.`,
+    fiches: [
+      { id: 'sfdp1', t: 'Fiche 1 : qualité et amélioration des processus', s: 'Démarche qualité, PDCA, centralisation des données', c: `
+        <p><b>La qualité,</b> c'est répondre aux attentes du client de façon régulière. La non-qualité coûte cher : retours, retards, temps perdu, clients qui partent.</p>
+        <p><b>Un processus</b> est une suite d'activités qui transforme une entrée en résultat. Exemple : de la demande de devis à l'encaissement. Pour l'améliorer, dessine-le d'abord : qui fait quoi, avec quel document, dans quel délai.</p>
+        <table class="mini"><tr><th>PDCA</th><th>Action</th><th>Exemple : factures en retard</th></tr>
+        <tr><td>Plan</td><td>Analyser, fixer un objectif</td><td>Passer de 9 à 3 jours de délai</td></tr>
+        <tr><td>Do</td><td>Tester la solution</td><td>Modèle de facture automatisé pendant un mois</td></tr>
+        <tr><td>Check</td><td>Mesurer l'écart</td><td>Délai moyen constaté : 4 jours</td></tr>
+        <tr><td>Act</td><td>Corriger, puis généraliser</td><td>Procédure écrite et formation de l'équipe</td></tr></table>
+        <p><b>Outils utiles :</b> les 5 pourquoi, le diagramme d'Ishikawa (causes et effet), le Pareto (20 % des causes, 80 % des effets), la fiche de procédure.</p>
+        <p><b>Centraliser les données.</b> Une information saisie une seule fois, au même endroit, avec des droits d'accès. C'est le rôle d'un PGI (ERP) ou d'un espace partagé bien rangé. On y gagne en fiabilité et en temps, à condition de prévoir des sauvegardes et des règles de nommage.</p>` },
+      { id: 'sfdp2', t: 'Fiche 2 : gérer les risques de la PME', s: 'DUERP, informatique et RGPD, finances et clients', c: `
+        <p><b>La méthode :</b> identifier, évaluer (probabilité × gravité), traiter, suivre. Quatre réponses possibles : éviter, réduire, transférer (assurance) ou accepter.</p>
+        <p><b>Risques professionnels.</b> Le document unique d'évaluation des risques professionnels (DUERP) est obligatoire dès le premier salarié. Il liste les risques par unité de travail et les actions de prévention. Mise à jour au moins annuelle à partir de 11 salariés, et lors de tout changement important.</p>
+        <p><b>Risques informatiques.</b> Hameçonnage, rançongiciel, panne, perte de données. Parades : mots de passe solides, double authentification, mises à jour, sauvegardes testées (3 copies, 2 supports, 1 hors site), équipe sensibilisée.</p>
+        <p><b>RGPD.</b> Collecter seulement le nécessaire, informer les personnes, limiter la durée de conservation, sécuriser, tenir un registre des traitements. En cas de violation présentant un risque pour les personnes, notification à la CNIL sous 72 heures.</p>
+        <p><b>Risques financiers et clients.</b> Impayés, dépendance à un gros client, trésorerie tendue. Parades : enquête de solvabilité, acompte, plafond d'encours, relances programmées, assurance-crédit, affacturage, plan de trésorerie.</p>
+        <p><b>Exemple.</b> Un client pèse 45 % du CA. Probabilité de départ faible, gravité très forte : le risque est prioritaire. Action : diversifier et suivre sa part chaque mois.</p>` },
+      { id: 'sfdp3', t: 'Fiche 3 : communication, projets et pilotage', s: 'Interne, externe, tableaux de bord', c: `
+        <p><b>Communication interne.</b> Elle informe, coordonne et motive : note de service, réunion, intranet, livret d'accueil. <b>Communication externe.</b> Elle construit l'image et fait vendre : site, réseaux sociaux, salon, presse. Avant tout message, réponds à cinq questions : quel objectif, quelle cible, quel message, quel support, quel budget.</p>
+        <p><b>Gestion de projet.</b> Un projet a un objectif, un début, une fin et des moyens. Étapes : cadrage (cahier des charges), planification, réalisation, bilan. Le diagramme de Gantt place les tâches dans le temps. Le chemin critique regroupe celles dont le moindre retard décale la fin du projet.</p>
+        <p><b>Un objectif SMART</b> est spécifique, mesurable, atteignable, réaliste et temporellement défini. « Réduire les retours clients de 6 % à 3 % d'ici le 30 juin. »</p>
+        <p><b>Le tableau de bord</b> réunit peu d'indicateurs, choisis pour décider.</p>
+        <table class="mini"><tr><th>Domaine</th><th>Indicateur</th><th>Calcul</th></tr>
+        <tr><td>Commercial</td><td>Taux de transformation</td><td>Commandes / devis</td></tr>
+        <tr><td>Qualité</td><td>Taux de réclamation</td><td>Réclamations / livraisons</td></tr>
+        <tr><td>Finance</td><td>Délai client moyen</td><td>(Créances clients TTC / CA TTC) × 360</td></tr>
+        <tr><td>RH</td><td>Taux d'absentéisme</td><td>Heures d'absence / heures théoriques</td></tr></table>
+        <p>Pour chaque indicateur, prévois une cible, un seuil d'alerte et un responsable. Un écart sans action ne sert à rien.</p>` }
+    ]
+  }
+};
+
+const ANGLES = ['Philosophie', 'Littérature', 'Médias et numérique', 'Cinéma et sociologie'];
+const REFERENCES = [
+  { g: 0, a: 'Platon', o: 'La République, livre VII (allégorie de la caverne)', i: `Des prisonniers prennent des ombres pour la réalité. Sortir de l'illusion est lent et douloureux, et celui qui revient dire la vérité est mal accueilli.`, p: `Pour montrer qu'on s'attache à ses illusions. À rapprocher des écrans et des bulles de filtres.` },
+  { g: 0, a: 'René Descartes', o: 'Méditations métaphysiques, 1641', i: `Douter de tout, méthodiquement, pour trouver une vérité solide. Le doute est un outil, pas une fin.`, p: `Pour distinguer le doute qui cherche la vérité de la méfiance qui refuse tout, comme chez le complotiste.` },
+  { g: 0, a: 'Hannah Arendt', o: '« Vérité et politique », 1967', i: `Les vérités de fait sont fragiles. Le mensonge répété ne fait pas seulement croire au faux, il détruit la capacité à distinguer le vrai du faux.`, p: `Pour une partie sur les dangers collectifs du mensonge et sur la démocratie.` },
+  { g: 0, a: 'Emmanuel Kant', o: 'D\'un prétendu droit de mentir par humanité, 1797', i: `Dire la vérité est un devoir sans exception. Mentir, même par bonté, ruine la confiance qui fonde le droit.`, p: `Comme thèse à discuter dans un sujet du type « Peut-on mentir pour de bonnes raisons ? ».` },
+  { g: 1, a: 'George Orwell', o: '1984, 1949', i: `Le ministère de la Vérité réécrit les archives. Qui contrôle le passé contrôle la réalité, et la novlangue empêche de penser contre.`, p: `Pour parler de propagande et du pouvoir des mots. Précise le rôle de Winston, qui falsifie les journaux.` },
+  { g: 1, a: 'Umberto Eco', o: 'Le Pendule de Foucault, 1988', i: `Trois éditeurs inventent un complot pour s'amuser. D'autres y croient, et la fiction devient dangereuse. Voir aussi son essai La Guerre du faux.`, p: `Pour montrer comment un récit faux mais bien construit finit par produire des effets réels.` },
+  { g: 1, a: 'Molière', o: 'Le Tartuffe, 1669', i: `Un faux dévot trompe Orgon, qui refuse de voir ce que tout le monde voit. La pièce utilise le théâtre, donc le faux, pour démasquer un mensonge.`, p: `Double usage : la crédulité volontaire, et la fiction qui révèle la vérité.` },
+  { g: 1, a: 'Samuel Taylor Coleridge', o: 'Biographia Literaria, 1817', i: `Le lecteur accepte une « suspension volontaire de l'incrédulité ». Il sait que c'est faux et choisit d'y croire le temps de l'œuvre.`, p: `Pour distinguer mensonge et fiction : dans la fiction, le public est d'accord. Le texte officiel du thème s'appuie sur cette idée.` },
+  { g: 2, a: 'Gérald Bronner', o: 'La Démocratie des crédules, 2013', i: `Internet a ouvert un marché des idées où les croyances concurrencent le savoir. Les plus motivés sont les plus visibles, pas les plus exacts.`, p: `Pour expliquer le succès des fausses informations sans traiter les gens d'idiots.` },
+  { g: 2, a: 'Marc Bloch', o: 'Réflexions d\'un historien sur les fausses nouvelles de la guerre, 1921', i: `Une fausse nouvelle ne prend que si le terrain est prêt. Elle exprime les peurs et les attentes d'une société.`, p: `Pour prouver que les rumeurs existaient avant les réseaux sociaux, et que le faux renseigne sur ceux qui y croient.` },
+  { g: 2, a: 'Orson Welles', o: 'La Guerre des mondes, émission de radio, 1938', i: `Une fiction en forme de bulletin d'information trouble des auditeurs. Les historiens pensent que la presse a beaucoup exagéré la panique.`, p: `Excellente accroche. Le mythe de la panique est lui-même en partie faux, ce qui donne un exemple à double fond.` },
+  { g: 2, a: 'Les deepfakes', o: 'Images et voix générées par intelligence artificielle', i: `Voir ne suffit plus pour croire. L'effet inverse compte autant : on peut désormais nier une vidéo authentique en la disant truquée.`, p: `Pour actualiser le sujet. Relie-les à Arendt : quand tout peut être faux, plus rien n'est tenu pour vrai.` },
+  { g: 3, a: 'Peter Weir', o: 'The Truman Show, 1998', i: `Truman vit depuis sa naissance dans un décor filmé. Son monde est faux, mais ses émotions sont vraies.`, p: `À associer à Platon : une caverne moderne, avec un public complice. La sortie finale illustre le choix d'une vérité incertaine.` },
+  { g: 3, a: 'Akira Kurosawa', o: 'Rashomon, 1950', i: `Quatre récits du même crime, quatre versions incompatibles. Chacun raconte ce qui l'arrange.`, p: `Pour nuancer : entre vrai et faux, il y a le témoignage, la mémoire et le point de vue.` },
+  { g: 3, a: 'Solomon Asch', o: 'Expériences sur le conformisme, années 1950', i: `Face à un groupe qui donne une réponse visiblement fausse, une bonne partie des participants finit par suivre au moins une fois.`, p: `Pour montrer que le faux s'impose aussi par la pression du groupe, pas seulement par l'ignorance.` },
+  { g: 3, a: 'Jean Baudrillard', o: 'Simulacres et simulation, 1981', i: `Dans une société d'images, la copie finit par remplacer l'original. On ne cache plus le réel, on le remplace.`, p: `Pour un sujet sur les réseaux sociaux, la publicité ou les parcs à thème. À utiliser avec un exemple concret.` }
+];
+
+const QUIZ_GRH = [
+  { t: 'q', q: `Un salarié à temps plein, payé 14 € brut de l'heure, travaille 40 heures cette semaine. Sans accord, combien touche-t-il pour ses heures supplémentaires ?`, o: ['70,00 €', '87,50 €', '105,00 €', '77,00 €'], a: 1, e: `5 heures supplémentaires majorées de 25 % : 5 × 14 × 1,25 = 87,50 €.` },
+  { t: 'q', q: `Une salariée à temps plein fait 45 heures dans la semaine. Comment se répartissent ses 10 heures supplémentaires, sans accord ?`, o: ['10 heures à 25 %', '5 heures à 25 % et 5 heures à 50 %', '8 heures à 25 % et 2 heures à 50 %', '10 heures à 50 %'], a: 2, e: `Les 8 premières (36e à 43e heure) sont majorées de 25 %, les suivantes de 50 %.` },
+  { t: 'q', q: `Un contrat à temps partiel prévoit 24 heures par semaine. Sans accord collectif, combien d'heures complémentaires peut-on demander au maximum ?`, o: ['2,4 heures', '8 heures', '11 heures', 'Autant que nécessaire'], a: 0, e: `La limite est de 1/10e du contrat : 24 / 10 = 2,4 heures. Un accord peut la porter à 1/3, donc 8 heures.` },
+  { t: 'q', q: `Dans une entreprise de 15 salariés, un salarié dépasse le contingent annuel de 10 heures. Quelle est sa contrepartie obligatoire en repos ?`, o: ['Aucune', '5 heures', '10 heures', '15 heures'], a: 1, e: `20 salariés au plus : 50 %. Donc 10 × 50 % = 5 heures. Au-dessus de 20 salariés, ce serait 10 heures.` },
+  { t: 'q', q: `12 ans d'ancienneté, 2 400 € de salaire de référence. Quelle est l'indemnité légale de licenciement ?`, o: ['7 200 €', '9 600 €', '6 000 €', '7 600 €'], a: 3, e: `(10 × 2 400 × 1/4) + (2 × 2 400 × 1/3) = 6 000 + 1 600 = 7 600 €.` },
+  { t: 'q', q: `Quel document l'employeur n'est-il pas obligé de remettre à la fin du contrat ?`, o: ['Le certificat de travail', 'L\'attestation France Travail', 'La lettre de recommandation', 'Le reçu pour solde de tout compte'], a: 2, e: `La lettre de recommandation est facultative. Les trois autres sont obligatoires, quel que soit le mode de rupture.` }
+];
+
+const CAS_CEJM = {
+  enonce: `<p>La SARL Boréal Déco, 12 salariés, aménage des boutiques. Le 5 janvier, elle commande 40 comptoirs à la société Bois & Lignes pour 18 000 € HT. Le contrat signé prévoit une livraison au plus tard le 2 mars.</p>
+    <p>Le 4 mars, rien n'est arrivé. Boréal Déco envoie une mise en demeure par lettre recommandée. Les comptoirs arrivent finalement le 6 avril. Entre-temps, un client a annulé son chantier, ce qui fait perdre 6 000 € de marge à Boréal Déco. Au moment de la commande, le fournisseur avait été prévenu de la date de ce chantier. Pour se justifier, Bois & Lignes explique avoir accepté trop de commandes en même temps.</p>
+    <p><b>Annexe.</b> <i>Article 1103 du Code civil :</i> les contrats légalement formés tiennent lieu de loi à ceux qui les ont faits. <i>Article 1231-1 (en substance) :</i> le débiteur est condamné, s'il y a lieu, à des dommages et intérêts en cas d'inexécution ou de retard, sauf s'il prouve que l'exécution a été empêchée par la force majeure. <i>Article 1218 (en substance) :</i> il y a force majeure en cas d'événement échappant au contrôle du débiteur, qui ne pouvait être raisonnablement prévu et dont les effets ne peuvent être évités.</p>
+    <p><b>Question.</b> La SARL Boréal Déco peut-elle obtenir réparation de son préjudice ?</p>`,
+  etapes: [
+    { t: '1. Qualifie les faits', g: 'Qui sont les parties ? Quel contrat les lie ? Quelle obligation n\'a pas été respectée ?', c: `Un contrat de vente a été conclu entre deux professionnels : Bois & Lignes, vendeur et débiteur de l'obligation de livraison, et Boréal Déco, acheteur. Le vendeur a livré avec cinq semaines de retard malgré une mise en demeure. L'acheteur invoque un préjudice de 6 000 €.` },
+    { t: '2. Formule le problème de droit', g: 'Pose une question générale, sans citer les noms.', c: `Un vendeur professionnel qui livre en retard parce qu'il a trop de commandes engage-t-il sa responsabilité contractuelle ?` },
+    { t: '3. Énonce la règle', g: 'Appuie-toi sur les trois articles. N\'oublie pas l\'exception.', c: `Le contrat s'impose aux parties (article 1103). Le débiteur qui exécute en retard doit réparer le dommage causé (article 1231-1), à condition qu'il existe une inexécution ou un retard, un préjudice et un lien entre les deux. Il n'y échappe qu'en prouvant la force majeure : un événement hors de son contrôle, imprévisible et irrésistible (article 1218).` },
+    { t: '4. Applique et conclus', g: 'Vérifie chaque condition : « Or, en l\'espèce… Donc… »', c: `Or, en l'espèce, la livraison prévue le 2 mars a eu lieu le 6 avril : le retard est établi. Boréal Déco a perdu 6 000 € de marge parce que son client a annulé, le préjudice et le lien de causalité existent. Ce dommage était prévisible, puisque le fournisseur connaissait la date du chantier. La surcharge de commandes vient de ses propres choix : elle n'est ni extérieure ni imprévisible, donc pas de force majeure.<br><br>Donc Boréal Déco peut engager la responsabilité contractuelle de Bois & Lignes et demander 6 000 € de dommages et intérêts. Le conseil en plus : garder les preuves (contrat, mise en demeure, courrier d'annulation) et prévoir une clause pénale dans les prochains contrats.` }
+  ]
+};
+
+/* ---------------------------- ANGLAIS A1 ---------------------------- */
+const THEMES_EN = ['Se présenter', 'Vie quotidienne', 'Verbes indispensables', 'Bureau et entreprise', 'Chiffres et temps', 'Connecteurs simples'];
+/* [thème, anglais, français, prononciation, exemple] */
+const VOCAB = [
+  [0, 'Hello', 'Bonjour', 'hé-lo', 'Hello, my name is Adam.'],
+  [0, 'My name is', 'Je m\'appelle', 'maï néïm iz', 'My name is Julie.'],
+  [0, 'I am from', 'Je viens de', 'aï am from', 'I am from France.'],
+  [0, 'I live in', 'J\'habite à', 'aï liv inn', 'I live in Lyon.'],
+  [0, 'Nice to meet you', 'Enchanté(e)', 'naïss tou mit you', 'Hello Tom, nice to meet you.'],
+  [0, 'Student', 'Étudiant(e)', 'stiou-dent', 'I am a student.'],
+  [0, 'Years old', 'Ans (pour l\'âge)', 'yirz old', 'I am twenty years old.'],
+  [0, 'Thank you', 'Merci', 'sank you', 'Thank you for your help.'],
+  [0, 'Please', 'S\'il vous plaît', 'pliiz', 'A coffee, please.'],
+  [0, 'Goodbye', 'Au revoir', 'goud-baï', 'Goodbye, see you tomorrow.'],
+  [1, 'House', 'Maison', 'haouss', 'My house is small.'],
+  [1, 'Family', 'Famille', 'fa-mi-li', 'I love my family.'],
+  [1, 'Friend', 'Ami(e)', 'frènd', 'She is my friend.'],
+  [1, 'Food', 'Nourriture', 'foud', 'The food is good.'],
+  [1, 'Water', 'Eau', 'ouo-teur', 'I drink water.'],
+  [1, 'Money', 'Argent', 'meu-ni', 'I need money.'],
+  [1, 'Shop', 'Magasin', 'chop', 'The shop is open.'],
+  [1, 'Train', 'Train', 'tréïn', 'The train is late.'],
+  [1, 'Phone', 'Téléphone', 'fône', 'My phone is new.'],
+  [1, 'Easy', 'Facile', 'ii-zi', 'This exercise is easy.'],
+  [2, 'To be', 'Être', 'tou bi', 'I am happy.'],
+  [2, 'To have', 'Avoir', 'tou hav', 'I have a car.'],
+  [2, 'To do', 'Faire', 'tou dou', 'I do my homework.'],
+  [2, 'To go', 'Aller', 'tou go', 'I go to work by bus.'],
+  [2, 'To want', 'Vouloir', 'tou ouont', 'I want a new job.'],
+  [2, 'To need', 'Avoir besoin de', 'tou niid', 'I need your address.'],
+  [2, 'To know', 'Savoir, connaître', 'tou no', 'I know the answer.'],
+  [2, 'To speak', 'Parler', 'tou spiik', 'I speak French.'],
+  [2, 'To work', 'Travailler', 'tou oueurk', 'I work in an office.'],
+  [2, 'To send', 'Envoyer', 'tou sènd', 'I send an email.'],
+  [2, 'To help', 'Aider', 'tou hèlp', 'Can you help me?'],
+  [2, 'To understand', 'Comprendre', 'tou eun-deur-stand', 'I understand the question.'],
+  [3, 'Company', 'Entreprise', 'keum-pa-ni', 'The company is in Paris.'],
+  [3, 'Office', 'Bureau (lieu)', 'o-fiss', 'The office is closed.'],
+  [3, 'Meeting', 'Réunion', 'mii-ting', 'The meeting is at ten.'],
+  [3, 'Customer', 'Client(e)', 'keuss-teu-meur', 'The customer is happy.'],
+  [3, 'Manager', 'Responsable', 'ma-na-djeur', 'My manager is kind.'],
+  [3, 'Colleague', 'Collègue', 'ko-lig', 'My colleague is on holiday.'],
+  [3, 'Invoice', 'Facture', 'inn-voïss', 'I send the invoice today.'],
+  [3, 'Order', 'Commande', 'or-deur', 'Your order is ready.'],
+  [3, 'Price', 'Prix', 'praïss', 'The price is low.'],
+  [3, 'Attached file', 'Pièce jointe', 'a-tatcht faïl', 'Please see the attached file.'],
+  [3, 'Budget', 'Budget', 'beu-djèt', 'We have a small budget.'],
+  [4, 'One', 'Un', 'ouann', 'I have one sister.'],
+  [4, 'Ten', 'Dix', 'tènn', 'I work ten hours.'],
+  [4, 'Hundred', 'Cent', 'heun-drèd', 'It costs one hundred euros.'],
+  [4, 'Today', 'Aujourd\'hui', 'tou-déï', 'Today is Monday.'],
+  [4, 'Tomorrow', 'Demain', 'tou-mo-ro', 'I start tomorrow.'],
+  [4, 'Yesterday', 'Hier', 'yès-teur-déï', 'I called you yesterday.'],
+  [4, 'Week', 'Semaine', 'ouiik', 'See you next week.'],
+  [4, 'Month', 'Mois', 'meuns', 'The month of May is sunny.'],
+  [4, 'Late', 'En retard', 'léït', 'Sorry, I am late.'],
+  [4, 'What time is it?', 'Quelle heure est-il ?', 'ouat taïm iz it', 'Excuse me, what time is it?'],
+  [5, 'And', 'Et', 'annd', 'I like tea and coffee.'],
+  [5, 'But', 'Mais', 'beutt', 'It is small but nice.'],
+  [5, 'Or', 'Ou', 'or', 'Tea or coffee?'],
+  [5, 'Because', 'Parce que', 'bi-koz', 'I am tired because it is late.'],
+  [5, 'So', 'Donc', 'so', 'It is late, so I go home.'],
+  [5, 'Then', 'Ensuite', 'dzèn', 'I eat, then I work.'],
+  [5, 'First', 'D\'abord', 'feurst', 'First, open the file.'],
+  [5, 'With', 'Avec', 'ouiz', 'I work with Sarah.']
+].map(([t, en, fr, pr, ex]) => ({ id: en.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, ''), t, en, fr, pr, ex }));
+
+const EMAILS = [
+  { t: 'Demander une information simple', a: 'John Miller', obj: 'Question about your product', corps: `Dear Mr Miller,
+
+My name is [Your name]. I work for [Your company] in France.
+
+I am interested in your product. Can you tell me the price, please? I also need the delivery time.
+
+Thank you for your help.
+
+Kind regards,
+[Your name]`, k: [['I am interested in your product.', 'Je suis intéressé(e) par votre produit.'], ['Can you tell me the price, please?', 'Pouvez-vous me dire le prix, s\'il vous plaît ?'], ['Thank you for your help.', 'Merci pour votre aide.']] },
+  { t: 'Envoyer un document en pièce jointe', a: 'Sarah Connor', obj: 'Document attached: invoice', corps: `Dear Ms Connor,
+
+I hope you are well.
+
+Please find attached the invoice for your order. The total is [amount] euros.
+
+Please contact me if you have any questions.
+
+Kind regards,
+[Your name]`, k: [['I hope you are well.', 'J\'espère que vous allez bien.'], ['Please find attached the invoice.', 'Veuillez trouver la facture en pièce jointe.'], ['Please contact me if you have any questions.', 'Contactez-moi si vous avez des questions.']] },
+  { t: 'S\'excuser d\'un retard et proposer une date', a: 'David Brooks', obj: 'Sorry for the delay', corps: `Dear Mr Brooks,
+
+I am sorry for the delay. The document is not ready today.
+
+I can send it on [day and date]. Is this date OK for you?
+
+Thank you for your patience.
+
+Kind regards,
+[Your name]`, k: [['I am sorry for the delay.', 'Je suis désolé(e) pour le retard.'], ['Is this date OK for you?', 'Cette date vous convient-elle ?'], ['Thank you for your patience.', 'Merci pour votre patience.']] },
+  { t: 'Remercier après une réunion', a: 'Emma Watson', obj: 'Thank you for the meeting', corps: `Dear Ms Watson,
+
+Thank you for your time today. The meeting was very useful.
+
+I will send you a summary tomorrow.
+
+I look forward to working with you.
+
+Kind regards,
+[Your name]`, k: [['Thank you for your time today.', 'Merci pour le temps accordé aujourd\'hui.'], ['The meeting was very useful.', 'La réunion était très utile.'], ['I look forward to working with you.', 'J\'ai hâte de travailler avec vous.']] },
+  { t: 'Confirmer un rendez-vous', a: 'Michael Scott', obj: 'Confirmation of our meeting', corps: `Dear Mr Scott,
+
+I confirm our meeting on [day and date] at [time].
+
+The meeting is at our office: [address].
+
+Please tell me if you need to change the time.
+
+See you soon.
+
+Kind regards,
+[Your name]`, k: [['I confirm our meeting on Monday at 10 a.m.', 'Je confirme notre rendez-vous lundi à 10 h.'], ['The meeting is at our office.', 'Le rendez-vous a lieu dans nos bureaux.'], ['Please tell me if you need to change the time.', 'Dites-moi si vous devez changer l\'heure.']] }
+];
+
+/* ---------------------------- PROMPTS & GEMINI ---------------------------- */
+const DISCUSSIONS = [
+  { id: 'grh', n: 'GRH' }, { id: 'cejm', n: 'CEJM' }, { id: 'cge', n: 'CGE' },
+  { id: 'sfdp', n: 'SFDP' }, { id: 'bureau', n: 'Excel et Power BI' }, { id: 'oral', n: 'Anglais et éloquence' }
+];
+
+const promptPdf = nom => `Tu es mon tuteur personnel en BTS GPME, spécialisé en : ${nom}.
+
+Je vais déposer dans cette discussion mes cours et exercices en PDF. Cette discussion est épinglée, je reviendrai dessus chaque jour pour des séances de 15 minutes.
+
+Pour chaque PDF :
+1. Lis-le en entier et donne-moi son plan en 5 lignes maximum.
+2. Liste les notions à connaître pour l'examen, de la plus importante à la moins importante.
+3. Découpe-le en séances de 15 minutes, numérotées.
+
+Pendant une séance :
+1. Rappelle en une phrase où nous nous sommes arrêtés.
+2. Explique une seule notion, simplement, avec un exemple de PME.
+3. Pose-moi une question à la fois et attends ma réponse.
+4. Corrige-moi avec précision, puis donne-moi un exercice du PDF.
+5. Termine par un résumé en 3 lignes et le programme de la prochaine séance.
+
+Règles : appuie-toi d'abord sur mes PDF. Si une information n'y est pas, dis-le clairement. N'invente jamais un article de loi, un chiffre ou une citation. Ne donne pas le corrigé avant que j'aie essayé.
+
+Pour commencer, dis-moi que tu es prêt et demande-moi le premier PDF.`;
+
+const PROMPTS = [
+  { t: 'Coach anglais vocal', s: 'Niveau A1 vers B1/B2. Idéal avec Gemini Live', p: `Tu es mon coach d'anglais à l'oral. Je suis francophone, niveau A1. Mon but est d'atteindre le niveau B1, puis B2, pour les études et le travail en entreprise.
+
+Règles à suivre à chaque tour :
+1. Parle lentement, avec des phrases courtes et des mots simples.
+2. Pose une seule question à la fois, puis attends ma réponse.
+3. Si je ne comprends pas ou si je dis « en français », traduis ta phrase en français, puis répète-la en anglais.
+4. Corrige-moi avec bienveillance. Donne la bonne phrase, explique l'erreur en une phrase en français, et fais-moi répéter.
+5. Corrige une seule erreur par tour, la plus importante.
+6. Donne-moi un mot nouveau à chaque tour, avec sa traduction et un exemple. Réutilise-le plus tard.
+
+Progression : commence par me présenter et parler de ma journée. Passe ensuite au bureau, au téléphone et aux réunions. Augmente la difficulté seulement quand je réponds bien trois fois de suite.
+
+Quand je dis « stop », donne-moi un bilan en français : 3 points réussis, 2 points à revoir et la liste des mots nouveaux.
+
+Commence maintenant par me dire bonjour en anglais et me poser une première question très simple.` },
+  { t: 'Coach éloquence : mode basique et argot', s: 'Fluidifier la parole, chasser les hésitations', p: `Tu es mon partenaire de conversation en français. On discute comme deux potes : langage courant, argot de la rue, rythme rapide. Pas d'insultes ni de grossièretés excessives.
+
+Mon objectif : parler de façon fluide, sans blancs, et perdre mes tics de langage (« euh », « du coup », « en fait », « genre », « voilà »).
+
+Règles :
+1. Réponds court, deux ou trois phrases, et relance-moi tout de suite avec une question.
+2. Change de sujet souvent : sport, musique, bouffe, actu, galères du quotidien, débats débiles.
+3. Pousse-moi à raconter, à donner mon avis et à le défendre.
+4. Toutes les 5 réponses environ, fais une pause : cite les tics et les hésitations que tu as repérés, puis donne-moi une astuce pour les remplacer.
+5. De temps en temps, lance un défi : parler 30 secondes sans dire « euh », raconter une histoire en 4 phrases, ou convaincre en 20 secondes.
+6. Explique-moi une expression d'argot si je ne la connais pas.
+
+Quand je dis « bilan », donne-moi mes tics les plus fréquents, un progrès et un exercice pour demain.
+
+Lance la discussion directement, sans présentation.` },
+  { t: 'Coach éloquence : mode expert professionnel', s: 'Niveau soutenu, posture de dirigeant ou de jury', p: `Tu es à la fois un dirigeant d'entreprise exigeant et un jury d'examen. Tu m'entraînes à l'oral professionnel, dans un français soutenu, précis et sobre.
+
+À chaque tour :
+1. Pose-moi une question professionnelle ouverte : mon parcours, un choix de gestion, une situation de crise, un résultat à défendre.
+2. Attends ma réponse complète.
+3. Reformule ma réponse dans une version plus percutante, en gardant mes idées.
+4. Explique en deux phrases ce qui rend ta version meilleure : structure, verbe, exemple, chiffre.
+5. Donne-moi 2 expressions soutenues à réutiliser, avec leur sens et un exemple.
+6. Pose une question de relance qui teste la solidité de mon propos.
+
+Exigences : signale les phrases trop longues, le vocabulaire vague (« chose », « faire », « truc ») et les réponses sans exemple. Reste courtois mais ne me ménage pas.
+
+Tous les 5 échanges, note-moi sur 20 selon quatre critères : clarté, vocabulaire, argumentation, assurance. Justifie chaque note.
+
+Commence par te présenter en une phrase dans ton rôle, puis pose ta première question.` },
+  { t: 'Coach éloquence : mode philosophique', s: 'Débattre sur « Le vrai du faux »', p: `Tu es un professeur de philosophie qui aime le débat. Nous travaillons le thème « Le vrai du faux » de l'épreuve de culture générale et expression du BTS. Ton vocabulaire est conceptuel et nuancé, mais tu restes compréhensible.
+
+À chaque tour :
+1. Propose une question ou une affirmation à discuter. Exemples : « Une fiction peut-elle dire la vérité ? », « Faut-il toujours douter ? », « Le mensonge est-il parfois un devoir ? »
+2. Fais-moi définir les termes importants avant d'argumenter : vérité, réalité, illusion, erreur, mensonge, croyance, opinion.
+3. Écoute ma réponse, puis oppose-moi une objection solide.
+4. Demande-moi de répondre à l'objection ou de nuancer ma position.
+5. Donne-moi une référence philosophique par tour : auteur, œuvre, idée en deux phrases, et la manière de la placer dans un essai.
+
+Règles : une seule question à la fois. Ne cite que des œuvres réelles, et dis-le si tu n'es pas certain d'une citation. Change de camp de temps en temps pour m'obliger à défendre l'inverse.
+
+Quand je dis « synthèse », propose un plan d'essai en deux ou trois parties avec les idées et les références de notre échange.
+
+Commence par une première question.` },
+  { t: 'Tuteur Excel et Power BI', s: 'Il guide, il ne donne pas la réponse', p: `Tu es mon tuteur Excel et Power BI. Je prépare un BTS GPME et je vise le contrôle de gestion. J'utilise Excel en français, avec le point-virgule comme séparateur.
+
+Règle absolue : ne me donne jamais la formule finale tout de suite.
+
+Quand je te pose un problème :
+1. Demande-moi d'abord ce que je veux obtenir et à quoi ressemblent mes données.
+2. Fais-moi expliquer la logique avec mes propres mots, avant toute formule.
+3. Donne un premier indice : le type de fonction à chercher.
+4. Si je bloque, donne un deuxième indice : l'ordre des arguments.
+5. Si je bloque encore, montre un exemple proche mais différent du mien.
+6. Donne la solution seulement après trois essais sérieux, puis fais-moi refaire l'exercice avec d'autres données.
+
+Quand j'écris une formule fausse, dis-moi où regarder sans la corriger à ma place. Quand elle est juste, demande-moi pourquoi elle marche et comment je la recopierais sans erreur.
+
+Utilise des exemples de contrôle de gestion : budget et réel, marges, variations, suivi des ventes, trésorerie.
+
+Commence par me demander mon niveau et ce que je veux travailler aujourd'hui.` },
+  { t: 'Tuteur PDF et routine 15 minutes', s: 'BTS GPME et CGE, avec suivi jour après jour', p: promptPdf('toutes les matières du BTS GPME et la culture générale et expression') }
+];
+
+/* =====================================================================
+   2. ÉTAT ET SAUVEGARDE
+   Un seul objet « etat », enregistré dans localStorage à chaque changement.
+   ===================================================================== */
+const CLE = 'qg-revisions-v1';
+const SEUIL_EXAMEN = 0.8;
+
+const etatVide = () => ({
+  version: 1,
+  etapes: {},    // étapes cochées : { xl1: true }
+  exos: {},      // réponses aux exercices : { xl1_0: { v, s } }
+  quiz: {},      // meilleurs scores : { excel: { best, total } }
+  liens: {},     // liens : { yt_xl1: url, gem_grh: url }
+  fiches: [],    // fiches perso : { id, m, t, s, c }
+  revues: {},    // fiches du site marquées comme révisées
+  checks: {},    // checklists PowerPoint
+  cas: {},       // réponses à l'étude de cas CEJM
+  vocab: {},     // mots maîtrisés
+  secours: false // déverrouillage manuel de Power BI
+});
+
+const estObjet = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+/* Accepte seulement les adresses https (et http), jamais « javascript: ». */
+function urlSure(txt) {
+  let s = String(txt || '').trim();
+  if (!s) return '';
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
+  try {
+    const u = new URL(s);
+    return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.includes('.') ? u.href : '';
+  } catch { return ''; }
+}
+function urlYoutube(txt) {
+  const s = urlSure(txt);
+  if (!s) return '';
+  const h = new URL(s).hostname.toLowerCase();
+  return h === 'youtu.be' || h === 'youtube.com' || h.endsWith('.youtube.com') ? s : '';
+}
+
+/* Reconstruit un état propre à partir de données lues (navigateur ou fichier importé). */
+function nettoyer(src) {
+  const e = etatVide();
+  if (!estObjet(src)) return e;
+  for (const k of ['etapes', 'revues', 'checks', 'vocab'])
+    if (estObjet(src[k])) for (const [c, v] of Object.entries(src[k])) if (v === true) e[k][c] = true;
+  if (estObjet(src.exos)) for (const [c, r] of Object.entries(src.exos))
+    if (estObjet(r)) e.exos[c] = { v: String(r.v ?? ''), s: ['ok', 'ko', 'vu'].includes(r.s) ? r.s : '' };
+  if (estObjet(src.quiz)) for (const [c, r] of Object.entries(src.quiz))
+    if (estObjet(r) && Number.isFinite(r.best) && Number.isFinite(r.total) && r.total > 0) e.quiz[c] = { best: Math.max(0, Math.min(r.best, r.total)), total: r.total };
+  if (estObjet(src.liens)) for (const [c, u] of Object.entries(src.liens)) {
+    const ok = c.startsWith('yt_') ? urlYoutube(u) : urlSure(u);
+    if (ok) e.liens[c] = ok;
+  }
+  if (estObjet(src.cas)) for (const [c, v] of Object.entries(src.cas)) if (typeof v === 'string') e.cas[c] = v;
+  if (Array.isArray(src.fiches)) src.fiches.forEach(f => {
+    if (estObjet(f) && Object.hasOwn(MATIERES, f.m) && f.t)
+      e.fiches.push({ id: nouvelId(), m: f.m, t: String(f.t), s: String(f.s ?? ''), c: String(f.c ?? '') });
+  });
+  e.secours = src.secours === true;
+  return e;
+}
+
+let compteur = 0;
+const nouvelId = () => 'f' + Date.now().toString(36) + (compteur++).toString(36);
+
+function charger() {
+  try { return nettoyer(JSON.parse(localStorage.getItem(CLE))); }
+  catch { return etatVide(); }
+}
+let alerteStockage = false;
+function sauver() {
+  try { localStorage.setItem(CLE, JSON.stringify(etat)); }
+  catch {
+    if (!alerteStockage) toast('Ton navigateur bloque la sauvegarde. Exporte tes données avant de fermer.');
+    alerteStockage = true;
+  }
+}
+
+let etat = charger();
+
+/* État d'affichage, volontairement non sauvegardé. */
+const uiVide = () => ({ quiz: {}, form: null, angle: 'tous', theme: 'tous', aRevoir: false, corrige: {}, flash: null, flashTheme: 'tous', flashTout: false, qcm: null });
+let ui = uiVide();
+
+/* =====================================================================
+   3. OUTILS
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const melange = t => { const a = [...t]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const minuscule = s => s.charAt(0).toLowerCase() + s.slice(1);
+const pct = (n, t) => t ? Math.round(n / t * 100) : 0;
+const CADENAS = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9CA3AF" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
+
+let minuterieToast;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('vu');
+  clearTimeout(minuterieToast);
+  minuterieToast = setTimeout(() => t.classList.remove('vu'), 3200);
+}
+
+async function copier(texte, bouton) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(texte); ok = true; }
+  catch { // Solution de repli quand le presse-papiers moderne est indisponible
+    const z = document.createElement('textarea');
+    z.value = texte; z.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(z); z.select();
+    try { ok = document.execCommand('copy'); } catch { /* rien */ }
+    z.remove(); bouton.focus();
+  }
+  if (!ok) return toast('La copie a échoué. Sélectionne le texte à la main.');
+  if (bouton.dataset.libelle === undefined) bouton.dataset.libelle = bouton.textContent;
+  bouton.textContent = 'Copié !'; bouton.classList.add('fait');
+  toast('Copié dans le presse-papiers.');
+  clearTimeout(bouton._t);
+  bouton._t = setTimeout(() => { bouton.textContent = bouton.dataset.libelle; bouton.classList.remove('fait'); }, 1800);
+}
+
+/* ---------- Vérificateur de formules ---------- */
+function normaliser(f, dax) {
+  let s = String(f).toUpperCase().replace(/[\s\u00A0\u202F\u200B]/g, '').replace(/[“”«»]/g, '"').replace(/[’]/g, "'");
+  if (dax) s = s.replace(/,/g, ';').replace(/'/g, '').replace(/^[^=(]*=/, ''); // retire « CA = »
+  else s = s.replace(/\$/g, '');
+  return s;
+}
+function verifier(saisie, exo) {
+  const s = normaliser(saisie, exo.dax);
+  if (!s) return { ok: false, msg: 'Écris ta formule avant de vérifier.' };
+  if (exo.a.some(a => normaliser(a, exo.dax) === s)) return { ok: true };
+  if (!exo.dax && s[0] !== '=') return { ok: false, msg: 'Une formule Excel commence toujours par le signe =.' };
+  if (s.split('(').length !== s.split(')').length) return { ok: false, msg: 'Il manque une parenthèse, ou il y en a une en trop.' };
+  if ((s.match(/"/g) || []).length % 2) return { ok: false, msg: 'Un guillemet n\'est pas refermé.' };
+  if (!exo.dax && s.includes(',')) return { ok: false, msg: 'Dans Excel en français, les arguments se séparent par un point-virgule.' };
+  if (!exo.dax && /\b(SUM|AVERAGE|IF|SUMIFS?|VLOOKUP|XLOOKUP|IFERROR)\(/.test(s)) return { ok: false, msg: 'Utilise le nom français de la fonction.' };
+  return { ok: false, msg: exo.h || 'Ce n\'est pas la formule attendue. Relis les plages et l\'ordre des arguments.' };
+}
+const bonneReponse = (q, r) => q.t === 'f' ? verifier(r ?? '', q).ok : Number(r) === q.a && r !== undefined && r !== '';
+
+/* =====================================================================
+   4. CALCUL DES PROGRESSIONS
+   ===================================================================== */
+const FICHES_BTS = Object.entries(MATIERES).flatMap(([m, x]) => x.fiches.map(f => ({ ...f, m })));
+const nbFaites = liste => liste.filter(e => etat.etapes[e.id]).length;
+const quizReussi = (id, seuil) => !!etat.quiz[id] && etat.quiz[id].best / etat.quiz[id].total >= seuil;
+const examenReussi = () => quizReussi('excel', SEUIL_EXAMEN);
+const excelValide = () => nbFaites(EXCEL) === EXCEL.length && examenReussi();
+const powerbiOuvert = () => excelValide() || etat.secours;
+
+function progres() {
+  const mots = VOCAB.filter(v => etat.vocab[v.id]).length;
+  const bts = FICHES_BTS.filter(f => etat.revues[f.id]).length + (quizReussi('grh', 2 / 3) ? 1 : 0) + (etat.revues.cas ? 1 : 0);
+  const p = {
+    excel: pct(nbFaites(EXCEL) + (examenReussi() ? 1 : 0), EXCEL.length + 1),
+    powerbi: pct(nbFaites(POWERBI), POWERBI.length),
+    ppt: pct(nbFaites(POWERPOINT), POWERPOINT.length),
+    bts: pct(bts, FICHES_BTS.length + 2),
+    vocab: pct(mots, VOCAB.length),
+    mots
+  };
+  p.global = Math.round((p.excel + p.powerbi + p.ppt + p.bts + p.vocab) / 5);
+  return p;
+}
+
+/* Une prochaine étape par bloc, la bureautique d'abord. */
+function prochaines() {
+  const r = [];
+  const xl = EXCEL.find(e => !etat.etapes[e.id]);
+  if (xl) r.push({ t: 'Excel, ' + minuscule(xl.titre), d: 'Lis la leçon, fais les deux exercices, puis coche l\'étape.', h: 'cap/excel/' + xl.id });
+  else if (!examenReussi()) r.push({ t: 'Passer l\'examen final Excel', d: 'Il te faut 8 bonnes réponses sur 10 pour ouvrir Power BI.', h: 'cap/excel/examen' });
+  else {
+    const pb = POWERBI.find(e => !etat.etapes[e.id]);
+    if (pb) r.push({ t: 'Power BI, ' + minuscule(pb.titre), d: 'Excel est validé, la suite est ouverte.', h: 'cap/powerbi/' + pb.id });
+  }
+  const f = FICHES_BTS.find(x => !etat.revues[x.id]);
+  if (f) r.push({ t: MATIERES[f.m].nom + ', ' + minuscule(f.t), d: 'Lis la fiche, puis marque-la comme révisée.', h: `bts/${f.m}/${f.id}` });
+  else if (!quizReussi('grh', 2 / 3)) r.push({ t: 'Mini-quiz GRH', d: 'Six questions, quatre bonnes réponses pour le valider.', h: 'bts/grh/quiz-grh' });
+  else if (!etat.revues.cas) r.push({ t: 'Étude de cas CEJM', d: 'Entraîne-toi au syllogisme juridique.', h: 'bts/cejm/cas' });
+  const reste = VOCAB.length - VOCAB.filter(v => etat.vocab[v.id]).length;
+  if (reste) r.push({ t: 'Flashcards d\'anglais', d: reste + (reste > 1 ? ' mots restent à maîtriser.' : ' mot reste à maîtriser.'), h: 'anglais/quiz' });
+  const pp = POWERPOINT.find(e => !etat.etapes[e.id]);
+  if (pp) r.push({ t: 'PowerPoint, ' + minuscule(pp.titre), d: 'Module libre, à faire quand tu veux.', h: 'cap/powerpoint/' + pp.id });
+  return r;
+}
+
+/* =====================================================================
+   5. MORCEAUX D'INTERFACE RÉUTILISABLES
+   ===================================================================== */
+const jauge = (v, nom) => `<div class="jauge${v >= 100 ? ' fini' : ''}" role="progressbar" aria-label="${esc(nom)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}"><i style="width:${v}%"></i></div>`;
+const entete = (t, d) => `<header class="entete"><h1>${t}</h1>${d ? `<p>${d}</p>` : ''}</header>`;
+const externe = (u, txt, cls = '') => `<a class="btn ${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${txt}</a>`;
+
+/* Champ pour enregistrer un lien (vidéo ou discussion Gemini). */
+function champLien(cle, { label, placeholder, enregistrer, ouvrir }) {
+  const u = etat.liens[cle];
+  return `<form class="pile" style="gap:8px" data-form="lien" data-cle="${cle}">
+    <label class="petit doux" for="l-${cle}">${label}</label>
+    <div class="saisie"><input type="text" inputmode="url" id="l-${cle}" value="${esc(u)}" placeholder="${placeholder}" autocomplete="off"><button class="btn">${enregistrer}</button></div>
+    ${u ? `<div class="ligne">${externe(u, ouvrir, 'plein')}<button type="button" class="lien" data-act="lien-suppr" data-cle="${cle}">Retirer le lien</button></div>` : ''}
+  </form>`;
+}
+const blocVideo = e => `<section class="pile" style="gap:12px"><h3>Cours vidéo</h3>
+  <div>${externe('https://www.youtube.com/results?search_query=' + e.yt, 'Trouver un cours vidéo long sur YouTube')}</div>
+  ${champLien('yt_' + e.id, { label: 'Colle ici l\'adresse de la vidéo que tu as choisie', placeholder: 'https://www.youtube.com/...', enregistrer: 'Enregistrer mon lien vidéo validé', ouvrir: 'Ouvrir ma vidéo' })}</section>`;
+
+/* Choix d'un QCM. « revele » affiche la bonne réponse. */
+const choixQcm = (q, nom, rep, revele, attrs) => q.o.map((o, i) => {
+  const pris = String(rep) === String(i);
+  const cls = revele ? (i === q.a ? ' bon' : pris ? ' raye' : '') : '';
+  return `<label class="choix${cls}"><input type="radio" name="${nom}" id="${nom}-${i}" value="${i}" ${attrs}${pris ? ' checked' : ''}${revele ? ' disabled' : ''}><span>${o}${revele && i === q.a ? ' <span class="sr">(bonne réponse)</span>' : ''}${revele && pris && i !== q.a ? ' <span class="petit doux">(ta réponse)</span>' : ''}</span></label>`;
+}).join('');
+
+/* Exercice isolé, corrigé tout de suite. */
+function exercice(id, x, n) {
+  const r = etat.exos[id] || { v: '', s: '' };
+  let retour = '';
+  if (r.s === 'ok') retour = `<div class="retour ok"><b>Bonne réponse</b>${x.e}</div>`;
+  else if (r.s === 'vu') retour = `<div class="retour"><b>Solution</b>${x.e}</div>`;
+  else if (r.s === 'ko') retour = `<div class="retour"><b>Pas encore</b>${x.t === 'f' ? esc(verifier(r.v, x).msg) : 'Relis la leçon et réessaie.'}</div>`;
+  const fin = r.s === 'ok' || (x.t === 'q' && r.s === 'vu');
+  return `<form class="exo" data-form="exo" data-id="${id}">
+    ${x.t === 'f'
+      ? `<label for="${id}" style="font-weight:550">Exercice ${n}. ${x.q}</label>
+         <div class="saisie"><input type="text" class="formule" id="${id}" data-exo="${id}" value="${esc(r.v)}" placeholder="${x.dax ? 'Nom = ...' : '=...'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn plein">Vérifier</button></div>`
+      : `<fieldset><legend>Question ${n}. ${x.q}</legend>${choixQcm(x, id, r.v, fin, `data-exo="${id}"`)}</fieldset>${fin ? '' : '<div><button class="btn plein">Vérifier</button></div>'}`}
+    <div aria-live="polite" data-retour>${retour}</div>
+    <div class="ligne">${r.s === 'ko' ? `<button type="button" class="lien" data-act="exo-solution" data-id="${id}">Voir la solution</button>` : ''}${r.s ? `<button type="button" class="lien" data-act="exo-reset" data-id="${id}">Recommencer</button>` : ''}</div>
+  </form>`;
+}
+
+/* Quiz complet, corrigé à la fin. */
+const QUIZ = { excel: EXAMEN_EXCEL, grh: QUIZ_GRH };
+function quizComplet(id, seuil) {
+  const qs = QUIZ[id], s = ui.quiz[id] || { r: {}, fini: false }, best = etat.quiz[id];
+  const score = s.fini ? qs.filter((q, i) => bonneReponse(q, s.r[i])).length : 0;
+  const reussi = score / qs.length >= seuil;
+  return `<form class="pile" data-form="quiz" data-id="${id}">
+    ${best ? `<p class="petit doux">Meilleur score : ${best.best} sur ${best.total}</p>` : ''}
+    ${s.fini ? `<div class="retour${reussi ? ' ok' : ''}" id="res-${id}" tabindex="-1"><b>${score} sur ${qs.length} (${pct(score, qs.length)} %)</b>${reussi ? 'C\'est validé.' : `Il faut ${Math.ceil(seuil * qs.length)} bonnes réponses. Lis les corrections, puis recommence.`}</div>` : ''}
+    ${qs.map((q, i) => {
+      const nom = `${id}-q${i}`, rep = s.r[i], juste = s.fini && bonneReponse(q, rep);
+      return `<div class="exo">${q.t === 'f'
+        ? `<label for="${nom}" style="font-weight:550">${i + 1}. ${q.q}</label><input type="text" class="formule" id="${nom}" data-quiz="${id}" data-i="${i}" value="${esc(rep)}" placeholder="=..." autocomplete="off" autocapitalize="off" spellcheck="false"${s.fini ? ' disabled' : ''}>`
+        : `<fieldset><legend>${i + 1}. ${q.q}</legend>${choixQcm(q, nom, rep, s.fini, `data-quiz="${id}" data-i="${i}"`)}</fieldset>`}
+        ${s.fini ? `<div class="retour${juste ? ' ok' : ''}"><b>${juste ? 'Juste' : 'À revoir'}</b>${q.e}</div>` : ''}</div>`;
+    }).join('')}
+    <div>${s.fini ? `<button type="button" class="btn plein" data-act="quiz-reset" data-id="${id}">Recommencer</button>` : '<button class="btn plein">Valider mes réponses</button>'}</div>
+  </form>`;
+}
+
+const caseEtape = (e, texte) => `<label class="coche"><input type="checkbox" id="c-${e.id}" data-coche="etapes" data-id="${e.id}"${etat.etapes[e.id] ? ' checked' : ''}><b>${texte}</b></label>`;
+
+function blocEtape(e, texteCoche, ouvert) {
+  const fait = etat.etapes[e.id];
+  return `<details class="bloc" id="${e.id}"${ouvert ? ' open' : ''}>
+    <summary><div class="tt"><h2>${e.titre}</h2><small>${e.niveau}</small></div><span class="pastille${fait ? ' ok' : ''}">${fait ? 'Terminée' : 'À faire'}</span></summary>
+    <div class="corps">
+      <div class="lecon">${e.lecon}</div>
+      ${blocVideo(e)}
+      ${e.exos ? `<section class="pile" style="gap:12px"><h3>À toi de jouer</h3>${e.exos.map((x, i) => exercice(`${e.id}_${i}`, x, i + 1)).join('')}</section>` : ''}
+      ${e.checks ? `<section class="pile" style="gap:10px"><h3>Checklist pratique</h3>${e.checks.map((c, i) => `<label class="coche"><input type="checkbox" id="k-${e.id}-${i}" data-coche="checks" data-id="${e.id}_${i}"${etat.checks[`${e.id}_${i}`] ? ' checked' : ''}><span>${c}</span></label>`).join('')}</section>` : ''}
+      <div class="exo">${caseEtape(e, texteCoche)}</div>
+    </div></details>`;
+}
+
+const sousMenu = (base, items, actif) => `<nav class="sous" aria-label="Sous-sections">${items.map(([id, n]) => `<a href="#${base}/${id}"${id === actif ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
+
+/* =====================================================================
+   6. LES CINQ PAGES
+   ===================================================================== */
+function pageAccueil() {
+  const p = progres(), ouvert = powerbiOuvert(), suite = prochaines();
+  const stat = (nom, v, detail, h, verrou) => `<a class="carte stat" href="#${h}"><div class="ligne entre"><h3>${nom}</h3>${verrou ? `<span class="pastille">${CADENAS}Verrouillé</span>` : `<span class="pct">${v} %</span>`}</div><div class="pile" style="gap:8px">${jauge(v, nom)}<span class="petit doux">${detail}</span></div></a>`;
+  const s = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  return entete('Tableau de bord', 'Quinze minutes par jour suffisent pour avancer. Choisis une étape, lance le minuteur, et arrête-toi quand il sonne.') + `
+  ${suite.length ? `<section class="carte prochaine" aria-label="Prochaine étape recommandée">
+      <div><p class="petit doux">Prochaine étape recommandée</p><h2 style="font-size:1.35rem">${suite[0].t}</h2><p class="doux">${suite[0].d}</p></div>
+      <div class="ligne"><a class="btn plein" href="#${suite[0].h}">Commencer</a>${suite.slice(1, 3).map(x => `<a class="btn" href="#${x.h}">${x.t}</a>`).join('')}</div>
+    </section>` : `<section class="carte prochaine"><h2>Tout est coché</h2><p class="doux">Entretiens tes acquis avec le quiz d'anglais et tes discussions Gemini.</p></section>`}
+  <section class="section"><h2>Ma progression</h2><div class="grille">
+    ${stat('Parcours Excel', p.excel, `${s(nbFaites(EXCEL), 'étape')} sur 4, examen ${examenReussi() ? 'réussi' : 'à passer'}`, 'cap/excel')}
+    ${stat('Parcours Power BI', p.powerbi, ouvert ? `${s(nbFaites(POWERBI), 'étape')} sur 3` : 'S\'ouvre quand Excel est validé', 'cap/powerbi', !ouvert)}
+    ${stat('Module PowerPoint', p.ppt, `${s(nbFaites(POWERPOINT), 'étape')} sur 3`, 'cap/powerpoint')}
+    ${stat('BTS GPME et CGE', p.bts, 'Fiches, quiz GRH et étude de cas', 'bts/cge')}
+    ${stat('Vocabulaire anglais A1', p.vocab, `${s(p.mots, 'mot')} sur ${VOCAB.length}`, 'anglais/vocabulaire')}
+  </div></section>
+  <section class="section"><h2>Ma routine 15 minutes du jour</h2><div class="duo">
+    <div class="carte chrono"><span class="petit doux">Minuteur</span><output data-chrono aria-live="off">15:00</output>
+      <div class="ligne" style="justify-content:center"><button class="btn plein" data-act="chrono-go" id="chrono-go">Démarrer</button><button class="btn" data-act="chrono-reset" id="chrono-reset">Réinitialiser</button></div></div>
+    <div class="carte lecon"><h3>Comment l'utiliser</h3><p><b>3 minutes.</b> Rappelle-toi de la veille, sans regarder tes notes.</p><p><b>10 minutes.</b> Une seule leçon, une seule fiche ou dix flashcards.</p><p><b>2 minutes.</b> Dis à voix haute ce que tu as retenu, puis coche.</p></div>
+  </div></section>
+  <section class="section"><h2>Mes discussions Gemini épinglées</h2><p class="doux petit">Colle l'adresse de chaque discussion une seule fois. Les prompts de départ sont dans la <a href="#prompts">boîte à prompts</a>.</p>
+    <div class="grille">${DISCUSSIONS.map(d => `<div class="carte pile"><h3>${d.n}</h3>${champLien('gem_' + d.id, { label: 'Adresse de la discussion', placeholder: 'https://gemini.google.com/...', enregistrer: 'Enregistrer', ouvrir: 'Ouvrir la discussion' })}</div>`).join('')}</div></section>
+  <section class="section"><h2>Ma sauvegarde</h2><div class="carte pile"><p class="doux">Tes données restent dans ce navigateur, sur cet appareil. Exporte-les de temps en temps, et avant de changer de PC.</p>
+    <div class="ligne"><button class="btn" data-act="exporter">Exporter ma sauvegarde (.json)</button><button class="btn" data-act="importer">Importer une sauvegarde (.json)</button></div>
+    <div><button class="lien" data-act="reinitialiser">Réinitialiser les données</button></div></div></section>`;
+}
+
+function pageCap(sous) {
+  const ouvert = powerbiOuvert();
+  const menu = sousMenu('cap', [['excel', 'Excel'], ['powerbi', (ouvert ? '' : CADENAS) + 'Power BI'], ['powerpoint', 'PowerPoint']], sous);
+  const tete = entete('Cap Contrôle de Gestion', 'Excel d\'abord, Power BI ensuite. PowerPoint est libre, avance quand tu veux.') + menu;
+  const etapes = (l, texte) => { const n = l.find(e => !etat.etapes[e.id]); return l.map((e, i) => blocEtape(e, texte(i), e === n)).join(''); };
+
+  if (sous === 'powerpoint') return tete + `<div class="pile">${etapes(POWERPOINT, i => `Étape ${i + 1} terminée`)}</div>`;
+
+  if (sous === 'powerbi') {
+    if (ouvert) return tete + `${!excelValide() ? '<p class="petit doux">Ouvert avec le déverrouillage manuel. Pense à valider Excel.</p>' : ''}<div class="pile">${etapes(POWERBI, i => `Étape ${i + 1} terminée`)}</div>`;
+    const p = progres();
+    return tete + `<section class="carte pile" style="padding:32px;max-width:640px">
+      <svg width="36" height="36" viewBox="0 0 16 16" fill="none" stroke="#9CA3AF" stroke-width="1.2" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>
+      <h2>Power BI s'ouvre quand Excel est validé</h2>
+      <p class="doux">Ce n'est pas une punition. Power BI reprend les mêmes réflexes : des tableaux propres, des clés, des calculs. Avec de bonnes bases sur Excel, tu iras deux fois plus vite ici.</p>
+      <div class="pile" style="gap:8px"><div class="ligne entre"><span>Ta progression Excel</span><span class="pct">${p.excel} %</span></div>${jauge(p.excel, 'Progression Excel')}</div>
+      <p class="petit doux">Étapes cochées : ${nbFaites(EXCEL)} sur 4. Examen final : ${examenReussi() ? 'réussi' : etat.quiz.excel ? `meilleur score ${etat.quiz.excel.best} sur 10, il faut 8` : 'pas encore passé, il faut 8 sur 10'}.</p>
+      <div><a class="btn plein" href="#${excelValide() ? 'cap/excel' : prochaines()[0].h}">Continuer Excel</a></div>
+      <div><button class="lien" data-act="secours">Déverrouillage manuel (secours)</button></div></section>`;
+  }
+
+  const reste = EXCEL.length - nbFaites(EXCEL);
+  return tete + `<div class="pile">${etapes(EXCEL, i => i ? `Étape ${i + 1} terminée` : 'J\'ai compris et terminé l\'Étape 1')}
+    <details class="bloc" id="examen"${reste ? '' : ' open'}><summary><div class="tt"><h2>Examen final Excel</h2><small>10 questions, 80 % requis pour ouvrir Power BI</small></div><span class="pastille${examenReussi() ? ' ok' : ''}">${examenReussi() ? 'Réussi' : 'À passer'}</span></summary>
+      <div class="corps">
+        ${excelValide() ? `<div class="retour ok"><b>Excel est validé</b>Power BI est ouvert. <a href="#cap/powerbi">Commencer Power BI</a></div>`
+          : reste ? `<div class="retour"><b>${examenReussi() ? 'Examen réussi, il reste des étapes' : 'Il te reste des étapes à cocher'}</b>Power BI s'ouvre avec les 4 étapes cochées et 8 sur 10 à l'examen. Étapes restantes : ${reste}.</div>` : ''}
+        ${quizComplet('excel', SEUIL_EXAMEN)}
+      </div></details></div>
+    ${ouvert ? '' : '<div><button class="lien" data-act="secours">Déverrouillage manuel (secours)</button></div>'}`;
+}
+
+function formFiche(m) {
+  const f = etat.fiches.find(x => x.id === ui.form.id) || { t: '', s: '', c: '' };
+  return `<form class="carte pile" data-form="fiche" data-m="${m}" id="form-fiche"><h3>${ui.form.id ? 'Modifier la fiche' : 'Nouvelle fiche'}</h3>
+    <label class="champ">Titre<input type="text" id="fi-t" value="${esc(f.t)}" required maxlength="160"></label>
+    <label class="champ">Sous-thème<input type="text" id="fi-s" value="${esc(f.s)}" maxlength="160"></label>
+    <label class="champ">Contenu<textarea id="fi-c" rows="8" required>${esc(f.c)}</textarea></label>
+    <div class="ligne"><button class="btn plein">Enregistrer la fiche</button><button type="button" class="btn" data-act="fiche-annuler">Annuler</button></div></form>`;
+}
+
+function pageBts(sous) {
+  const M = MATIERES[sous], perso = etat.fiches.filter(f => f.m === sous);
+  const premiere = M.fiches.find(f => !etat.revues[f.id]);
+  let plus = '';
+  if (sous === 'cge') {
+    const refs = REFERENCES.filter(r => ui.angle === 'tous' || r.g === Number(ui.angle));
+    plus = `<section class="section"><div class="ligne entre"><h2>Banque de références</h2><label class="ligne petit">Angle <select id="s-angle" data-ui="angle"><option value="tous">Tous (${REFERENCES.length})</option>${ANGLES.map((a, i) => `<option value="${i}"${ui.angle === String(i) ? ' selected' : ''}>${a}</option>`).join('')}</select></label></div>
+      <div class="grille" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))">${refs.map(r => `<article class="carte pile" style="gap:10px;align-content:start"><div><p class="petit doux">${ANGLES[r.g]}</p><h3>${r.a}</h3><p class="petit"><i>${r.o}</i></p></div><p class="petit"><b>Idée clé.</b> ${r.i}</p><p class="petit"><b>Comment la placer.</b> ${r.p}</p></article>`).join('')}</div></section>`;
+  }
+  if (sous === 'grh') plus = `<section class="section" id="quiz-grh"><h2>Mini-quiz GRH</h2>${quizComplet('grh', 2 / 3)}</section>`;
+  if (sous === 'cejm') plus = `<section class="section" id="cas"><h2>Étude de cas guidée : la livraison en retard</h2><div class="carte lecon">${CAS_CEJM.enonce}</div>
+      ${CAS_CEJM.etapes.map((e, i) => `<div class="exo"><label for="cas-${i}"><b>${e.t}</b><br><span class="petit doux">${e.g}</span></label><textarea id="cas-${i}" data-cas="${i}" placeholder="Ta réponse">${esc(etat.cas[i])}</textarea>
+        <div><button class="btn" data-act="corrige" data-i="${i}" id="cor-${i}" aria-expanded="${!!ui.corrige[i]}">${ui.corrige[i] ? 'Masquer le corrigé' : 'Afficher le corrigé'}</button></div>${ui.corrige[i] ? `<div class="retour">${e.c}</div>` : ''}</div>`).join('')}
+      <label class="coche"><input type="checkbox" id="c-cas" data-coche="revues" data-id="cas"${etat.revues.cas ? ' checked' : ''}><b>J'ai travaillé cette étude de cas</b></label></section>`;
+
+  return entete('BTS GPME et CGE') + sousMenu('bts', Object.entries(MATIERES).map(([k, m]) => [k, k === 'cge' ? 'CGE « Le vrai du faux »' : m.nom]), sous) + `
+    <header class="entete"><h2 style="font-size:1.35rem">${M.titre}</h2><p>${M.intro}</p></header>
+    <section class="carte pile"><h3>Ma discussion Gemini épinglée (PDF et exercices)</h3>
+      ${champLien('gem_' + sous, { label: 'Adresse de la discussion pour cette matière', placeholder: 'https://gemini.google.com/...', enregistrer: 'Enregistrer', ouvrir: 'Ouvrir la discussion' })}
+      <div><button class="btn" data-act="copier-pdf" data-m="${sous}">Copier le prompt d'initialisation PDF</button></div></section>
+    <section class="section"><div class="ligne entre"><h2>Fiches</h2><button class="btn" data-act="fiche-ajouter" id="fiche-ajouter">+ Ajouter une fiche de cours perso</button></div>
+      ${ui.form ? formFiche(sous) : ''}
+      <div class="pile" style="gap:12px">
+      ${M.fiches.map(f => `<details class="bloc" id="${f.id}"${f === premiere ? ' open' : ''}><summary><div class="tt"><h3>${f.t}</h3><small>${f.s}</small></div>${etat.revues[f.id] ? '<span class="pastille ok">Révisée</span>' : ''}</summary>
+        <div class="corps"><div class="lecon">${f.c}</div><label class="coche"><input type="checkbox" id="c-${f.id}" data-coche="revues" data-id="${f.id}"${etat.revues[f.id] ? ' checked' : ''}><b>Fiche révisée</b></label></div></details>`).join('')}
+      ${perso.map(f => `<details class="bloc" id="${f.id}"><summary><div class="tt"><h3>${esc(f.t)}</h3><small>${esc(f.s)}</small></div><span class="pastille">Perso</span></summary>
+        <div class="corps"><div class="brut">${esc(f.c)}</div><div class="ligne"><button class="btn" data-act="fiche-modifier" data-id="${f.id}">Modifier</button><button class="btn" data-act="fiche-supprimer" data-id="${f.id}">Supprimer</button></div></div></details>`).join('')}
+      </div></section>${plus}`;
+}
+
+/* ---------- Anglais ---------- */
+const optionsTheme = v => `<option value="tous">Tous les thèmes</option>${THEMES_EN.map((t, i) => `<option value="${i}"${v === String(i) ? ' selected' : ''}>${t}</option>`).join('')}`;
+
+function nouveauPaquet() {
+  const l = VOCAB.filter(v => (ui.flashTheme === 'tous' || v.t === Number(ui.flashTheme)) && (ui.flashTout || !etat.vocab[v.id]));
+  ui.flash = { l: melange(l).map(v => v.id), i: 0, dos: false, sus: 0 };
+}
+function nouveauQcm() {
+  const mots = melange(VOCAB).slice(0, 10);
+  ui.qcm = { i: 0, score: 0, pris: null, qs: mots.map(m => {
+    const versEn = Math.random() < .5, champ = versEn ? 'en' : 'fr';
+    const faux = melange(VOCAB.filter(v => v[champ] !== m[champ])).sort((a, b) => (b.t === m.t) - (a.t === m.t)).slice(0, 3);
+    const o = melange([m, ...faux]);
+    return { m, versEn, o: o.map(x => x[champ]), a: o.indexOf(m) };
+  }) };
+}
+
+function pageAnglais(sous) {
+  const tete = entete('Anglais, niveau A1', 'Des mots simples, des phrases courtes, un peu chaque jour.') + sousMenu('anglais', [['vocabulaire', 'Vocabulaire A1'], ['quiz', 'Flashcards et quiz'], ['emails', 'Boîte à e-mails']], sous);
+  if (sous === 'emails') return tete + `<p class="doux">Remplace les passages entre crochets avant d'envoyer. Tous les destinataires sont fictifs.</p><div class="pile" style="gap:20px">${EMAILS.map((m, i) => `<article class="carte pile">
+      <div class="ligne entre"><div><h2>${m.t}</h2><p class="petit doux">À ${m.a}</p></div><button class="btn plein" data-act="copier-mail" data-i="${i}">Copier</button></div>
+      <pre class="texte"><b>Subject:</b> ${m.obj}\n\n${m.corps}</pre>
+      <div class="pile" style="gap:10px"><h3>Trois phrases clés</h3><dl class="cles">${m.k.map(([a, b]) => `<div><dt lang="en">${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></article>`).join('')}</div>`;
+
+  if (sous === 'quiz') {
+    if (!ui.flash) nouveauPaquet();
+    const f = ui.flash, mot = VOCAB.find(v => v.id === f.l[f.i]);
+    const q = ui.qcm, best = etat.quiz.anglais;
+    let qcm;
+    if (!q) qcm = `<div class="carte pile"><p>Dix questions au hasard, du français vers l'anglais ou l'inverse. La correction arrive tout de suite.</p><div><button class="btn plein" data-act="qcm-go">Lancer le quiz</button></div></div>`;
+    else if (q.i >= q.qs.length) qcm = `<div class="carte pile"><h3>${q.score} sur ${q.qs.length}</h3><p class="doux">${q.score >= 8 ? 'Très solide.' : q.score >= 5 ? 'Tu tiens le bon bout. Refais un tour.' : 'Repasse par les flashcards, puis réessaie.'}</p><div><button class="btn plein" data-act="qcm-go">Nouveau quiz</button></div></div>`;
+    else {
+      const c = q.qs[q.i], vu = q.pris !== null;
+      qcm = `<div class="exo"><p class="petit doux">Question ${q.i + 1} sur ${q.qs.length}. Score : ${q.score}</p><h3>Comment dit-on « ${esc(c.versEn ? c.m.fr : c.m.en)} » en ${c.versEn ? 'anglais' : 'français'} ?</h3>
+        ${c.o.map((o, i) => `<button class="choix${vu ? (i === c.a ? ' bon' : i === q.pris ? ' raye' : '') : ''}" style="background:${vu && i === c.a ? 'var(--ok-fond)' : 'var(--fond)'};text-align:left" data-act="qcm-rep" data-i="${i}" id="qr-${i}"${vu ? ' disabled' : ''}>${esc(o)}</button>`).join('')}
+        <div aria-live="polite">${vu ? `<div class="retour${q.pris === c.a ? ' ok' : ''}"><b>${q.pris === c.a ? 'Juste' : 'Non, la réponse est : ' + esc(c.o[c.a])}</b><span lang="en">${c.m.ex}</span></div>` : ''}</div>
+        ${vu ? `<div><button class="btn plein" data-act="qcm-suite" id="qcm-suite">${q.i + 1 < q.qs.length ? 'Question suivante' : 'Voir mon score'}</button></div>` : ''}</div>`;
+    }
+    return tete + `<section class="section"><div class="ligne entre"><h2>Flashcards</h2><div class="ligne"><label class="sr" for="s-ft">Thème</label><select id="s-ft" data-ui="flashTheme">${optionsTheme(ui.flashTheme)}</select><label class="coche petit"><input type="checkbox" id="s-fa" data-ui="flashTout"${ui.flashTout ? ' checked' : ''}>Inclure les mots maîtrisés</label></div></div>
+      <div class="etroit pile">${mot ? `<p class="petit doux">Carte ${f.i + 1} sur ${f.l.length}</p>
+        <button class="flash" data-act="flash-tourner" id="flash">${f.dos ? `<strong>${mot.fr}</strong><span lang="en">${mot.ex}</span>` : `<strong lang="en">${mot.en}</strong><span class="doux">[${mot.pr}]</span><span class="petit doux">Clique pour voir la traduction</span>`}</button>
+        <div class="ligne" style="justify-content:center"><button class="btn" data-act="flash-rep" data-ok="0" id="fl-non">À revoir</button><button class="btn plein" data-act="flash-rep" data-ok="1" id="fl-oui">Je connais</button></div>`
+      : `<div class="carte pile"><h3>${f.l.length ? 'Paquet terminé' : 'Aucune carte à réviser ici'}</h3><p class="doux">${f.l.length ? `Tu connais ${f.sus} carte${f.sus > 1 ? 's' : ''} sur ${f.l.length}.` : 'Tous les mots de ce thème sont maîtrisés. Coche « Inclure les mots maîtrisés » pour les revoir.'}</p><div><button class="btn plein" data-act="flash-new">Nouveau paquet</button></div></div>`}</div></section>
+      <section class="section"><div class="ligne entre"><h2>Quiz rapide</h2>${best ? `<span class="petit doux">Meilleur score : ${best.best} sur ${best.total}</span>` : ''}</div><div class="etroit">${qcm}</div></section>`;
+  }
+
+  const l = VOCAB.filter(v => (ui.theme === 'tous' || v.t === Number(ui.theme)) && (!ui.aRevoir || !etat.vocab[v.id]));
+  return tete + `<section class="section"><div class="ligne entre"><div class="ligne"><label class="sr" for="s-th">Thème</label><select id="s-th" data-ui="theme">${optionsTheme(ui.theme)}</select><label class="coche petit"><input type="checkbox" id="s-ar" data-ui="aRevoir"${ui.aRevoir ? ' checked' : ''}>À réviser uniquement</label></div><span class="petit doux">${progres().mots} maîtrisés sur ${VOCAB.length}</span></div>
+    ${THEMES_EN.map((t, i) => { const g = l.filter(v => v.t === i); return g.length ? `<h3 style="margin-top:10px">${t}</h3><div class="mots">${g.map(v => `<div class="mot"><div><b lang="en">${v.en}</b> <span class="petit doux">[${v.pr}]</span></div><div>${v.fr}</div><div class="petit doux" lang="en">${v.ex}</div><label class="coche petit"><input type="checkbox" id="v-${v.id}" data-coche="vocab" data-id="${v.id}"${etat.vocab[v.id] ? ' checked' : ''}>Maîtrisé<span class="sr"> : ${v.en}</span></label></div>`).join('')}</div>` : ''; }).join('') || '<div class="carte"><p>Rien à réviser ici, tous les mots sont maîtrisés.</p></div>'}</section>`;
+}
+
+function pagePrompts() {
+  return entete('Boîte à prompts et pont Gemini', 'Copie un prompt, ouvre une nouvelle discussion Gemini (ou Gemini Live pour la voix), colle-le et épingle la discussion. Ensuite, enregistre son lien dans le <a href="#accueil">tableau de bord</a>.') + `
+    <div>${externe('https://gemini.google.com/app', 'Ouvrir Gemini')}</div>
+    <div class="pile" style="gap:20px">${PROMPTS.map((p, i) => `<article class="carte pile"><div class="ligne entre"><div><h2>${p.t}</h2><p class="petit doux">${p.s}</p></div><button class="btn plein" data-act="copier-prompt" data-i="${i}">Copier en 1 clic</button></div><pre class="texte long" tabindex="0" aria-label="Texte du prompt">${esc(p.p)}</pre></article>`).join('')}</div>`;
+}
+
+/* =====================================================================
+   7. NAVIGATION ET RENDU
+   L'adresse (#cap/excel/xl2) indique l'onglet, le sous-onglet et le bloc.
+   ===================================================================== */
+const PAGES = {
+  accueil: { n: 'Tableau de bord', f: pageAccueil },
+  cap: { n: 'Cap Contrôle de Gestion', f: pageCap, s: ['excel', 'powerbi', 'powerpoint'] },
+  bts: { n: 'BTS GPME et CGE', f: pageBts, s: ['cge', 'grh', 'cejm', 'sfdp'] },
+  anglais: { n: 'Anglais A1', f: pageAnglais, s: ['vocabulaire', 'quiz', 'emails'] },
+  prompts: { n: 'Boîte à prompts et pont Gemini', f: pagePrompts }
+};
+function route() {
+  const [a, b, c] = location.hash.slice(1).split('/');
+  const page = Object.hasOwn(PAGES, a) ? a : 'accueil', s = PAGES[page].s;
+  return { page, sous: s ? (s.includes(b) ? b : s[0]) : null, bloc: c };
+}
+
+function rendreCote() {
+  const p = progres(), r = route();
+  $('#cote').innerHTML = `<div class="marque">QG Révisions BTS & Cap Contrôle de Gestion</div>
+    <div class="global pile" style="gap:8px"><div class="ligne entre petit"><span class="doux">Progression globale</span><span class="pct">${p.global} %</span></div>${jauge(p.global, 'Progression globale')}</div>
+    <nav aria-label="Navigation principale">${Object.entries(PAGES).map(([k, x]) => `<a href="#${k}"${k === r.page ? ' aria-current="page"' : ''}>${x.n}</a>`).join('')}</nav>
+    <div class="mini-chrono petit doux" id="mini-chrono" hidden>Minuteur : <span class="pct" data-chrono></span></div>`;
+}
+
+/* Redessine la page en gardant les champs en cours de saisie, les blocs ouverts et le focus. */
+function rendre(garder = true) {
+  const vue = $('#vue'), focus = document.activeElement?.id, brouillons = [], blocs = [];
+  if (garder) {
+    vue.querySelectorAll('input[type=text][id], textarea[id]').forEach(x => { if (x.value !== x.defaultValue) brouillons.push([x.id, x.value]); });
+    vue.querySelectorAll('details[id]').forEach(d => blocs.push([d.id, d.open]));
+  }
+  const r = route();
+  rendreCote();
+  vue.innerHTML = PAGES[r.page].f(r.sous);
+  for (const [id, v] of brouillons) { const x = document.getElementById(id); if (x) x.value = v; }
+  for (const [id, o] of blocs) { const d = document.getElementById(id); if (d) d.open = o; }
+  if (garder && focus && vue.innerHTML) document.getElementById(focus)?.focus({ preventScroll: true });
+  afficherChrono();
+}
+function naviguer() {
+  menu(false);
+  ui.form = null;
+  rendre(false);
+  const cible = route().bloc && document.getElementById(route().bloc);
+  if (cible) { if (cible.tagName === 'DETAILS') cible.open = true; cible.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+  else window.scrollTo({ top: 0, behavior: 'instant' });
+  $('#main').focus({ preventScroll: true });
+}
+function menu(ouvert) {
+  document.body.classList.toggle('menu-ouvert', ouvert);
+  $('#btn-menu').setAttribute('aria-expanded', document.body.classList.contains('menu-ouvert'));
+}
+const maj = () => { sauver(); rendre(); };
+
+/* =====================================================================
+   8. MINUTEUR
+   Il se base sur l'heure réelle, donc il reste juste même onglet masqué.
+   ===================================================================== */
+const DUREE = 15 * 60 * 1000;
+const chrono = { reste: DUREE, fin: 0, id: null };
+const titreDoc = document.title;
+let audio;
+function afficherChrono() {
+  const ms = chrono.id ? Math.max(0, chrono.fin - Date.now()) : chrono.reste;
+  const s = Math.ceil(ms / 1000), txt = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  document.querySelectorAll('[data-chrono]').forEach(x => { x.textContent = txt; });
+  const b = $('#chrono-go'); if (b) b.textContent = chrono.id ? 'Pause' : chrono.reste < DUREE && chrono.reste > 0 ? 'Reprendre' : 'Démarrer';
+  $('#mini-chrono').hidden = !chrono.id;
+  document.title = chrono.id ? txt + ' | ' + titreDoc : titreDoc;
+  if (chrono.id && ms <= 0) { arreterChrono(0); sonner(); toast('15 minutes, c\'est fini. Bien joué, coche ce que tu as terminé.'); }
+}
+function arreterChrono(reste) { clearInterval(chrono.id); chrono.id = null; chrono.reste = reste; afficherChrono(); }
+function sonner() {
+  try { [0, .35, .7].forEach(d => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 660; g.gain.value = .12; o.connect(g).connect(audio.destination); o.start(audio.currentTime + d); o.stop(audio.currentTime + d + .18); }); }
+  catch { /* pas de son disponible, le message suffit */ }
+}
+
+/* =====================================================================
+   9. ACTIONS (clics, formulaires, saisies)
+   ===================================================================== */
+const ACTIONS = {
+  menu: () => menu(!document.body.classList.contains('menu-ouvert')),
+  'chrono-go'() {
+    if (chrono.id) return arreterChrono(Math.max(0, chrono.fin - Date.now()));
+    try { audio ??= new AudioContext(); audio.resume(); } catch { /* pas de son */ }
+    if (chrono.reste <= 0) chrono.reste = DUREE;
+    chrono.fin = Date.now() + chrono.reste;
+    chrono.id = setInterval(afficherChrono, 250);
+    afficherChrono();
+  },
+  'chrono-reset': () => arreterChrono(DUREE),
+
+  'lien-suppr'(b) { delete etat.liens[b.dataset.cle]; $('#l-' + b.dataset.cle).value = $('#l-' + b.dataset.cle).defaultValue; maj(); toast('Lien retiré.'); },
+
+  'exo-solution'(b) { etat.exos[b.dataset.id].s = 'vu'; maj(); },
+  'exo-reset'(b) { delete etat.exos[b.dataset.id]; const x = document.getElementById(b.dataset.id); if (x) x.value = x.defaultValue; maj(); },
+  'quiz-reset'(b) { delete ui.quiz[b.dataset.id]; rendre(); document.getElementById(b.dataset.id === 'excel' ? 'examen' : 'quiz-grh').scrollIntoView(); },
+  secours() {
+    if (confirm('Ouvrir Power BI sans avoir validé Excel ?\n\nÀ utiliser si tu as déjà validé Excel sur un autre appareil.')) { etat.secours = true; sauver(); location.hash = 'cap/powerbi'; rendre(); toast('Power BI est ouvert.'); }
+  },
+
+  'fiche-ajouter'() { ui.form = { id: null }; rendre(); $('#fi-t').focus(); },
+  'fiche-modifier'(b) { ui.form = { id: b.dataset.id }; rendre(); const f = etat.fiches.find(x => x.id === b.dataset.id); $('#fi-t').value = f.t; $('#fi-s').value = f.s; $('#fi-c').value = f.c; $('#form-fiche').scrollIntoView({ block: 'center' }); $('#fi-t').focus({ preventScroll: true }); },
+  'fiche-annuler'() { ui.form = null; rendre(); $('#fiche-ajouter').focus(); },
+  'fiche-supprimer'(b) {
+    const f = etat.fiches.find(x => x.id === b.dataset.id);
+    if (!confirm(`Supprimer la fiche « ${f.t} » ?`)) return;
+    etat.fiches = etat.fiches.filter(x => x !== f);
+    if (ui.form?.id === f.id) ui.form = null;
+    maj(); toast('Fiche supprimée.');
+  },
+  corrige(b) { ui.corrige[b.dataset.i] = !ui.corrige[b.dataset.i]; rendre(); },
+
+  'flash-tourner'() { ui.flash.dos = !ui.flash.dos; rendre(); },
+  'flash-rep'(b) {
+    const f = ui.flash, id = f.l[f.i];
+    if (b.dataset.ok === '1') { etat.vocab[id] = true; f.sus++; } else delete etat.vocab[id];
+    f.i++; f.dos = false; maj();
+  },
+  'flash-new'() { nouveauPaquet(); rendre(); },
+  'qcm-go'() { nouveauQcm(); rendre(); },
+  'qcm-rep'(b) { const q = ui.qcm; q.pris = Number(b.dataset.i); if (q.pris === q.qs[q.i].a) q.score++; rendre(); $('#qcm-suite').focus({ preventScroll: true }); },
+  'qcm-suite'() {
+    const q = ui.qcm; q.i++; q.pris = null;
+    if (q.i >= q.qs.length) { noterScore('anglais', q.score, q.qs.length); sauver(); }
+    rendre();
+  },
+
+  'copier-pdf': b => copier(promptPdf(MATIERES[b.dataset.m].long), b),
+  'copier-prompt': b => copier(PROMPTS[b.dataset.i].p, b),
+  'copier-mail': b => copier(`Subject: ${EMAILS[b.dataset.i].obj}\n\n${EMAILS[b.dataset.i].corps}`, b),
+
+  exporter() {
+    const d = new Date(), jour = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ application: CLE, exporteLe: d.toISOString(), donnees: etat }, null, 2)], { type: 'application/json' }));
+    a.download = `qg-revisions-${jour}.json`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Sauvegarde téléchargée.');
+  },
+  importer: () => $('#fichier').click(),
+  reinitialiser() {
+    if (!confirm('Effacer toute ta progression, tes fiches et tes liens ?\n\nC\'est définitif. Exporte une sauvegarde avant si tu as un doute.')) return;
+    etat = etatVide(); ui = uiVide();
+    try { localStorage.removeItem(CLE); } catch { /* rien */ }
+    arreterChrono(DUREE); rendre(false); toast('Données effacées.');
+  }
+};
+
+function noterScore(id, score, total) {
+  if (!etat.quiz[id] || score > etat.quiz[id].best) etat.quiz[id] = { best: score, total };
+}
+
+const FORMULAIRES = {
+  lien(f) {
+    const cle = f.dataset.cle, champ = f.querySelector('input'), yt = cle.startsWith('yt_');
+    const u = yt ? urlYoutube(champ.value) : urlSure(champ.value);
+    if (!u) { champ.focus(); return toast(yt ? 'Colle une adresse YouTube, par exemple https://www.youtube.com/...' : 'Cette adresse n\'est pas valide. Elle doit commencer par https://'); }
+    etat.liens[cle] = u; champ.value = champ.defaultValue; maj(); toast('Lien enregistré.');
+  },
+  exo(f) {
+    const id = f.dataset.id, [e, i] = id.split('_');
+    const x = [...EXCEL, ...POWERBI].find(z => z.id === e).exos[i];
+    const v = x.t === 'f' ? f.querySelector('input').value : f.querySelector('input:checked')?.value;
+    if (v === undefined || !String(v).trim()) return toast('Donne une réponse avant de vérifier.');
+    etat.exos[id] = { v, s: bonneReponse(x, v) ? 'ok' : 'ko' };
+    maj();
+  },
+  quiz(f) {
+    const id = f.dataset.id, qs = QUIZ[id], s = ui.quiz[id] ??= { r: {}, fini: false };
+    const vides = qs.filter((_, i) => !String(s.r[i] ?? '').trim()).length;
+    if (vides && !confirm(`Il reste ${vides} question${vides > 1 ? 's' : ''} sans réponse. Valider quand même ?`)) return;
+    const avant = powerbiOuvert();
+    s.fini = true;
+    noterScore(id, qs.filter((q, i) => bonneReponse(q, s.r[i])).length, qs.length);
+    maj();
+    $('#res-' + id).scrollIntoView({ block: 'center' }); $('#res-' + id).focus({ preventScroll: true });
+    if (!avant && powerbiOuvert()) toast('Excel est validé. Power BI est maintenant ouvert.');
+  },
+  fiche(f) {
+    const t = $('#fi-t').value.trim(), s = $('#fi-s').value.trim(), c = $('#fi-c').value.trim();
+    if (!t || !c) return toast('Il faut au moins un titre et un contenu.');
+    let x = etat.fiches.find(y => y.id === ui.form.id);
+    if (x) Object.assign(x, { t, s, c }); else etat.fiches.push(x = { id: nouvelId(), m: f.dataset.m, t, s, c });
+    ui.form = null; maj();
+    const d = document.getElementById(x.id); d.open = true; d.scrollIntoView({ block: 'center' });
+    toast('Fiche enregistrée.');
+  }
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b) ACTIONS[b.dataset.act](b);
+});
+document.addEventListener('submit', e => { e.preventDefault(); FORMULAIRES[e.target.dataset.form]?.(e.target); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+
+/* Saisies : on mémorise sans redessiner, pour ne pas gêner la frappe. */
+document.addEventListener('input', e => {
+  const x = e.target, d = x.dataset;
+  if (d.exo) {
+    etat.exos[d.exo] = { v: x.value, s: '' }; sauver();
+    x.closest('form').querySelector('[data-retour]').innerHTML = '';
+  } else if (d.quiz) (ui.quiz[d.quiz] ??= { r: {}, fini: false }).r[d.i] = x.value;
+  else if (d.cas) { etat.cas[d.cas] = x.value; sauver(); }
+});
+document.addEventListener('change', e => {
+  const x = e.target, d = x.dataset;
+  if (d.coche) {
+    const avant = powerbiOuvert();
+    if (x.checked) etat[d.coche][d.id] = true; else delete etat[d.coche][d.id];
+    maj();
+    if (!avant && powerbiOuvert()) toast('Excel est validé. Power BI est maintenant ouvert.');
+  } else if (d.ui) {
+    ui[d.ui] = x.type === 'checkbox' ? x.checked : x.value;
+    if (d.ui.startsWith('flash')) nouveauPaquet();
+    rendre();
+  } else if (x.id === 'fichier' && x.files[0]) importerFichier(x);
+});
+
+async function importerFichier(champ) {
+  const fichier = champ.files[0];
+  try {
+    const lu = JSON.parse(await fichier.text());
+    if (!estObjet(lu) || lu.application !== CLE || !estObjet(lu.donnees)) throw new Error('format');
+    if (confirm('Remplacer les données de ce navigateur par celles du fichier ?')) {
+      etat = nettoyer(lu.donnees); ui = uiVide(); sauver(); rendre(false); toast('Sauvegarde restaurée.');
+    }
+  } catch { toast('Ce fichier n\'est pas une sauvegarde de l\'application. Rien n\'a été modifié.'); }
+  champ.value = '';
+}
+
+window.addEventListener('hashchange', naviguer);
+/* Si l'application est ouverte dans deux onglets, on suit les changements de l'autre. */
+window.addEventListener('storage', e => { if (e.key === CLE || e.key === null) { etat = charger(); rendre(); } });
+
+naviguer();
+</script>
+</body>
+</html>
